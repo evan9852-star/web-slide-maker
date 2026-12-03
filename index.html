@@ -3987,8 +3987,7 @@ html.mode-present .handout-only{display:none}
       out.push({key:'renew',html:'<b>갱신형 담보'+(rn.length?' '+rn.length+'건':'')+':</b> '+(lst?lst+(rn.length>4?' 외 '+(rn.length-4)+'건':'')+'. ':'')+'갱신 시점의 연령과 위험률에 따라 보험료가 오를 수 있습니다.'});
     }
     if(/면책|감액/.test(t)){
-      var sn=snippetOf(t,/면책|감액/);
-      out.push({key:'exempt',html:'<b>면책 · 감액:</b> 보장 개시 전 면책기간과 가입 초기 감액 조건(예: 암 90일 면책, 1년 미만 감액)을 약관에서 확인하십시오.'+(sn?'<br><span style="font-size:.86em;opacity:.75">자료 원문: '+esc(sn)+'</span>':'')});
+      out.push({key:'exempt',html:'<b>면책 · 감액:</b> 보장 개시 전 면책기간과 가입 초기 감액 조건(예: 암 90일 면책, 1년 미만 감액)을 약관에서 확인하십시오.'});
     }
     if(/원금\s*손실|변액|실적배당/.test(t)) out.push({key:'invest',html:'<b>투자 실적 연동:</b> 변액 · 실적배당형은 운용 실적에 따라 적립금이 달라지며 원금 손실이 발생할 수 있습니다.'});
     return out;
@@ -3996,7 +3995,7 @@ html.mode-present .handout-only{display:none}
   function cautionSlide(flags){
     return {dark:false, kind:'caution', label:'유의사항', step:'유의사항', notes:'장점 설명 전 비용·환급·갱신·면책 조건을 먼저 짚어줍니다.',
       html:'<h2 class="r" style="--i:0">가입 전 반드시 확인해야 할 유의사항입니다</h2>'+
-           '<div class="caution r" style="--i:1"><p class="ct">자료에서 자동으로 찾은 확인 항목</p><ul>'+flags.map(function(f){ return '<li>'+f.html+'</li>'; }).join('')+'</ul></div>'+
+           '<div class="caution r" style="--i:1"><ul>'+flags.map(function(f){ return '<li>'+f.html+'</li>'; }).join('')+'</ul></div>'+
            '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'};
   }
   function normRows(rows){
