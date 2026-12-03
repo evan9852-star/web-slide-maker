@@ -4073,7 +4073,7 @@ html.mode-present .handout-only{display:none}
     return g[g.length-1].replace(/(\d+)\s*년\s*갱신/,'$1년 갱신')+(mx?' (최대 '+mx[1]+'세)':'');
   }
   /* 고객 이름: 파일 이름('홍길동님_…', '가입안내서_홍길동') → 안내서 본문(피보험자 · 계약자) 순서로 찾음 */
-  var NM_STOP=/안내|설계|보험|제안|청약|상품|가입|보장|최종|수정|자료|요약|견적|비교|분석|건강|종신|플랜|버전|사본|복사|스캔|문서|파일|고객|본인|동일|미래|에셋|금융|서비스|생명|화재|손해|해상/;
+  var NM_STOP=/안내|설계|보험|제안|청약|상품|가입|보장|최종|수정|자료|요약|견적|비교|분석|건강|종신|플랜|버전|사본|복사|스캔|문서|파일|고객|본인|동일|미래|에셋|금융|서비스|케어|제시|예시|샘플|여성|남성|남자|여자|부부|자녀|가족|테스트용|생명|화재|손해|해상/;
   function custName(fileTitle,text){
     var f=String(fileTitle||''), m=/([가-힣]{2,4})\s*(?:님|고객)/.exec(f);
     if(m&&!NM_STOP.test(m[1])) return m[1];
@@ -4102,15 +4102,16 @@ html.mode-present .handout-only{display:none}
       var P=proposalItems(head,data), items=P.items;
       if(!items.length) return out;
       var totalPrem=0, renew=[], noRefundCnt=0;
-      var CK=['기본 보장','암, 진단부터 치료까지','뇌 · 심장','수술 · 입원 · 골절'], cats={};
+      var CK=['기본 보장','암, 진단부터 치료까지','뇌 · 심장','치매 · 간병','수술 · 입원 · 골절'], cats={};
       CK.forEach(function(k){ cats[k]=[]; });
       items.forEach(function(x){
         totalPrem+=x.prem; if(x.renew) renew.push(x); if(x.noRefund) noRefundCnt++;
         var n=String(x.nm||'');
         if(/^(주계약|주보험)|납입면제/.test(n)||(/사망|장해/.test(n)&&!/진단|수술|입원|치료|골절/.test(n))) cats[CK[0]].push(x);
         else if(/암|항암|유사암/.test(n)) cats[CK[1]].push(x);
+        else if(/치매|알츠하이머|파킨슨|루게릭|간병|요양|장기요양/.test(n)) cats[CK[3]].push(x);
         else if(/뇌|심장|순환계|허혈|혈전|심근|협심/.test(n)) cats[CK[2]].push(x);
-        else cats[CK[3]].push(x);
+        else cats[CK[4]].push(x);
       });
       var common=commonParen(items), amtWon=/만원/.test(P.amtHead);
       var SC={'암, 진단부터 치료까지':'암'}, sc=function(k){ return SC[k]||k; };
@@ -4158,14 +4159,15 @@ html.mode-present .handout-only{display:none}
       }
       /* 영역마다: 파트 구분 장 → 세부 묶음(진단비 · 치료비 · 수술 …)별 표 */
       var SUBS=[[],
-        [['진단비',/진단/],['주요치료비',/주요치료/],['항암치료',/항암|방사선|약물|표적|면역|호르몬/],['기타',/./]],
-        [['진단비',/진단/],['치료비',/치료/],['기타',/./]],
+        [['여성 암',/유방|자궁|난소|여성/],['진단비',/진단/],['주요치료비',/주요치료/],['항암치료',/항암|방사선|약물|표적|면역|호르몬/],['치료 · 케어',/./]],
+        [['진단비',/진단/],['수술',/수술/],['치료비',/치료/],['기타',/./]],
+        [['치매',/치매|알츠하이머|파킨슨|루게릭/],['간병',/간병|요양/],['기타',/./]],
         [['수술',/수술/],['입원',/입원/],['골절',/골절|깁스|상해/],['기타',/./]]];
       var subGroups=function(ci,list){
         var defs=SUBS[ci]; if(!defs.length||list.length<5) return [{lab:'',list:list}];
         var g=defs.map(function(d){ return {lab:d[0],list:[]}; });
         list.forEach(function(x){ var n=String(x.nm||''), j=0;
-          if(ci===1&&/주요치료/.test(n)) j=1; else for(j=0;j<defs.length;j++){ if(j===1&&ci===1) continue; if(defs[j][1].test(n)) break; }
+          for(j=0;j<defs.length;j++){ if(defs[j][1].test(n)) break; }
           g[Math.min(j,defs.length-1)].list.push(x); });
         g=g.filter(function(y){ return y.list.length; });
         for(var i=g.length-1;i>=0&&g.length>1;i--){ if(g[i].list.length===1){ var t=i>0?i-1:1;
@@ -4173,7 +4175,7 @@ html.mode-present .handout-only{display:none}
           g.splice(i,1); } }
         return g.length>1?g:[{lab:'',list:list}];
       };
-      var H1={'기본 보장':'<span class="o">기본</span> 보장','암, 진단부터 치료까지':'<span class="o">암</span>, 진단부터 치료까지','뇌 · 심장':'<span class="o">뇌</span> · 심장','수술 · 입원 · 골절':'<span class="o">수술</span> · 입원 · 골절'};
+      var H1={'기본 보장':'<span class="o">기본</span> 보장','암, 진단부터 치료까지':'<span class="o">암</span>, 진단부터 치료까지','뇌 · 심장':'<span class="o">뇌</span> · 심장','치매 · 간병':'<span class="o">치매</span> · 간병','수술 · 입원 · 골절':'<span class="o">수술</span> · 입원 · 골절'};
       var partNo=0;
       CK.forEach(function(ck,ci){
         var list=cats[ck]; if(!list.length) return;
@@ -4190,7 +4192,7 @@ html.mode-present .handout-only{display:none}
                '<p class="lead r" style="--i:2">'+(leadParts.length?esc(leadParts.join(' · '))+'<br>':'')+'담보 '+list.length+'개 · <b>월 '+comma(catSum)+'원</b></p>'});
         groups.forEach(function(gr){
           var gl=gr.list, gSum=gl.reduce(function(a,x){ return a+x.prem; },0), gName=gr.lab||sc(ck);
-          var pages=packPages(gl,function(x){ return nmOf(x).length>15?1.6:1; });
+          var pages=packPages(gl,function(x){ return nmOf(x).length>24?1.6:nmOf(x).length>15?1.25:1; });
           pages.forEach(function(pg,pi){
             var tag=pages.length>1?' ('+(pi+1)+'/'+pages.length+')':'', hi=-1;
             if(pg.length>2){ hi=0; pg.forEach(function(x,i){ if(x.prem>pg[hi].prem) hi=i; }); }
