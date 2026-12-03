@@ -4205,19 +4205,188 @@ html.mode-present .handout-only{display:none}
       return out;
     }
 
-    // 모드 C: 일반 엑셀 · 비교표 (CHUNK행 단위 자동 분할)
-    var title0=(deckTitle||'자료 정리').trim();
-    var numCols=head.map(function(_,ci){ return data.filter(function(r){ return isNumCell(r[ci]); }).length >= Math.ceil(data.length*0.6); });
-    for(var p3=0,cs_p3data=chunkOf(data.length);p3<data.length;p3+=cs_p3data){
-      var pt3=pageTag(p3,data.length);
-      var th3='<thead><tr>'+head.map(function(c,ci){ return '<th'+(numCols[ci]?' class="num"':'')+'>'+esc(c)+'</th>'; }).join('')+'</tr></thead>';
-      var tb3='<tbody>'+data.slice(p3,p3+cs_p3data).map(function(r){
-        var hero=/합계|총계/.test(r[0]||'');
-        return '<tr'+(hero?' class="hero"':'')+'>'+head.map(function(_,ci){ return '<td'+(numCols[ci]?' class="num"':'')+'>'+esc(r[ci]||'')+'</td>'; }).join('')+'</tr>';
+    // 모드 C: 일반 엑셀 · 재무 자료 (제목 · 표 · 메모 블록 단위)
+    return out.concat(cSlides([{name:'',rows:rows,keep:rows.map(function(){ return true; })}],deckTitle));
+  }
+  /* ══ 일반 엑셀 · 재무 상담 자료: 시트를 제목 · 표 · 메모 블록으로 나눠 블록마다 한 장 ══ */
+  function cellNum(s){
+    s=String(s==null?'':s).trim(); if(!s) return null;
+    var neg=/^\(.*\)$/.test(s)||/^[-△▲]/.test(s);
+    var t=s.replace(/[()₩￦,\s]/g,'').replace(/원$/,'').replace(/^[-△▲]/,'');
+    if(!/^\d+(\.\d+)?$/.test(t)) return null;
+    var v=parseFloat(t); return neg?-v:v;
+  }
+  /* 엑셀 사용법 안내 줄(칸 색 · 입력 방법)은 슬라이드에 넣지 않음 */
+  function isUsageNote(t){ return /(파란|노란|빨간|검정)\s*(글자|칸|셀)|칸을|셀을|목록에서 고를|채워 가며|입력하(면|세요)|바꾸면/.test(t); }
+  function isTitleLine(t){ return t.length<=40&&!/[.。!?]$|(니다|세요|있음|없음)$/.test(t); }
+  function sheetIsForm(rows){
+    var W=0, filled=0; rows.forEach(function(r){ W=Math.max(W,r.length); filled+=r.filter(function(c){ return String(c||'').trim(); }).length; });
+    return W>=8&&rows.length>=8&&filled/(W*rows.length)<0.3;
+  }
+  function moneyFmt(v,unit){
+    var u=String(unit||''), per=/년/.test(u)?'연 ':/월/.test(u)?'월 ':'';
+    return per+fmtWon(v);
+  }
+  function cBlocks(rows){
+    var blocks=[], main='', pend='', cur=null, notes=[], won=false;
+    rows.forEach(function(r){
+      var cells=r.map(function(c){ return String(c==null?'':c).trim(); }), ne=cells.filter(Boolean);
+      if(!ne.length){ cur=null; return; }
+      if(ne.length===1){
+        var t=ne[0];
+        if(/단위[는은]?\s*원|\(원\)/.test(t)) won=true;
+        if(isUsageNote(t)) return;
+        if(isTitleLine(t)){ if(!main&&!blocks.length&&!pend) main=t; else pend=t; cur=null; return; }
+        (cur||blocks[blocks.length-1]||{notes:notes}).notes.push(t); return;
+      }
+      if(!cur){ cur={title:pend, rows:[], notes:[]}; blocks.push(cur); pend=''; }
+      cur.rows.push(cells);
+    });
+    if(notes.length&&blocks.length) blocks[0].notes=notes.concat(blocks[0].notes);
+    return {main:main, blocks:blocks, won:won};
+  }
+  function cBlockSlides(B,main,won,tagBase){
+    var rows=B.rows.slice(), out=[];
+    if(!rows.length) return out;
+    var W=0; rows.forEach(function(r){ W=Math.max(W,r.length); });
+    rows=rows.map(function(r){ while(r.length<W) r=r.concat(''); return r; });
+    var hasHead=rows.length>1&&rows[0].filter(Boolean).length>=2&&!rows[0].some(function(c){ return cellNum(c)!==null; });
+    var head=hasHead?rows[0]:null, data=hasHead?rows.slice(1):rows;
+    var keep=[]; for(var j=0;j<W;j++){ if((head&&head[j])||data.some(function(r){ return r[j]; })) keep.push(j); }
+    var unitCol=head?head.indexOf('단위'):-1;
+    var isWon=won||rows.some(function(r){ return r.some(function(c){ return /^원\s*\//.test(c)||/\(원\)/.test(c); }); });
+    var noMoney=function(j){ return head&&/나이|연령|년생|개수|건수|인원|비중|비율|율|%/.test(head[j]||''); };
+    var fmt=function(r,j){
+      var c=r[j]; if(j===unitCol) return '';
+      var v=cellNum(c);
+      if(v===null||!isWon||noMoney(j)||Math.abs(v)<10000) return c;
+      var u=unitCol>-1&&j===unitCol-1?r[unitCol]:'';
+      if(u&&!/원/.test(u)) return c;
+      return moneyFmt(v,u);
+    };
+    var cols=keep.filter(function(j){ return j!==unitCol; });
+    var numCol=cols.map(function(j){ var n=data.filter(function(r){ return r[j]; }), k=n.filter(function(r){ return cellNum(r[j])!==null||/%$/.test(r[j]); }).length; return n.length&&k*2>=n.length; });
+    var longCell=function(r){ return cols.reduce(function(m,j){ return Math.max(m,String(r[j]||'').length); },0); };
+    var pages=packPages(data,function(r){ var L=longCell(r); return L>40?2:L>22?1.5:1; });
+    var title=B.title||main||'자료 정리';
+    pages.forEach(function(pg,pi){
+      var tag=pages.length>1?' ('+(pi+1)+'/'+pages.length+')':'';
+      var th=head?'<thead><tr>'+cols.map(function(j,k){ return '<th'+(numCol[k]?' class="num"':'')+'>'+esc(head[j]||'')+'</th>'; }).join('')+'</tr></thead>':'';
+      var tb='<tbody>'+pg.map(function(r){
+        var hero=/^(합계|총계|총\s|월\s*여유|잉여|가구\s*합계)/.test(r[cols[0]]||'');
+        return '<tr'+(hero?' class="hero"':'')+'>'+cols.map(function(j,k){ var v=fmt(r,j); return '<td'+(numCol[k]?' class="num" style="white-space:nowrap"':'')+'>'+(k===0||hero?'<b>'+esc(v)+'</b>':esc(v))+'</td>'; }).join('')+'</tr>';
       }).join('')+'</tbody>';
-      out.push({dark:false, kind:'detail', label:'표 정리'+pt3, step:'', notes:'',
-        html:'<h2 class="r" style="--i:0">'+esc(title0)+pt3+'</h2><table class="ftbl t-zebra r" style="--i:1">'+th3+tb3+'</table>'});
+      var fine=pi===pages.length-1&&B.notes.length?'<p class="fineprint r" style="--i:3">'+B.notes.map(function(n){ return '* '+esc(n); }).join('<br>')+'</p>':'';
+      out.push({dark:false, kind:'detail', label:title.slice(0,16)+tag, step:tagBase||'', notes:'',
+        html:(main&&main!==title?'<p class="sub r" style="--i:0">'+esc(main)+'</p>':'')+
+             '<h2 class="r" style="--i:1">'+esc(title)+tag+'</h2>'+
+             '<table class="ftbl t-zebra r" style="--i:2">'+th+tb+'</table>'+fine});
+    });
+    return out;
+  }
+  /* 서식형 시트(재무현황표처럼 칸이 흩어진 양식): 항목-금액 짝을 찾아 묶음별 그래프 + 요약 */
+  function formSlides(rows,sheetName){
+    var lastHdr={}, groups={}, order=[], solo=[], notes=[], main='';
+    var cleanLab=function(t){ return t.replace(/\s*-+\s*>.*$/,'').replace(/\s*[\d,]{5,}\s*$/,'').trim(); };
+    rows.forEach(function(r){
+      var cells=r.map(function(c){ return String(c==null?'':c).trim(); });
+      for(var c=0;c<cells.length;c++){
+        var t=cells[c]; if(!t||cellNum(t)!==null||t==='-') continue;
+        var vj=-1; for(var k=c+1;k<=c+3&&k<cells.length;k++){ if(cells[k]){ vj=k; break; } }
+        var vs=vj>-1?cells[vj]:'', v=cellNum(vs);
+        if(vs==='-') continue;
+        if(v!==null){
+          if(!v) continue;
+          var lab=cleanLab(t)||t;
+          if(/^(총|합계|잉여|보유)/.test(lab)) solo.push({l:lab,v:v});
+          else {
+            var g=lastHdr[c-2]||lastHdr[c-1]||lastHdr[c]||'기타';
+            if(!groups[g]){ groups[g]=[]; order.push(g); }
+            groups[g].push({l:lab,v:v});
+          }
+          continue;
+        }
+        if(t.length>16){ notes.push(t); continue; }
+        if(!main){ main=t; continue; }
+        lastHdr[c]=t;
+      }
+    });
+    var out=[], key=function(s){ return String(s).replace(/\s|총|액$/g,''); };
+    var totals={};
+    solo=solo.filter(function(s){ for(var i=0;i<order.length;i++){ if(key(s.l).indexOf(key(order[i]))>-1&&groups[order[i]].length>1){ totals[order[i]]=s.v; return false; } } return true; });
+    order.forEach(function(g){ if(groups[g].length===1) solo.push(groups[g][0]); });
+    var title=main||sheetName||'재무 현황';
+    if(solo.length){
+      var pri=function(s){ return /보유|자산/.test(s.l)?0:/총\s*지출/.test(s.l)?1:/잉여|여유/.test(s.l)?2:3; };
+      var ss=solo.slice().sort(function(a,b){ return pri(a)-pri(b); }), top=ss.slice(0,3), rest=ss.slice(3);
+      out.push({dark:false, kind:'kpi', label:title.slice(0,16), step:'', notes:notes.join(' / '),
+        html:'<p class="sub r" style="--i:0">'+esc(title)+'</p>'+
+             '<h2 class="r" style="--i:1">한눈에 보는 <span class="hl">재무 현황</span></h2>'+
+             '<div class="rail lead-left r" style="--i:2">'+top.map(function(s,i){ return '<div><p class="stat'+(i===0?' big':'')+'">'+esc(fmtWon(s.v).replace(/원$/,''))+'<span class="u">원</span></p><p class="cap"><b>'+esc(s.l)+'</b></p></div>'; }).join('')+'</div>'+
+             (rest.length?'<div class="keyline r" style="--i:3">'+rest.map(function(s){ return esc(s.l)+' <b>'+esc(fmtWon(s.v))+'</b>'; }).join(' · ')+'</div>':'')});
     }
+    order.forEach(function(g){
+      var it=groups[g]; if(it.length<2) return;
+      it=it.slice().sort(function(a,b){ return b.v-a.v; });
+      var sum=totals[g]||it.reduce(function(a,x){ return a+x.v; },0);
+      var spec={type:'hbar',hi:1,h:Math.min(320,70+it.length*34),labels:it.map(function(x){ return x.l; }),series:[{name:g,values:it.map(function(x){ return x.v; }),raw:it.map(function(x){ return fmtWon(x.v); })}]};
+      out.push({dark:false, kind:'chart', label:g, step:'', notes:'',
+        html:'<p class="sub r" style="--i:0">'+esc(title)+'</p>'+
+             '<h2 class="r" style="--i:1"><span class="hl">'+esc(g)+'</span> '+esc(fmtWon(sum))+'</h2>'+
+             '<div class="blk-chart r" style="--i:2" data-block="chart" data-spec="'+esc(JSON.stringify(spec))+'"></div>'+
+             '<div class="keyline r" style="--i:3">'+it.slice(0,3).map(function(x,i){ var p=Math.round(x.v/sum*100); return i===0?'<b>'+esc(x.l)+' '+p+'%</b>':esc(x.l)+' '+p+'%'; }).join(' · ')+'</div>'});
+    });
+    return out;
+  }
+  function cSlides(sheets,deckTitle){
+    var out=[];
+    sheets.forEach(function(sh){
+      var rows=keptRows(sh); if(!rows.length) return;
+      if(sheetIsForm(rows)){ out=out.concat(formSlides(rows,sh.name)); return; }
+      var R=cBlocks(rows);
+      R.blocks.forEach(function(B){ out=out.concat(cBlockSlides(B,R.main||(sheets.length>1?sh.name:''),R.won)); });
+    });
+    return out;
+  }
+  function cTitleOf(sheets,fallback){
+    for(var i=0;i<sheets.length;i++){ var rows=keptRows(sheets[i]); if(!rows.length) continue;
+      if(sheetIsForm(rows)) continue;
+      var m=cBlocks(rows).main; if(m) return m; }
+    return String(fallback||'').replace(/_/g,' ').trim();
+  }
+  /* 근로소득 원천징수영수증: 주민번호 · 이름 · 주소는 읽지 않고 금액 항목만 */
+  function taxSlides(text){
+    var t=String(text||'').replace(/[ \t]+/g,' '), out=[];
+    var g=function(re,i){ var m=re.exec(t); return m?cellNum(m[i||1]):null; };
+    var yr=/\(11\)\s*근무기간[\s|]*(\d{2})\.\d{2}\.\d{2}/.exec(t);
+    var F={
+      pay:g(/\(21\)\s*총급여[^|\n]*\|\s*([\d,]+)/), free:g(/\(20\)\s*비과세소득\s*계\s*\|\s*([\d,]+)/),
+      ded:g(/\(22\)\s*근로소득공제\s*\|\s*([\d,]+)/), base:g(/\(48\)\s*종합소득\s*과세표준\s*\|\s*([\d,]+)/),
+      calc:g(/\(49\)\s*산출세액\s*\|\s*([\d,]+)/), credit:g(/\(71\)\s*세액공제\s*계\s*\|\s*([\d,]+)/),
+      det:g(/\(73\)\s*결정세액\s*\|\s*([\d,]+)/), detL:g(/\(73\)\s*결정세액\s*\|\s*[\d,]+\s*\|\s*([\d,]+)/),
+      paid:g(/\(75\)\s*주\(현\)근무지\s*\|\s*([\d,]+)/), paidL:g(/\(75\)\s*주\(현\)근무지\s*\|\s*[\d,]+\s*\|\s*([\d,]+)/),
+      diff:g(/\(77\)\s*차감징수세액[^|\n]*\|\s*([-△\d,]+)/), diffL:g(/\(77\)\s*차감징수세액[^|\n]*\|\s*[-△\d,]+\s*\|\s*([-△\d,]+)/),
+      rate:(/\(82\)\s*실효세율[^|\n]*\|\s*([\d.]+)/.exec(t)||[])[1]
+    };
+    if(F.pay===null&&F.det===null) return out;
+    var label=(yr?'20'+yr[1]+'년 귀속 ':'')+'근로소득 원천징수영수증';
+    var detAll=(F.det||0)+(F.detL||0), diffAll=(F.diff===null?null:(F.diff||0)+(F.diffL||0));
+    var stats=[];
+    if(F.pay!==null) stats.push('<div><p class="stat big">'+esc(fmtWon(F.pay).replace(/원$/,''))+'<span class="u">원</span></p><p class="cap"><b>총급여</b>'+(F.free?'비과세 '+esc(fmtWon(F.free))+' 별도':'')+'</p></div>');
+    if(F.det!==null) stats.push('<div><p class="stat">'+esc(fmtWon(detAll).replace(/원$/,''))+'<span class="u">원</span></p><p class="cap"><b>결정세액</b>지방소득세 포함'+(F.rate?' · 실효세율 '+esc(F.rate)+'%':'')+'</p></div>');
+    if(diffAll!==null) stats.push('<div><p class="stat accent">'+esc(fmtWon(Math.abs(diffAll)).replace(/원$/,''))+'<span class="u">원</span></p><p class="cap"><b>'+(diffAll<0?'환급':'추가 납부')+'</b>결정세액 - 기납부세액</p></div>');
+    var rateLine=F.pay!==null?(F.pay>55000000?'총급여 5,500만원 초과: 연금저축 · IRP 세액공제율 <b>13.2%</b>':'총급여 5,500만원 이하: 연금저축 · IRP 세액공제율 <b>16.5%</b>'):'';
+    out.push({dark:false, kind:'kpi', label:'연말정산 요약', step:'', notes:'원천징수영수증의 금액 항목만 옮겼습니다. 개인 식별 정보는 넣지 않았습니다.',
+      html:'<p class="sub r" style="--i:0">'+esc(label)+'</p>'+
+           '<h2 class="r" style="--i:1">총급여 '+esc(fmtWon(F.pay||0))+', 세금은 <span class="hl">'+esc(fmtWon(detAll))+'</span></h2>'+
+           '<div class="rail lead-left r" style="--i:2">'+stats.join('')+'</div>'+
+           (rateLine?'<div class="keyline r" style="--i:3">'+rateLine+'</div>':'')});
+    var rowsT=[['총급여',F.pay],['근로소득공제',F.ded===null?null:-F.ded],['종합소득 과세표준',F.base],['산출세액',F.calc],['세액공제',F.credit===null?null:-F.credit],['결정세액 (지방소득세 포함)',F.det===null?null:detAll],['기납부세액',F.paid===null?null:-((F.paid||0)+(F.paidL||0))]].filter(function(x){ return x[1]!==null; });
+    if(diffAll!==null) rowsT.push([diffAll<0?'환급 받을 세액':'추가 납부할 세액',Math.abs(diffAll)]);
+    if(rowsT.length>=3) out.push({dark:false, kind:'detail', label:'세금 계산 흐름', step:'', notes:'',
+      html:'<p class="sub r" style="--i:0">'+esc(label)+'</p>'+
+           '<h2 class="r" style="--i:1">급여에서 <span class="hl">세금</span>이 정해지는 순서</h2>'+
+           '<table class="ftbl t-zebra r" style="--i:2"><tbody>'+rowsT.map(function(x,i){ var last=i===rowsT.length-1||/^결정세액/.test(x[0]); return '<tr'+(last?' class="hero"':'')+'><td><b>'+esc(x[0])+'</b></td><td class="num" style="white-space:nowrap">'+esc(fmtWon(x[1]))+'</td></tr>'; }).join('')+'</tbody></table>'});
     return out;
   }
   function parseTableToSlides(text, deckTitle, riskText){
@@ -4481,6 +4650,7 @@ html.mode-present .handout-only{display:none}
     if(isPdf&&sh.geo&&pdfTable(sh)) return;
     var h=findHeaderRow(sh.rows);
     sh.keep=sh.rows.map(function(r,i){ if(i<h) return false; if(i===h) return true; return r.filter(Boolean).length>=2; });
+    if(!isPdf&&modeOfSheet(sh)==='C') sh.keep=sh.rows.map(function(){ return true; });
   }
   function keptRows(sh){ return sh?sh.rows.filter(function(_,i){ return sh.keep[i]; }):[]; }
   function modeOfSheet(sh){ var rows=normRows(keptRows(sh)); return rows.length<2?'C':detectTableMode(rows[0],rows.slice(1)); }
@@ -4513,8 +4683,8 @@ html.mode-present .handout-only{display:none}
   ].join('\n');
 
   var impEl=null, impFeed=null;
-  var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 비교표',D:'마크다운 · 텍스트'};
-  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','요약 KPI'],['detail','부족 항목 표']],C:[['cover','표지'],['detail','표']],D:[]};
+  var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',D:'마크다운 · 텍스트'};
+  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','요약 KPI'],['detail','부족 항목 표']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],D:[]};
   var COMBO_SET=[['cover','표지'],['gap','보장 공백 요약'],['prop','제안 설계 보완'],['ba','Before / After 비교'],['caution','유의사항']];
   /* 파일 검수 상태: 모달을 닫았다 열어도 유지, 슬라이드를 만들면 비움 */
   var RV={srcs:[], busy:0, useCombo:true, combo:{}};
@@ -4527,6 +4697,11 @@ html.mode-present .handout-only{display:none}
     if(pick<0){ for(var j=0;j<sheets.length;j++){ if(keptRows(sheets[j]).length>=2){ pick=j; break; } } }
     src.cur=Math.max(0,pick);
     src.mode=sheets.length?modeOfSheet(sheets[src.cur]):'C';
+    if(kind==='pdf'&&/근로소득원천징수영수증/.test(sqz(text))&&/징수\(보고\)의무자|징수의무자/.test(sqz(text))){ src.mode='T'; src.autoT=true; }
+    if(src.mode==='C'||src.mode==='T'){
+      src.meta={}; var base=String(name).replace(/\.[^.]+$/,'');
+      src.title=src.mode==='C'&&kind!=='pdf'?cTitleOf(sheets,base):base.replace(/_/g,' ').trim();
+    }
     setCards(src); return src;
   }
   function readSource(f){
@@ -4552,13 +4727,20 @@ html.mode-present .handout-only{display:none}
     var srcs=RV.srcs, a=null, b=null, out=[], used=[];
     srcs.forEach(function(s){ if(s.mode==='A'&&!a) a=s; if(s.mode==='B'&&!b) b=s; });
     var title=(srcs[0]&&srcs[0].title)||CFG.display.title||'자료 정리';
+    var nf=srcs.filter(function(s){ return s.mode==='C'&&s.kind==='sheet'&&!s.sheets.every(function(sh){ return sheetIsForm(keptRows(sh)); }); })[0];
+    if(nf) title=nf.title;
     if(a&&b&&RV.useCombo){
       out=out.concat(comboSlides({rows:srcRowsOf(a),text:a.text},{rows:srcRowsOf(b),text:b.text},a.title||title,RV.combo));
       used=[a,b];
     }
-    srcs.forEach(function(s){
+    var rank=function(s){ return s.mode==='C'&&s.kind==='sheet'&&s.sheets.some(function(sh){ return sheetIsForm(keptRows(sh)); })?0:s.mode==='T'?1:2; };
+    srcs.map(function(s,i){ return {s:s,i:i}; }).sort(function(a,b){ return rank(a.s)-rank(b.s)||a.i-b.i; }).map(function(x){ return x.s; }).forEach(function(s){
       if(used.indexOf(s)>-1) return;
-      var list=s.mode==='D'?parseMarkdownToSlides(s.text):slidesFromRows(srcRowsOf(s),s.title||title,s.text,s.mode);
+      var t1=s.title||title, list;
+      if(s.mode==='D') list=parseMarkdownToSlides(s.text);
+      else if(s.mode==='T') list=[coverSlide(title,'')].concat(taxSlides(s.sheets[0]?s.sheets[0].rows.map(function(r){ return r.join(' | '); }).join('\n'):s.text));
+      else if(s.mode==='C') list=[coverSlide(title,'')].concat(cSlides(s.kind==='sheet'?s.sheets:[s.sheets[s.cur]],t1));
+      else list=slidesFromRows(srcRowsOf(s),t1,s.text,s.mode);
       out=out.concat(list.filter(function(x){ return !x.kind||!s.cards||s.cards[x.kind]!==false; }));
     });
     var seen=false;
@@ -4624,7 +4806,7 @@ html.mode-present .handout-only{display:none}
           '<p class="rv-meta">보장 공백 요약 → 제안 설계 보완 → Before / After 비교 → 유의사항 순서로 만듭니다.</p>'+(RV.useCombo?cardsHTML(COMBO_SET,RV.combo,'data-cc'):'')+'</div>';
       }
       RV.srcs.forEach(function(s,si){
-        var opts=(s.kind==='md'?['D']:['A','B','C']).map(function(k){ return '<option value="'+k+'"'+(s.mode===k?' selected':'')+'>'+MODE_NAME[k]+'</option>'; }).join('');
+        var opts=(s.kind==='md'?['D']:['A','B','C'].concat(s.kind==='pdf'?['T']:[])).map(function(k){ return '<option value="'+k+'"'+(s.mode===k?' selected':'')+'>'+MODE_NAME[k]+'</option>'; }).join('');
         h+='<div class="rv"><div class="rv-h"><b>'+esc(s.name)+'</b><select data-rvmode="'+si+'" aria-label="문서 종류">'+opts+'</select><button type="button" class="rv-x" data-rvx="'+si+'">빼기</button></div>';
         var mk=[['product','상품명'],['insured','피보험자'],['pay','납기'],['term','만기'],['premium','합계 보험료'],['date','기준일']].filter(function(k){ return s.meta[k[0]]; });
         if(mk.length) h+='<p class="rv-meta">자료에서 읽은 정보: '+mk.map(function(k){ return k[1]+' '+esc(s.meta[k[0]]); }).join(' · ')+'</p>';
@@ -4632,7 +4814,9 @@ html.mode-present .handout-only{display:none}
         if(s.kind==='md'){ h+='<p class="rv-meta">마크다운 '+s.text.split('\n').length+'줄을 그대로 슬라이드로 바꿉니다.</p></div>'; return; }
         if(s.sheets.length>1) h+='<div class="rv-sheets">'+s.sheets.map(function(sh,k){ return '<button type="button" data-rvsheet="'+si+':'+k+'"'+(k===s.cur?' class="on"':'')+'>'+esc(sh.name)+'</button>'; }).join('')+'</div>';
         var sh=s.sheets[s.cur];
-        if(sh&&sh.rows.length){
+        if(s.mode==='T'){ h+='<p class="rv-meta">총급여 · 결정세액 같은 금액 항목만 읽어 요약합니다. 이름 · 주민등록번호 · 주소는 슬라이드에 넣지 않습니다.</p>'; }
+        else if(sh&&sh.rows.length){
+          if(s.mode==='C'&&s.kind==='sheet'&&s.sheets.length>1) h+='<p class="rv-meta">시트 '+s.sheets.length+'개를 모두 장으로 만듭니다. 시트마다 필요 없는 줄은 체크를 풀어 주십시오.</p>';
           if(!sh.k0) sh.k0=sh.keep.slice();
           var hd=sh.keep.indexOf(true), shown=sh.rows.slice(0,300), offN=shown.filter(function(_,ri){ return !sh.k0[ri]; }).length;
           h+='<div class="rv-tbl" data-si="'+si+'"><table>'+shown.map(function(r,ri){
@@ -4684,7 +4868,7 @@ html.mode-present .handout-only{display:none}
       var t=e.target, v, s;
       if((v=t.getAttribute('data-rk'))){
         var p=v.split(':'); s=RV.srcs[+p[0]]; var sh=s.sheets[s.cur]; sh.keep[+p[1]]=t.checked;
-        if(!s.modeManual){ var m=modeOfSheet(sh); if(m!==s.mode){ s.mode=m; setCards(s); } }
+        if(!s.modeManual){ var m=s.autoT?'T':modeOfSheet(sh); if(m!==s.mode){ s.mode=m; setCards(s); } }
         return renderReview();
       }
       if(t.hasAttribute('data-rvmode')){ s=RV.srcs[+t.getAttribute('data-rvmode')]; s.mode=t.value; s.modeManual=true; setCards(s); return renderReview(); }
@@ -4697,7 +4881,7 @@ html.mode-present .handout-only{display:none}
       var tb=e.target.closest('[data-it]'); if(tb){ tab=tb.getAttribute('data-it'); return paintTab(); }
       var ofb=e.target.closest('[data-rvoff]'); if(ofb){ var so=RV.srcs[+ofb.getAttribute('data-rvoff')]; so.showOff=!so.showOff; return renderReview(); }
       var x=e.target.closest('[data-rvx]'); if(x){ RV.srcs.splice(+x.getAttribute('data-rvx'),1); return renderReview(); }
-      var shb=e.target.closest('[data-rvsheet]'); if(shb){ var q=shb.getAttribute('data-rvsheet').split(':'), s=RV.srcs[+q[0]]; s.cur=+q[1]; if(!s.modeManual){ s.mode=modeOfSheet(s.sheets[s.cur]); setCards(s); } return renderReview(); }
+      var shb=e.target.closest('[data-rvsheet]'); if(shb){ var q=shb.getAttribute('data-rvsheet').split(':'), s=RV.srcs[+q[0]]; s.cur=+q[1]; if(!s.modeManual){ s.mode=s.autoT?'T':modeOfSheet(s.sheets[s.cur]); setCards(s); } return renderReview(); }
       if(e.target.closest('[data-rvclear]')){ RV.srcs=[]; RV.combo={}; RV.useCombo=true; return renderReview(); }
       var ab=e.target.closest('[data-ia]');
       if(ab){
