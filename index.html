@@ -4090,15 +4090,18 @@ html.mode-present .handout-only{display:none}
       var P=proposalItems(head,data), items=P.items;
       if(!items.length) return out;
       var totalPrem=0, renew=[], noRefundCnt=0;
-      var cats={'암 진단 · 치료':[], '뇌 · 심장 · 순환계':[], '수술 · 입원 · 기타':[]};
+      var CK=['기본 보장','암, 진단부터 치료까지','뇌 · 심장','수술 · 입원 · 골절'], cats={};
+      CK.forEach(function(k){ cats[k]=[]; });
       items.forEach(function(x){
         totalPrem+=x.prem; if(x.renew) renew.push(x); if(x.noRefund) noRefundCnt++;
-        if(/암|항암|유사암/.test(x.nm)) cats['암 진단 · 치료'].push(x);
-        else if(/뇌|심장|순환계|허혈|혈전|심근|협심/.test(x.nm)) cats['뇌 · 심장 · 순환계'].push(x);
-        else cats['수술 · 입원 · 기타'].push(x);
+        var n=String(x.nm||'');
+        if(/^(주계약|주보험)|납입면제/.test(n)||(/사망|장해/.test(n)&&!/진단|수술|입원|치료|골절/.test(n))) cats[CK[0]].push(x);
+        else if(/암|항암|유사암/.test(n)) cats[CK[1]].push(x);
+        else if(/뇌|심장|순환계|허혈|혈전|심근|협심/.test(n)) cats[CK[2]].push(x);
+        else cats[CK[3]].push(x);
       });
       var common=commonParen(items), amtWon=/만원/.test(P.amtHead);
-      var SC={'암 진단 · 치료':'암','뇌 · 심장 · 순환계':'뇌 · 심장','수술 · 입원 · 기타':'수술 · 입원'}, sc=function(k){ return SC[k]||k; };
+      var SC={'암, 진단부터 치료까지':'암'}, sc=function(k){ return SC[k]||k; };
       var shortNm={};
       Object.keys(cats).forEach(function(k){
         var full=cats[k].map(function(x){ return cleanName(x.nm,common); }), sh=full.map(shortName), seen={};
@@ -4134,42 +4137,79 @@ html.mode-present .handout-only{display:none}
       if(catArr.length>1&&totalPrem>0){
         var topI=0; catArr.forEach(function(c,i){ if(c.sum>catArr[topI].sum) topI=i; });
         var pct=catArr.map(function(c){ return Math.round(c.sum/totalPrem*100); }), top=catArr[topI];
-        var spec={type:'hbar',hi:topI+1,h:230,labels:catArr.map(function(c){ return c.k; }),series:[{name:'월 보험료',values:catArr.map(function(c){ return c.sum; }),raw:catArr.map(function(c){ return comma(c.sum)+'원'; })}]};
+        var spec={type:'hbar',hi:topI+1,h:230,labels:catArr.map(function(c){ return sc(c.k); }),series:[{name:'월 보험료',values:catArr.map(function(c){ return c.sum; }),raw:catArr.map(function(c){ return comma(c.sum)+'원'; })}]};
         out.push({dark:false, kind:'mix', label:'보험료 배분', step:'요약', notes:'영역별 월 보험료 합계와 비중입니다. 분류는 담보 이름 기준 자동 분류입니다.',
           html:'<p class="sub r" style="--i:0">보험료는 어디에 쓰이나요 · 단위 월 보험료</p>'+
                '<h2 class="r" style="--i:1">'+(pct[topI]>=50?'보험료의 절반 이상이 <span class="hl">'+esc(sc(top.k))+'</span>에 배정되어 있습니다':'보험료 비중이 가장 큰 영역은 <span class="hl">'+esc(sc(top.k))+'</span>입니다')+'</h2>'+
                '<div class="blk-chart r" style="--i:2" data-block="chart" data-spec="'+esc(JSON.stringify(spec))+'"></div>'+
                '<div class="keyline r" style="--i:3">'+catArr.map(function(c,i){ return i===topI?'<b>'+esc(sc(c.k))+' '+pct[i]+'%</b>':esc(sc(c.k))+' '+pct[i]+'%'; }).join(' · ')+'</div>'});
       }
-      Object.keys(cats).forEach(function(ck){
+      /* 영역마다: 파트 구분 장 → 세부 묶음(진단비 · 치료비 · 수술 …)별 표 */
+      var SUBS=[[],
+        [['진단비',/진단/],['주요치료비',/주요치료/],['항암치료',/항암|방사선|약물|표적|면역|호르몬/],['기타',/./]],
+        [['진단비',/진단/],['치료비',/치료/],['기타',/./]],
+        [['수술',/수술/],['입원',/입원/],['골절',/골절|깁스|상해/],['기타',/./]]];
+      var subGroups=function(ci,list){
+        var defs=SUBS[ci]; if(!defs.length||list.length<5) return [{lab:'',list:list}];
+        var g=defs.map(function(d){ return {lab:d[0],list:[]}; });
+        list.forEach(function(x){ var n=String(x.nm||''), j=0;
+          if(ci===1&&/주요치료/.test(n)) j=1; else for(j=0;j<defs.length;j++){ if(j===1&&ci===1) continue; if(defs[j][1].test(n)) break; }
+          g[Math.min(j,defs.length-1)].list.push(x); });
+        g=g.filter(function(y){ return y.list.length; });
+        for(var i=g.length-1;i>=0&&g.length>1;i--){ if(g[i].list.length===1){ var t=i>0?i-1:1;
+          if(t<i){ g[t].list=g[t].list.concat(g[i].list); g[t].lab+=' · '+g[i].lab; } else { g[t].list=g[i].list.concat(g[t].list); g[t].lab=g[i].lab+' · '+g[t].lab; }
+          g.splice(i,1); } }
+        return g.length>1?g:[{lab:'',list:list}];
+      };
+      var H1={'기본 보장':'<span class="o">기본</span> 보장','암, 진단부터 치료까지':'<span class="o">암</span>, 진단부터 치료까지','뇌 · 심장':'<span class="o">뇌</span> · 심장','수술 · 입원 · 골절':'<span class="o">수술</span> · 입원 · 골절'};
+      var partNo=0;
+      CK.forEach(function(ck,ci){
         var list=cats[ck]; if(!list.length) return;
         var catSum=list.reduce(function(a,x){ return a+x.prem; },0);
         var pu=modeOf(list.map(function(x){ return x.per+' / '+x.pay; })), same=pu.n===list.length&&pu.v&&pu.v!=='- / -';
-        var pages=packPages(list,function(x){ return nmOf(x).length>15?1.6:1; });
-        pages.forEach(function(pg,pi){
-          var tag=pages.length>1?' ('+(pi+1)+'/'+pages.length+')':'', hi=-1;
-          if(pg.length>2){ hi=0; pg.forEach(function(x,i){ if(x.prem>pg[hi].prem) hi=i; }); }
-          var tb=pg.map(function(x,i){
-            return '<tr'+(i===hi?' class="hero"':'')+'><td>'+esc(nmOf(x))+'</td><td class="num" style="white-space:nowrap"><b>'+esc(amtOf(x))+'</b></td>'+(same?'':'<td>'+esc(perShort(x.per))+' / '+esc(x.pay)+'</td>')+'<td class="num">'+comma(x.prem)+'원</td></tr>';
-          }).join('');
-          out.push({dark:false, kind:'detail', label:ck+tag, step:'담보 상세', notes:'담보 이름은 화면용으로 줄였습니다. 원문: '+pg.map(function(x){ return x.raw; }).join(' / '),
-            html:'<p class="sub r" style="--i:0">'+esc(ck)+' · 월 '+comma(catSum)+'원'+tag+'</p>'+
-                 '<h2 class="r" style="--i:1"><span class="hl">'+esc(sc(ck))+'</span> 담보 '+list.length+'개 · 월 '+comma(catSum)+'원</h2>'+
-                 '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>담보</th><th class="num">'+(amtWon?'가입금액':esc(P.amtHead))+'</th>'+(same?'':'<th>만기 / 납기</th>')+'<th class="num">월 보험료</th></tr></thead><tbody>'+tb+'</tbody></table>'+
-                 (same||common?'<p class="fineprint r" style="--i:3">'+[same?'* 모두 '+esc(pu.v.replace(' / ',' 보장 · ')):'' ,common?'* 공통 조건: '+esc(common.replace(/^\(|\)$/g,'')):''].filter(Boolean).join('<br>')+'</p>':'')});
+        var groups=subGroups(ci,list), hasWaive=list.some(function(x){ return /납입면제/.test(x.nm); });
+        var leadParts=ci===0?[/^(주계약|주보험)/,/사망/,/납입면제/,/장해/].map(function(r,i){ return list.some(function(x){ return r.test(x.nm); })?['주계약','사망보험금','납입면제','후유장해'][i]:''; }).filter(Boolean):
+          groups.map(function(g){ return g.lab; }).filter(Boolean);
+        if(ci===0&&!leadParts.length) leadParts=['주계약'];
+        partNo++;
+        out.push({dark:true, kind:'part', label:'PART 0'+partNo+' '+sc(ck), step:'담보 상세', notes:ck+': 담보 '+list.length+'개, 월 '+comma(catSum)+'원입니다.',
+          html:'<p class="eyebrow r" style="--i:0">PART 0'+partNo+'</p>'+
+               '<h1 class="r" style="--i:1">'+(H1[ck]||esc(ck))+'</h1>'+
+               '<p class="lead r" style="--i:2">'+(leadParts.length?esc(leadParts.join(' · '))+'<br>':'')+'담보 '+list.length+'개 · <b>월 '+comma(catSum)+'원</b></p>'});
+        groups.forEach(function(gr){
+          var gl=gr.list, gSum=gl.reduce(function(a,x){ return a+x.prem; },0), gName=gr.lab||sc(ck);
+          var pages=packPages(gl,function(x){ return nmOf(x).length>15?1.6:1; });
+          pages.forEach(function(pg,pi){
+            var tag=pages.length>1?' ('+(pi+1)+'/'+pages.length+')':'', hi=-1;
+            if(pg.length>2){ hi=0; pg.forEach(function(x,i){ if(x.prem>pg[hi].prem) hi=i; }); }
+            var tb=pg.map(function(x,i){
+              return '<tr'+(i===hi?' class="hero"':'')+'><td>'+esc(nmOf(x))+'</td><td class="num" style="white-space:nowrap"><b>'+esc(amtOf(x))+'</b></td>'+(same?'':'<td>'+esc(perShort(x.per))+' / '+esc(x.pay)+'</td>')+'<td class="num">'+comma(x.prem)+'원</td></tr>';
+            }).join('');
+            var fp=[same?'* 모두 '+esc(pu.v.replace(' / ',' 보장 · ')):'', common?'* 공통 조건: '+esc(common.replace(/^\(|\)$/g,'')):'',
+              ci===0&&hasWaive?'* 납입면제: 약관에서 정한 사유가 생기면 이후 보험료를 내지 않아도 보장이 유지됩니다 (사유와 범위는 약관 확인)':''].filter(Boolean);
+            out.push({dark:false, kind:'detail', label:sc(ck)+(gr.lab?' / '+gr.lab:'')+tag, step:'담보 상세', notes:'담보 이름은 화면용으로 줄였습니다. 원문: '+pg.map(function(x){ return x.raw; }).join(' / '),
+              html:'<p class="sub r" style="--i:0">'+esc(gr.lab?sc(ck)+' / '+gr.lab:ck)+' · 월 '+comma(gSum)+'원'+tag+'</p>'+
+                   '<h2 class="r" style="--i:1"><span class="hl">'+esc(gName)+'</span> 담보 '+gl.length+'개 · 월 '+comma(gSum)+'원</h2>'+
+                   '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>담보</th><th class="num">'+(amtWon?'가입금액':esc(P.amtHead))+'</th>'+(same?'':'<th>만기 / 납기</th>')+'<th class="num">월 보험료</th></tr></thead><tbody>'+tb+'</tbody></table>'+
+                   (fp.length?'<p class="fineprint r" style="--i:3">'+fp.join('<br>')+'</p>':'')});
+          });
         });
       });
       var flags=scanRiskFlags((riskText||'')+'\n'+items.map(function(x){ return x.raw+' '+x.per; }).join('\n'),renew);
       if(flags.length) out.push(cautionSlide(flags));
       if(catArr.length){
-        var li=catArr.slice().sort(function(a,b){ return b.sum-a.sum; }).slice(0,3).map(function(c,i){
-          var big=null; cats[c.k].forEach(function(x){ if(amtOf(x)!=='-'&&(!big||numOf(x.amt)>numOf(big.amt))) big=x; });
-          return '<li><span class="n">0'+(i+1)+'</span><span>'+esc(c.k)+' · 월 '+comma(c.sum)+'원<span class="d">'+cats[c.k].length+'개 담보'+(big?', 가입금액이 가장 큰 담보는 '+esc(nmOf(big))+' '+esc(amtOf(big)):'')+'</span></span></li>';
+        var picks=catArr.filter(function(c){ return c.k!==CK[0]; }).sort(function(a,b){ return b.sum-a.sum; }).slice(0,3);
+        if(picks.length<3&&cats[CK[0]].length) picks.push(catArr.filter(function(c){ return c.k===CK[0]; })[0]);
+        picks=picks.filter(Boolean);
+        var cols=picks.map(function(c,i){
+          var big=null; cats[c.k].forEach(function(x){ if(amtOf(x)!=='-'&&!/납입면제/.test(x.nm)&&(!big||numOf(x.amt)>numOf(big.amt))) big=x; });
+          var h=c.k===CK[0]&&cats[c.k].some(function(x){ return /납입면제/.test(x.nm); })?'납입면제 포함':big?'최대 '+esc(amtOf(big)):'월 '+comma(c.sum)+'원';
+          return '<div><p class="eyebrow" style="margin-bottom:10px">0'+(i+1)+' · '+esc(sc(c.k))+'</p><p class="item'+(i===0?' accent':'')+'">'+h+'</p><p class="cap">담보 '+cats[c.k].length+'개 · 월 '+comma(c.sum)+'원</p></div>';
         }).join('');
-        out.push({dark:false, kind:'summary', label:'정리', step:'정리', notes:'영역별 보험료와 대표 담보를 한 번 더 짚고 질문을 받습니다.',
+        out.push({dark:true, kind:'summary', label:'정리', step:'정리', notes:'영역별로 가장 큰 보장 금액과 월 보험료를 한 번 더 짚고 질문을 받습니다.',
           html:'<p class="sub r" style="--i:0">정리하면</p>'+
-               '<h2 class="r" style="--i:1">이번 설계의 <span class="hl">핵심</span>입니다</h2>'+
-               '<ol class="list r" style="--i:2">'+li+'</ol>'+
+               '<h2 class="r" style="--i:1">기억하실 <span class="hl">'+(['','한 가지','두 가지','세 가지'][picks.length]||'세 가지')+'</span></h2>'+
+               '<div class="rail '+(picks.length<=2?'c2':'c3')+' r" style="--i:2">'+cols+'</div>'+
                '<div class="keyline r" style="--i:3">월 <b>'+comma(totalPrem)+'원</b>'+(payM.v?' · '+esc(payM.v):'')+(perM.v&&perM.n*2>items.length?' · '+(perM.v==='종신'?'평생 보장':esc(perM.v)+' 보장'):'')+'</div>'});
       }
       return out;
@@ -4932,7 +4972,7 @@ html.mode-present .handout-only{display:none}
 
   var impEl=null, impFeed=null;
   var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',D:'문서 · 마크다운'};
-  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','요약 KPI'],['detail','부족 항목 표']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],D:[]};
+  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['part','파트 구분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','요약 KPI'],['detail','부족 항목 표']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],D:[]};
   var COMBO_SET=[['cover','표지'],['gap','보장 공백 요약'],['prop','제안 설계 보완'],['ba','Before / After 비교'],['caution','유의사항']];
   /* 파일 검수 상태: 모달을 닫았다 열어도 유지, 슬라이드를 만들면 비움 */
   var RV={srcs:[], busy:0, useCombo:true, combo:{}};
