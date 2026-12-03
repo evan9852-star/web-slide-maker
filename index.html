@@ -3782,7 +3782,7 @@ html.mode-present .handout-only{display:none}
     deckMenu.innerHTML='<p class="dm-h">기본 덱 전환</p>'+
       '<button type="button" data-dk="ot">OT 덱 (14장 · RP 노트 내장)<small>정재운 매니저 OT 기준 · 투자 기초 · ISA · 세제적격 · 비적격 · 분산 · Q&amp;A</small></button>'+
       '<button type="button" data-dk="blank">빈 덱 (3장 · 범용)<small>표지 · 본문 · Q&amp;A만 있는 기본 틀</small></button>'+
-      '<button type="button" data-dk="import">자료로 덱 자동 만들기...<small>PDF · 엑셀 끌어넣기 · AI 정리 결과 붙여넣기</small></button>';
+      '<button type="button" data-dk="import">자료로 덱 자동 만들기...<small>PDF · 엑셀 · 워드 · PPT 끌어넣기 · AI 정리 결과 붙여넣기</small></button>';
     body.appendChild(deckMenu);
     var r=btn.getBoundingClientRect();
     deckMenu.style.top=(r.bottom+6)+'px';
@@ -3934,7 +3934,6 @@ html.mode-present .handout-only{display:none}
         inner+='<h1 class="r" style="--i:1">'+mdInline(title)+'</h1>';
         if(sub) inner+='<p class="lead r" style="--i:2">'+mdInline(sub)+'</p>';
         if(bodyParts.length) inner+=bodyParts.join('');
-        else inner+='<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>';
       } else {
         if(sub) inner+='<p class="sub r" style="--i:0">'+mdInline(sub)+'</p>';
         if(title) inner+='<h2 class="r" style="--i:1">'+mdInline(title)+'</h2>';
@@ -4453,7 +4452,8 @@ html.mode-present .handout-only{display:none}
   var LIBS={
     pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
     pdfWorker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-    xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+    xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    jszip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
   };
   var libP={};
   function loadScriptOnce(url){
@@ -4468,6 +4468,7 @@ html.mode-present .handout-only{display:none}
   }
   function loadPdfJs(){ return loadScriptOnce(LIBS.pdf).then(function(){ var L=window.pdfjsLib; if(!L){ var er=new Error('CDN'); er.cdn=true; throw er; } L.GlobalWorkerOptions.workerSrc=LIBS.pdfWorker; return L; }); }
   function loadXlsx(){ return loadScriptOnce(LIBS.xlsx).then(function(){ if(!window.XLSX){ var er=new Error('CDN'); er.cdn=true; throw er; } return window.XLSX; }); }
+  function loadJsZip(){ return loadScriptOnce(LIBS.jszip).then(function(){ if(!window.JSZip){ var er=new Error('CDN'); er.cdn=true; throw er; } return window.JSZip; }); }
   function readFileAs(f,how){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; if(how==='text') r.readAsText(f); else r.readAsArrayBuffer(f); }); }
   /* PDF 좌표 기반 행 · 열 복원: y가 tol(pt) 안이면 같은 행, 행 안에서 x 간격이 COLGAP보다 크면 열 분리 */
   var COLGAP=9;
@@ -4542,6 +4543,229 @@ html.mode-present .handout-only{display:none}
       var w=0; rows.forEach(function(r){ for(var i=r.length-1;i>=0;i--){ if(r[i]){ w=Math.max(w,i+1); break; } } });
       return {name:nm, rows:rows.map(function(r){ return r.slice(0,w); })};
     }).filter(function(s){ return s.rows.length; });
+  }
+  function xmlByLocal(node, local){
+    var out=[], all=node.getElementsByTagName('*');
+    for(var i=0;i<all.length;i++){ if(all[i].localName===local) out.push(all[i]); }
+    return out;
+  }
+  function mdTableLines(rows){
+    if(!rows||!rows.length) return [];
+    var cols=0; rows.forEach(function(r){ if(r.length>cols) cols=r.length; });
+    if(!cols) return [];
+    var norm=rows.map(function(r){ var a=[]; for(var i=0;i<cols;i++) a.push(String(r[i]||'').replace(/\|/g,'/').replace(/\s+/g,' ').trim()); return a; });
+    var lines=['| '+norm[0].join(' | ')+' |', '| '+norm[0].map(function(){ return '---'; }).join(' | ')+' |'];
+    for(var i=1;i<norm.length;i++) lines.push('| '+norm[i].join(' | ')+' |');
+    return lines;
+  }
+  function extractDocxFile(Z, buf, base){
+    return Z.loadAsync(buf).then(function(zip){
+      var docFile=zip.file('word/document.xml');
+      if(!docFile) throw new Error('DOCX_INVALID');
+      return docFile.async('string');
+    }).then(function(xml){
+      var dom=new DOMParser().parseFromString(xml,'application/xml');
+      var bodyNode=xmlByLocal(dom,'body')[0];
+      if(!bodyNode) throw new Error('DOCX_INVALID');
+      var slides=[], curTitle=base.replace(/_/g,' ').trim()||'워드 문서', curLines=[], tables=[], rawParts=[], paraCount=0;
+      function flushSlide(){
+        var body=curLines.filter(function(l){ return l.trim(); });
+        if(!body.length) return;
+        slides.push('## '+curTitle+'\n'+body.join('\n'));
+        curLines=[];
+      }
+      function pText(p){
+        var out='', nodes=p.getElementsByTagName('*');
+        for(var i=0;i<nodes.length;i++){
+          var ln=nodes[i].localName;
+          if(ln==='t') out+=nodes[i].textContent||'';
+          else if(ln==='tab') out+=' ';
+          else if(ln==='br'||ln==='cr') out+='\n';
+        }
+        return out.replace(/[ \t]+/g,' ').trim();
+      }
+      function pHeading(p){
+        var st=xmlByLocal(p,'pStyle')[0];
+        if(st){
+          var v=st.getAttribute('w:val')||st.getAttribute('val')||'';
+          if(/^(Heading|Title|Subtitle|제목|부제목)/i.test(v)) return true;
+        }
+        var ol=xmlByLocal(p,'outlineLvl')[0];
+        if(ol){
+          var lv=parseInt(ol.getAttribute('w:val')||ol.getAttribute('val')||'9',10);
+          if(lv<=2) return true;
+        }
+        return false;
+      }
+      var kids=bodyNode.childNodes;
+      for(var i=0;i<kids.length;i++){
+        var el=kids[i]; if(el.nodeType!==1) continue;
+        if(el.localName==='p'){
+          var txt=pText(el); if(!txt) continue;
+          paraCount++; rawParts.push(txt);
+          var isHead=pHeading(el);
+          var isList=xmlByLocal(el,'numPr').length>0;
+          if(isHead && txt.length<=80){
+            flushSlide();
+            curTitle=txt.replace(/\n+/g,' ').trim();
+          } else {
+            var parts=txt.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+            parts.forEach(function(pt){
+              curLines.push((isList||parts.length>1||pt.length<=120?'- ':'')+pt);
+              if(curLines.length>=6){
+                var baseT=curTitle.replace(/\s*\(\d+\)$/,'');
+                flushSlide();
+                curTitle=baseT+' (계속)';
+              }
+            });
+          }
+        } else if(el.localName==='tbl'){
+          var trs=xmlByLocal(el,'tr'), rows=[];
+          trs.forEach(function(tr){
+            var row=[], tcs=[];
+            for(var k=0;k<tr.childNodes.length;k++){ if(tr.childNodes[k].nodeType===1 && tr.childNodes[k].localName==='tc') tcs.push(tr.childNodes[k]); }
+            tcs.forEach(function(tc){
+              var ps=xmlByLocal(tc,'p'), cell=ps.map(pText).filter(Boolean).join(' ');
+              row.push(cell);
+            });
+            if(row.some(Boolean)) rows.push(row);
+          });
+          if(rows.length){
+            tables.push({name:'표 '+(tables.length+1), rows:rows});
+            rawParts.push(rows.map(function(r){ return r.join(' | '); }).join('\n'));
+            flushSlide();
+            var head=rows[0], bodyRows=rows.slice(1);
+            if(bodyRows.length<=7){
+              slides.push('## '+curTitle+' · 표 '+tables.length+'\n'+mdTableLines(rows).join('\n'));
+            } else {
+              for(var p=0;p<bodyRows.length;p+=7){
+                var pg=' ('+(Math.floor(p/7)+1)+'/'+Math.ceil(bodyRows.length/7)+')';
+                slides.push('## '+curTitle+' · 표 '+tables.length+pg+'\n'+mdTableLines([head].concat(bodyRows.slice(p,p+7))).join('\n'));
+              }
+            }
+          }
+        }
+      }
+      flushSlide();
+      var title0=base.replace(/_/g,' ').trim()||'워드 문서';
+      var mdText=slides.length?('# '+title0+'\n\n---\n\n'+slides.join('\n\n---\n\n')):'';
+      return {mdText:mdText, rawText:rawParts.join('\n'), tables:tables, paragraphs:paraCount, slideCount:slides.length};
+    });
+  }
+  function extractPptxFile(Z, buf, base){
+    return Z.loadAsync(buf).then(function(zip){
+      var slideFiles=[];
+      zip.forEach(function(path){
+        var m=/^ppt\/slides\/slide(\d+)\.xml$/i.exec(path);
+        if(m) slideFiles.push({n:parseInt(m[1],10), path:path});
+      });
+      slideFiles.sort(function(a,b){ return a.n-b.n; });
+      if(!slideFiles.length) throw new Error('PPTX_INVALID');
+      var mdSlides=[], rawParts=[], tables=[], noteCount=0;
+      function pJoin(p){
+        var out='', nodes=p.getElementsByTagName('*');
+        for(var i=0;i<nodes.length;i++){
+          var ln=nodes[i].localName;
+          if(ln==='t') out+=nodes[i].textContent||'';
+          else if(ln==='br') out+='\n';
+        }
+        return out.replace(/[ \t]+/g,' ').trim();
+      }
+      function readNotes(n){
+        var relPath='ppt/slides/_rels/slide'+n+'.xml.rels';
+        var relFile=zip.file(relPath);
+        var pTarget=relFile?relFile.async('string').then(function(rxml){
+          var rdom=new DOMParser().parseFromString(rxml,'application/xml');
+          var rels=xmlByLocal(rdom,'Relationship');
+          for(var i=0;i<rels.length;i++){
+            var tp=rels[i].getAttribute('Type')||'', tg=rels[i].getAttribute('Target')||'';
+            if(/notesSlide/i.test(tp)&&tg){
+              var norm=tg.replace(/^(\.\.\/)+/,'ppt/');
+              if(norm.indexOf('ppt/')!==0) norm='ppt/slides/'+norm;
+              return norm;
+            }
+          }
+          return 'ppt/notesSlides/notesSlide'+n+'.xml';
+        }):Promise.resolve('ppt/notesSlides/notesSlide'+n+'.xml');
+        return pTarget.then(function(np){
+          var nf=zip.file(np); if(!nf) return '';
+          return nf.async('string').then(function(nxml){
+            var ndom=new DOMParser().parseFromString(nxml,'application/xml');
+            var sps=xmlByLocal(ndom,'sp'), parts=[];
+            sps.forEach(function(sp){
+              var ph=xmlByLocal(sp,'ph')[0];
+              var pt=ph?(ph.getAttribute('type')||''):'';
+              if(pt==='sldNum'||pt==='dt'||pt==='ftr'||pt==='hdr') return;
+              xmlByLocal(sp,'p').forEach(function(p){
+                var t=pJoin(p); if(t && !/^\d+$/.test(t)) parts.push(t);
+              });
+            });
+            return parts.join(' ').replace(/\s+/g,' ').trim();
+          });
+        });
+      }
+      var chain=Promise.resolve();
+      slideFiles.forEach(function(sf){
+        chain=chain.then(function(){
+          return Promise.all([zip.file(sf.path).async('string'), readNotes(sf.n)]).then(function(res){
+            var sxml=res[0], note=res[1];
+            var dom=new DOMParser().parseFromString(sxml,'application/xml');
+            var title='', bullets=[], sTables=[];
+            var sps=xmlByLocal(dom,'sp');
+            sps.forEach(function(sp){
+              var ph=xmlByLocal(sp,'ph')[0];
+              var pt=ph?(ph.getAttribute('type')||''):'';
+              if(pt==='sldNum'||pt==='dt'||pt==='ftr'||pt==='hdr') return;
+              var lines=xmlByLocal(sp,'p').map(pJoin).filter(Boolean);
+              if(!lines.length) return;
+              if(!title && (pt==='title'||pt==='ctrTitle')){
+                title=lines.join(' ').replace(/\s+/g,' ').trim();
+              } else {
+                lines.forEach(function(ln){
+                  if(title && ln===title) return;
+                  if(bullets.indexOf(ln)<0) bullets.push(ln);
+                });
+              }
+            });
+            var tbls=xmlByLocal(dom,'tbl');
+            tbls.forEach(function(tbl){
+              var rows=[];
+              xmlByLocal(tbl,'tr').forEach(function(tr){
+                var row=[];
+                for(var k=0;k<tr.childNodes.length;k++){
+                  var ch=tr.childNodes[k];
+                  if(ch.nodeType===1 && ch.localName==='tc'){
+                    row.push(xmlByLocal(ch,'p').map(pJoin).filter(Boolean).join(' '));
+                  }
+                }
+                if(row.some(Boolean)) rows.push(row);
+              });
+              if(rows.length){
+                sTables.push(rows);
+                tables.push({name:'슬라이드 '+sf.n+' 표', rows:rows});
+              }
+            });
+            if(!title && bullets.length) title=bullets.shift();
+            if(!title) title='슬라이드 '+sf.n;
+            var block=['## '+title];
+            bullets.slice(0,8).forEach(function(b){ block.push('- '+b); });
+            sTables.forEach(function(rows){
+              var slim=rows.length>8?[rows[0]].concat(rows.slice(1,8)):rows;
+              block=block.concat(mdTableLines(slim));
+            });
+            if(note){ noteCount++; block.push('노트: '+note); }
+            mdSlides.push(block.join('\n'));
+            var rawLine='[슬라이드 '+sf.n+'] '+title+(bullets.length?'\n'+bullets.join('\n'):'')+(sTables.length?'\n'+sTables.map(function(r){ return r.map(function(c){ return c.join(' | '); }).join('\n'); }).join('\n'):'')+(note?'\n(발표자 노트) '+note:'');
+            rawParts.push(rawLine);
+          });
+        });
+      });
+      return chain.then(function(){
+        var title0=base.replace(/_/g,' ').trim()||'프레젠테이션';
+        var mdText=mdSlides.length?('# '+title0+'\n\n---\n\n'+mdSlides.join('\n\n---\n\n')):'';
+        return {mdText:mdText, rawText:rawParts.join('\n\n'), tables:tables, slideCount:slideFiles.length, noteCount:noteCount};
+      });
+    });
   }
   function findHeaderRow(rows){
     for(var i=0;i<rows.length;i++){ var j=rows[i].join(' ');
@@ -4699,7 +4923,7 @@ html.mode-present .handout-only{display:none}
   /* AI로 보낼 원문: 주민등록번호는 가리고, 원천징수영수증은 금액 요약만 */
   function rawForAI(){
     var raw=RV.srcs.map(function(s){
-      var t=s.mode==='T'&&s.sheets[0]?taxSlides(s.sheets[0].rows.map(function(r){ return r.join(' | '); }).join('\n')).map(function(x){ return x.html.replace(/<\/(p|div|tr|h2)>/g,'\n').replace(/<\/td>/g,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'); }).join('\n'):s.text;
+      var t=s.mode==='T'&&s.sheets[0]?taxSlides(s.sheets[0].rows.map(function(r){ return r.join(' | '); }).join('\n')).map(function(x){ return x.html.replace(/<\/(p|div|tr|h2)>/g,'\n').replace(/<\/td>/g,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'); }).join('\n'):(s.rawText||s.text);
       return '[자료: '+s.name+']\n'+String(t).replace(/\d{6}\s*-\s*[\d*]{7}/g,'[주민등록번호 생략]');
     }).join('\n\n');
     if(raw.length>60000) raw=raw.slice(0,60000)+'\n(이하 생략: 자료가 길어 앞부분만 담았습니다)';
@@ -4707,7 +4931,7 @@ html.mode-present .handout-only{display:none}
   }
 
   var impEl=null, impFeed=null;
-  var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',D:'마크다운 · 텍스트'};
+  var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',D:'문서 · 마크다운'};
   var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','요약 KPI'],['detail','부족 항목 표']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],D:[]};
   var COMBO_SET=[['cover','표지'],['gap','보장 공백 요약'],['prop','제안 설계 보완'],['ba','Before / After 비교'],['caution','유의사항']];
   /* 파일 검수 상태: 모달을 닫았다 열어도 유지, 슬라이드를 만들면 비움 */
@@ -4739,6 +4963,14 @@ html.mode-present .handout-only{display:none}
       var src=makeSrc(f.name, meta.product||base, 'pdf', [{name:'PDF '+r.pages+'쪽', rows:r.rows, geo:r.geo}], r.fullText, meta, r.scanned);
       if(src.mode==='B'){ delete meta.pay; delete meta.term; delete meta.premium; }
       return src;
+    });
+    if(ext==='docx') return readFileAs(f,'buf').then(function(buf){ return loadJsZip().then(function(Z){ return extractDocxFile(Z, buf, base); }); }).then(function(r){
+      var src=makeSrc(f.name, base.replace(/_/g,' ').trim(), 'docx', r.tables, r.mdText, {paragraphs:r.paragraphs, tables:r.tables.length, slides:r.slideCount}, false);
+      src.mode='D'; src.rawText=r.rawText; setCards(src); return src;
+    });
+    if(ext==='pptx') return readFileAs(f,'buf').then(function(buf){ return loadJsZip().then(function(Z){ return extractPptxFile(Z, buf, base); }); }).then(function(r){
+      var src=makeSrc(f.name, base.replace(/_/g,' ').trim(), 'pptx', r.tables, r.mdText, {slides:r.slideCount, notes:r.noteCount, tables:r.tables.length}, false);
+      src.mode='D'; src.rawText=r.rawText; setCards(src); return src;
     });
     return readFileAs(f,'buf').then(function(buf){ return loadXlsx().then(function(X){
       var sh=extractExcelFile(X, ext==='csv'?decodeCsv(buf):buf, ext==='csv');
@@ -4775,10 +5007,10 @@ html.mode-present .handout-only{display:none}
     impEl=document.createElement('div'); impEl.className='cm-back'; impEl.setAttribute('data-gen','');
     impEl.innerHTML='<div class="imp-m" role="dialog" aria-label="자료로 덱 만들기">'+
       '<header><h3>자료로 슬라이드 덱 자동 만들기</h3><button type="button" class="x" data-ix style="font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer">닫기 (Esc)</button></header>'+
-      '<p class="subp">PDF · 엑셀 · CSV 파일을 끌어다 놓으면 표를 읽어 슬라이드로 만듭니다. 지금 보고 있는 덱은 그대로 두고 필요한 장만 끼워 넣을 수 있습니다.</p>'+
+      '<p class="subp">PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) 파일을 끌어다 놓으면 슬라이드로 만듭니다. 지금 보고 있는 덱은 그대로 두고 필요한 장만 끼워 넣을 수 있습니다.</p>'+
       '<div class="imp-tabs"><button type="button" data-it="file" class="on">파일 끌어넣기</button><button type="button" data-it="md">AI 결과 붙여넣기</button><button type="button" data-it="tbl">엑셀 · 표 붙여넣기</button></div>'+
-      '<div id="impFile"><label class="imp-drop" id="impDrop"><input type="file" id="impFi" multiple accept=".pdf,.xlsx,.xls,.csv,.md,.txt" hidden>'+
-        '<b>파일을 여기에 끌어다 놓거나 눌러서 고르십시오</b><span>PDF · 엑셀(.xlsx · .xls) · CSV · 마크다운(.md) · 텍스트(.txt), 여러 개를 한 번에 놓아도 됩니다</span></label>'+
+      '<div id="impFile"><label class="imp-drop" id="impDrop"><input type="file" id="impFi" multiple accept=".pdf,.xlsx,.xls,.csv,.docx,.pptx,.md,.txt" hidden>'+
+        '<b>파일을 여기에 끌어다 놓거나 눌러서 고르십시오</b><span>PDF · 엑셀(.xlsx · .xls) · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운(.md) · 텍스트(.txt), 여러 개를 한 번에 놓아도 됩니다</span></label>'+
         '<p class="imp-priv">선택한 파일은 외부 서버로 전송되지 않고 현재 브라우저 안에서만 처리됩니다.</p><div id="impRv"></div></div>'+
       '<div class="imp-row" id="impPaste"><div class="left" id="impBtns"></div></div>'+
       '<textarea id="impTa"></textarea>'+
@@ -4830,12 +5062,19 @@ html.mode-present .handout-only{display:none}
           '<p class="rv-meta">보장 공백 요약 → 제안 설계 보완 → Before / After 비교 → 유의사항 순서로 만듭니다.</p>'+(RV.useCombo?cardsHTML(COMBO_SET,RV.combo,'data-cc'):'')+'</div>';
       }
       RV.srcs.forEach(function(s,si){
-        var opts=(s.kind==='md'?['D']:['A','B','C'].concat(s.kind==='pdf'?['T']:[])).map(function(k){ return '<option value="'+k+'"'+(s.mode===k?' selected':'')+'>'+MODE_NAME[k]+'</option>'; }).join('');
+        var modeList=s.kind==='md'?['D']:((s.kind==='docx'||s.kind==='pptx')?(s.sheets.length?['D','C','A','B']:['D']):['A','B','C'].concat(s.kind==='pdf'?['T']:[]));
+        var opts=modeList.map(function(k){ return '<option value="'+k+'"'+(s.mode===k?' selected':'')+'>'+MODE_NAME[k]+'</option>'; }).join('');
         h+='<div class="rv"><div class="rv-h"><b>'+esc(s.name)+'</b><select data-rvmode="'+si+'" aria-label="문서 종류">'+opts+'</select><button type="button" class="rv-x" data-rvx="'+si+'">빼기</button></div>';
         var mk=[['product','상품명'],['insured','피보험자'],['pay','납기'],['term','만기'],['premium','합계 보험료'],['date','기준일']].filter(function(k){ return s.meta[k[0]]; });
         if(mk.length) h+='<p class="rv-meta">자료에서 읽은 정보: '+mk.map(function(k){ return k[1]+' '+esc(s.meta[k[0]]); }).join(' · ')+'</p>';
         if(s.scanned) h+='<div class="rv-warn">이미지 스캔본 PDF로 보입니다. 텍스트 추출이 어려우므로 아래 버튼으로 AI 변환 프롬프트를 복사해 정리한 뒤 붙여넣으십시오.</div>';
         if(s.kind==='md'){ h+='<p class="rv-meta">마크다운 '+s.text.split('\n').length+'줄을 그대로 슬라이드로 바꿉니다.</p></div>'; return; }
+        if((s.kind==='docx'||s.kind==='pptx')&&s.mode==='D'){
+          var info=s.kind==='docx'
+            ?('워드 문서(문단 '+(s.meta.paragraphs||0)+'개'+(s.sheets.length?' · 표 '+s.sheets.length+'개':'')+')를 슬라이드 초안으로 바꿉니다.'+(s.sheets.length?' 표만 뽑으려면 위에서 [일반 표 · 재무 자료]로 바꿀 수 있습니다.':''))
+            :('파워포인트 '+(s.meta.slides||0)+'장'+(s.meta.notes?' (발표자 노트 '+s.meta.notes+'장 포함)':'')+(s.sheets.length?' · 표 '+s.sheets.length+'개':'')+'을 슬라이드 초안으로 바꿉니다.');
+          h+='<p class="rv-meta">'+info+'</p></div>'; return;
+        }
         if(s.sheets.length>1) h+='<div class="rv-sheets">'+s.sheets.map(function(sh,k){ return '<button type="button" data-rvsheet="'+si+':'+k+'"'+(k===s.cur?' class="on"':'')+'>'+esc(sh.name)+'</button>'; }).join('')+'</div>';
         var sh=s.sheets[s.cur];
         if(s.mode==='T'){ h+='<p class="rv-meta">총급여 · 결정세액 같은 금액 항목만 읽어 요약합니다. 이름 · 주민등록번호 · 주소는 슬라이드에 넣지 않습니다.</p>'; }
@@ -4860,12 +5099,14 @@ html.mode-present .handout-only{display:none}
     }
     function cdnFail(){
       tab='tbl'; paintTab();
-      toast('PDF · 엑셀 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하거나, 표를 복사해 이 칸에 붙여넣어 주십시오.',4600);
+      toast('PDF · 엑셀 · 워드 · PPT 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하거나, 내용을 복사해 붙여넣어 주십시오.',4600);
     }
     function handleFiles(fl){
       var arr=[].slice.call(fl||[]); if(!arr.length) return;
-      var ok=arr.filter(function(f){ return /\.(pdf|xlsx|xls|csv|md|txt)$/i.test(f.name); });
-      if(ok.length<arr.length) toast('PDF · 엑셀 · CSV · 마크다운 · 텍스트 파일만 읽을 수 있습니다.',2600);
+      var legacy=arr.filter(function(f){ return /\.(doc|ppt)$/i.test(f.name); });
+      var ok=arr.filter(function(f){ return /\.(pdf|xlsx|xls|csv|docx|pptx|md|txt)$/i.test(f.name); });
+      if(legacy.length) toast('구버전 .doc · .ppt 파일은 직접 읽을 수 없습니다. .docx · .pptx 또는 PDF로 저장해 올려 주십시오.',3800);
+      else if(ok.length<arr.length) toast('PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운 · 텍스트 파일만 읽을 수 있습니다.',2800);
       if(!ok.length) return;
       if(tab!=='file'){ tab='file'; paintTab(); }
       RV.busy+=ok.length; renderReview();
@@ -4963,7 +5204,7 @@ html.mode-present .handout-only{display:none}
     paintTab();
   }
   function closeImport(){ if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; impFeed=null; }
-  var RE_DOC=/\.(pdf|xlsx|xls|csv|md|txt)$/i, gOver=null, gDepth=0;
+  var RE_DOC=/\.(pdf|xlsx|xls|csv|docx|pptx|md|txt)$/i, gOver=null, gDepth=0;
   function dragHasDoc(e){
     var dt=e.dataTransfer; if(!dt||[].indexOf.call(dt.types||[],'Files')<0) return false;
     var it=dt.items; if(!it||!it.length) return true;
@@ -4972,7 +5213,7 @@ html.mode-present .handout-only{display:none}
   function hideGlobalDrop(){ gDepth=0; if(gOver&&gOver.parentNode) gOver.parentNode.removeChild(gOver); gOver=null; }
   window.addEventListener('dragenter',function(e){
     if(impEl||!dragHasDoc(e)) return; gDepth++;
-    if(!gOver){ gOver=document.createElement('div'); gOver.className='g-drop'; gOver.setAttribute('data-gen',''); gOver.innerHTML='<p>여기에 파일을 놓으면 슬라이드 초안을 만듭니다<span>PDF · 엑셀 · CSV · 마크다운 · 텍스트</span></p>'; body.appendChild(gOver); }
+    if(!gOver){ gOver=document.createElement('div'); gOver.className='g-drop'; gOver.setAttribute('data-gen',''); gOver.innerHTML='<p>여기에 파일을 놓으면 슬라이드 초안을 만듭니다<span>PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운 · 텍스트</span></p>'; body.appendChild(gOver); }
   },true);
   window.addEventListener('dragleave',function(){ if(!gOver) return; gDepth--; if(gDepth<=0) hideGlobalDrop(); },true);
   window.addEventListener('dragover',function(e){ if(gOver&&!impEl) e.preventDefault(); },true);
