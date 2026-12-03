@@ -972,6 +972,7 @@ html.mode-present .handout-only{display:none}
 .imp-m .rv-tbl td{padding:4px 8px;border-bottom:1px solid var(--n100);white-space:nowrap;color:var(--n700)}
 .imp-m .rv-tbl tr.hd td{font-weight:800;color:var(--navy);background:var(--navy-tint)}
 .imp-m .rv-tbl tr.off td{color:var(--n400);text-decoration:line-through}
+.imp-m .rv-off{border:0;background:none;padding:0;margin-left:4px;font:inherit;color:var(--navy);text-decoration:underline;cursor:pointer}
 .imp-m .rv-tbl td.ck{position:sticky;left:0;background:#fff;text-decoration:none}
 .imp-m .rv-cards,.imp-m .rv-tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;align-items:center}
 .imp-m .rv-cards label{display:inline-flex;gap:4px;align-items:center;cursor:pointer;margin:0}
@@ -4634,11 +4635,14 @@ html.mode-present .handout-only{display:none}
         if(s.sheets.length>1) h+='<div class="rv-sheets">'+s.sheets.map(function(sh,k){ return '<button type="button" data-rvsheet="'+si+':'+k+'"'+(k===s.cur?' class="on"':'')+'>'+esc(sh.name)+'</button>'; }).join('')+'</div>';
         var sh=s.sheets[s.cur];
         if(sh&&sh.rows.length){
-          var hd=sh.keep.indexOf(true);
-          h+='<div class="rv-tbl" data-si="'+si+'"><table>'+sh.rows.slice(0,300).map(function(r,ri){
+          if(!sh.k0) sh.k0=sh.keep.slice();
+          var hd=sh.keep.indexOf(true), shown=sh.rows.slice(0,300), offN=shown.filter(function(_,ri){ return !sh.k0[ri]; }).length;
+          h+='<div class="rv-tbl" data-si="'+si+'"><table>'+shown.map(function(r,ri){
+            if(!sh.k0[ri]&&!sh.keep[ri]&&!s.showOff) return '';
             return '<tr class="'+(sh.keep[ri]?(ri===hd?'hd':''):'off')+'"><td class="ck"><input type="checkbox" data-rk="'+si+':'+ri+'"'+(sh.keep[ri]?' checked':'')+' aria-label="'+(ri+1)+'행 포함"></td>'+r.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>';
           }).join('')+'</table></div>';
-          h+='<p class="rv-meta">체크한 첫 줄이 머리글이 됩니다. 머리글 위 제목 줄, 꼬리말, 설명 줄은 체크를 풀어 주십시오.'+(sh.rows.length>300?' (앞 300행만 표시)':'')+'</p>';
+          h+='<p class="rv-meta">체크한 첫 줄이 머리글이 됩니다. 필요 없는 줄은 체크를 풀어 주십시오.'+(sh.rows.length>300?' (앞 300행만 표시)':'')+
+            (offN?' <button type="button" class="rv-off" data-rvoff="'+si+'">'+(s.showOff?'자동 제외한 줄 숨기기':'자동 제외한 줄 '+offN+'개 보기')+'</button>':'')+'</p>';
         } else h+='<p class="rv-meta">표로 읽을 수 있는 줄이 없습니다.</p>';
         if(!(hasA&&hasB&&RV.useCombo&&(s.mode==='A'||s.mode==='B'))) h+=cardsHTML(CARD_SET[s.mode]||[],s.cards,'data-rc-'+si);
         h+='</div>';
@@ -4693,6 +4697,7 @@ html.mode-present .handout-only{display:none}
     impEl.addEventListener('click',function(e){
       if(e.target===impEl||e.target.hasAttribute('data-ix')) return closeImport();
       var tb=e.target.closest('[data-it]'); if(tb){ tab=tb.getAttribute('data-it'); return paintTab(); }
+      var ofb=e.target.closest('[data-rvoff]'); if(ofb){ var so=RV.srcs[+ofb.getAttribute('data-rvoff')]; so.showOff=!so.showOff; return renderReview(); }
       var x=e.target.closest('[data-rvx]'); if(x){ RV.srcs.splice(+x.getAttribute('data-rvx'),1); return renderReview(); }
       var shb=e.target.closest('[data-rvsheet]'); if(shb){ var q=shb.getAttribute('data-rvsheet').split(':'), s=RV.srcs[+q[0]]; s.cur=+q[1]; if(!s.modeManual){ s.mode=modeOfSheet(s.sheets[s.cur]); setCards(s); } return renderReview(); }
       if(e.target.closest('[data-rvclear]')){ RV.srcs=[]; RV.combo={}; RV.useCombo=true; return renderReview(); }
