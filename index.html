@@ -4084,10 +4084,16 @@ html.mode-present .handout-only{display:none}
     return '';
   }
   function custTitle(fileTitle,text){ var n=custName(fileTitle,text); return (n?n+'님':'고객님')+'의 미래를 위한 보장 설계'; }
-  function coverSlide(title,tag){
+  function coverSlide(title,tag,h1Html){
     return {dark:true, cover:true, kind:'cover', label:'표지', step:'', notes:'',
       html:(tag?'<p class="eyebrow r" style="--i:0">'+esc(tag)+'</p>':'')+
-           '<h1 class="r" style="--i:1">'+esc(title)+'</h1>'};
+           '<h1 class="r" style="--i:1">'+(h1Html||esc(title))+'</h1>'};
+  }
+  /* 가입설계 표지: 위에 상품명, 'OOO님의 미래를 위한' 아래 줄에 주황색 '보장 설계' */
+  function planCover(fileName,text,tag){
+    var n=custName(String(fileName||'').replace(/\.[a-z0-9]{2,5}$/i,''),text), who=(n?n+'님':'고객님')+'의 미래를 위한';
+    var pr=extractMeta(text||'').product;
+    return coverSlide(who+' 보장 설계',pr||tag,esc(who)+'<br><span class="o">보장 설계</span>');
   }
   function chunkOf(n){ return n>CHUNK?Math.ceil(n/Math.ceil(n/CHUNK)):CHUNK; }
   function pageTag(p,n){ var c=chunkOf(n); return n>CHUNK?' ('+(Math.floor(p/c)+1)+'/'+Math.ceil(n/c)+')':''; }
@@ -4096,7 +4102,7 @@ html.mode-present .handout-only{display:none}
     if(rows.length<2) return [];
     var head=rows[0], data=rows.slice(1);
     var mode=(forceMode&&/^[ABC]$/.test(forceMode))?forceMode:detectTableMode(head,data);
-    var out=[coverSlide((mode==='A'&&custTitle(String(fileName||'').replace(/\.[a-z0-9]{2,5}$/i,''),riskText))||(deckTitle||'자료 정리').trim(),{A:'가입 설계 안내',B:'보장 분석'}[mode]||'')];
+    var out=[mode==='A'?planCover(fileName,riskText,'가입 설계 안내'):coverSlide((deckTitle||'자료 정리').trim(),{B:'보장 분석'}[mode]||'')];
 
     if(mode==='A'){
       var P=proposalItems(head,data), items=P.items;
@@ -4494,7 +4500,7 @@ html.mode-present .handout-only{display:none}
   function comboSlides(A,B,title,cards){
     cards=cards||{}; var on=function(k){ return cards[k]!==false; };
     var gap=slidesFromRows(B.rows,title,'','B'), prop=slidesFromRows(A.rows,title,A.text,'A'), out=[];
-    if(on('cover')) out.push(coverSlide(custTitle(String(A.name||'').replace(/\.[a-z0-9]{2,5}$/i,''),A.text)||title,'보장 점검 · 제안'));
+    if(on('cover')) out.push(planCover(A.name,A.text,'보장 점검 · 제안'));
     if(on('gap')) gap.forEach(function(s){ if(s.kind==='kpi'||s.kind==='detail'){ s.step='보장 공백'; out.push(s); } });
     if(on('prop')) prop.forEach(function(s){ if(s.kind==='kpi'||s.kind==='mix'||s.kind==='detail'){ s.step='제안 설계'; out.push(s); } });
     if(on('ba')) out=out.concat(beforeAfterSlides(A.rows,B.rows));
