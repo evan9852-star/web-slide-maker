@@ -4076,8 +4076,7 @@ html.mode-present .handout-only{display:none}
   function coverSlide(title,tag){
     return {dark:true, cover:true, kind:'cover', label:'표지', step:'', notes:'',
       html:(tag?'<p class="eyebrow r" style="--i:0">'+esc(tag)+'</p>':'')+
-           '<h1 class="r" style="--i:1">'+esc(title)+'</h1>'+
-           '<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>'};
+           '<h1 class="r" style="--i:1">'+esc(title)+'</h1>'};
   }
   function chunkOf(n){ return n>CHUNK?Math.ceil(n/Math.ceil(n/CHUNK)):CHUNK; }
   function pageTag(p,n){ var c=chunkOf(n); return n>CHUNK?' ('+(Math.floor(p/c)+1)+'/'+Math.ceil(n/c)+')':''; }
