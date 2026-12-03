@@ -7,44 +7,125 @@
 <meta name="color-scheme" content="only light">
 
 <!-- ============================================================
-  ① 설정값 — 화면 오른쪽 위 [설정] 버튼으로 바꾸는 게 가장 쉽습니다.
+  ① 설정값: 화면 오른쪽 위 [설정] 버튼으로 바꾸는 게 가장 쉽습니다.
      여기를 직접 고쳐도 됩니다.
      [내보내기 ▾ → 완성본 파일] = 최종 파일 (설정·편집 도구 없음, 발표·PDF만)
      [설정 > 작업본 저장] = 나중에 이어서 고칠 파일 (도구 포함)
   ============================================================ -->
 <script type="application/json" id="cfg">
 {
+  "client": {
+    "name": "",
+    "age": "",
+    "goal": "",
+    "studyLabel": "재테크 스터디"
+  },
   "planner": {
-    "name": "작성자 이름",
-    "branch": "소속",
-    "phone": "010-0000-0000",
-    "date": "2026. 11. 6"
+    "name": "정재운 매니저",
+    "branch": "미래에셋금융서비스",
+    "phone": "",
+    "date": "2026. 12. 03"
   },
   "compliance": {
-    "note": "* 출처와 기준일을 적어주세요. 예시 숫자이며 실제와 다를 수 있습니다."
+    "note": "* 기준일: 2026. 12. 03 · 세법 및 상품 조건은 가입 시점 기준에 따라 달라질 수 있으며, 실적배당형 상품은 원금 손실이 발생할 수 있습니다."
   },
   "display": {
-    "title": "웹 슬라이드 메이커",
+    "title": "재테크의 시작: 투자와 절세 가이드 (OT)",
+    "mode": "present",
     "ratio": "16:9",
     "fontScale": 1,
     "fontHead": "gmarket",
-    "fontBody": "gmarket",
+    "fontBody": "pretendard",
     "userFont": "",
-    "brand": "MIRAE ASSET",
+    "brand": "미래에셋금융서비스",
+    "brandAll": false,
     "primary": "#0A3A78",
     "accent": "#F58220",
     "accentInk": "#B85A0C",
     "motion": true
   },
   "slides": [
-    { "id": "s1", "on": true },
-    { "id": "s2", "on": true },
-    { "id": "s3", "on": true, "step": "현황" },
-    { "id": "s4", "on": true, "step": "비교" },
-    { "id": "s5", "on": true, "step": "추이" },
-    { "id": "s6", "on": true, "step": "정리" },
-    { "id": "s7", "on": true, "step": "실행" },
-    { "id": "s8", "on": true }
+    {
+      "id": "ot1",
+      "on": true,
+      "notes": "오늘 재테크 어떻게 시작해야 하는지 투자와 세금 관련해서 오티 진행합니다. 다 기억하려 하지 말고 편하게 넘기면서 봐주시면 됩니다. 기존 세미나에서 개인별 목표에 맞춰 1:1 클래스로 전환해 진행하고 있습니다."
+    },
+    {
+      "id": "ot2",
+      "on": true,
+      "notes": "미래에셋금융서비스 소속 정재운 매니저입니다. 금융권 상담은 원래 무료이며, 상품 권유보다 객관적이고 클린하게 설명드립니다. 대신 만족하시면 지인 두 분 정도 소개 부탁드립니다. 4가지 영역(법인 세무·부동산·월급관리·퇴직연금 IRP)을 다루며 4~5회차로 진행됩니다."
+    },
+    {
+      "id": "ot3",
+      "on": true,
+      "step": "투자의 기초",
+      "notes": "공통 질문: 돈을 어떻게 모으고 싶으세요?(주식/부동산). 서울 48평 아파트와 IRP 15억(총자산 100억대) 은퇴 고객도 월 현금흐름이 420~430만원이라 부족함을 느낍니다. 결국 목표는 월 현금흐름 파이프라인입니다. 회사 앞 수박주스 5,000원 -> 6,000원처럼 체감물가가 임금상승률을 앞질러 실질 구매력은 하락합니다."
+    },
+    {
+      "id": "ot4",
+      "on": true,
+      "step": "투자의 기초",
+      "notes": "실질 구매력 방어와 경제적 자립을 위해 투자는 선택이 아니라 필수입니다. 사회초년생은 부동산 진입장벽이 높아 주식으로 시드머니를 먼저 불려야 합니다. 복리와 72법칙(72 ÷ 연 수익률 = 원금 2배 기간)을 짚고, '30% 오르는 종목 vs 15% 세금 아껴주는 계좌' 질문으로 세금 주제로 연결합니다."
+    },
+    {
+      "id": "ot5",
+      "on": true,
+      "step": "투자의 기초",
+      "notes": "수익은 원금에 붙지만 세금은 전체 수익에 매겨지고, 연 2,000만원을 넘으면 금융소득종합과세로 다른 소득에도 영향을 줍니다. 그래서 종목만큼이나 어떤 계좌로 투자하느냐가 중요합니다."
+    },
+    {
+      "id": "ot6",
+      "on": true,
+      "step": "ISA",
+      "notes": "ISA 계좌 보유 여부와 만기를 먼저 여쭤봅니다. 핵심 장점 두 가지는 ① 손익통산(S&P +300만, 나스닥 -100만 -> 순이익 200만원만 과세)과 ② 200만원(서민형 400만원) 비과세 후 초과분 9.9% 분리과세입니다."
+    },
+    {
+      "id": "ot7",
+      "on": true,
+      "step": "ISA",
+      "notes": "배당·기타소득 500만원 기준 일반 계좌는 77만원, 일반형 ISA는 29.7만원, 서민형 ISA는 9.9만원으로 세금 차이가 큽니다. 주의할 점: 연 2,000만원(5년 1억) 한도, 3년 의무유지, 원금 인출 시 한도 미복원, 직전 3개년도 금융소득종합과세자는 가입 불가이므로 미리 만들어 써야 합니다. 신설 예정인 국민성장·청년형 ISA는 확정 시 추가 안내합니다."
+    },
+    {
+      "id": "ot8",
+      "on": true,
+      "step": "세제적격",
+      "notes": "작년 연말정산에서 세금을 냈는지 환급받았는지 여쭤봅니다. 총급여 5,500만원 이하 16.5%, 초과 13.2% 세액공제. 연금저축펀드 최대 600만원(99만원 환급), IRP 합산 900만원(148.5만원 환급). IRP는 안전자산 30% 의무(주식 70% 한도)가 있어 주식 100% 운용이 가능한 연금저축펀드를 우선 추천합니다."
+    },
+    {
+      "id": "ot9",
+      "on": true,
+      "step": "세제적격",
+      "notes": "세제적격의 한계 3가지를 먼저 짚습니다: ① 만 55세까지 묶임, ② 중도해지 시 16.5% 기타소득세 추징(13.2% 공제받은 경우 역손실), ③ 연금 수령 시 연 1,500만원(월 125만원) 초과 시 세금 부담. 월 50만원씩 20~30년 복리(연 8~9%, 72법칙) 굴리면 월 200~250만원을 넘기므로, 연금저축은 월 30만원 선으로 조절하고 나머지는 비적격 바구니로 나눕니다."
+    },
+    {
+      "id": "ot10",
+      "on": true,
+      "step": "세제비적격",
+      "notes": "세제비적격(변액보험)은 납입 시 세액공제는 없지만 5년납 10년 유지(월납 150만원·일시납 1억원 한도) 요건 충족 시 비과세이며, 중도인출과 펀드 변경이 유연합니다. 인생 주기별로 단기(1~3년: 일반계좌·파킹), 중기(3~10년: 중개형 ISA), 장기(10년+: 연금저축·IRP·변액)로 바구니를 나눕니다."
+    },
+    {
+      "id": "ot11",
+      "on": true,
+      "step": "세제비적격",
+      "notes": "연 2,000만원(월 약 166만원)을 20년간 연 8%로 굴릴 때, ISA 단독은 배당 전환 시 종소세 부담으로 세후 월 417만원이지만, ISA(105만)+연금저축(30만)+변액(30만)으로 분산하면 합산 약 월 496만원으로 월 70만원 이상 차이가 납니다. 반대로 같은 목표를 더 적은 월 납입액으로 준비할 수 있어 버킷리스트(여행·결혼 등)에 여유가 생깁니다."
+    },
+    {
+      "id": "ot12",
+      "on": true,
+      "step": "포트폴리오",
+      "notes": "워렌 버핏도 주식만 하는 것이 아니라 예적금·채권을 함께 씁니다. 분산 투자는 종목 분산이 아니라 은행(안정·유동 O / 수익 X), 증권사(수익 O / 안정 X), 보험사(장기 비과세·밸런스) 3대 금융기관의 장단점을 목적에 맞게 조합하는 것입니다."
+    },
+    {
+      "id": "ot13",
+      "on": true,
+      "step": "포트폴리오",
+      "notes": "5개 계좌의 세제·중도인출·추천 자산을 한 표로 정리합니다. 다음 2회차 맞춤 포트폴리오와 연말정산 점검을 위해 ① 현금흐름표 작성, ② 원천징수영수증, ③ 금융감독원 통합연금포털(DB/DC 확인)을 안내합니다."
+    },
+    {
+      "id": "ot14",
+      "on": true,
+      "notes": "존 보글의 '세금은 투자 수익을 갉아먹는 가장 큰 비용' 문구로 오늘 OT의 핵심(어떤 바구니에 나누어 담느냐)을 정리하고, Q&A 및 다음 회차 일정·현금흐름표 전달 일정을 조율합니다."
+    }
   ]
 }
 </script>
@@ -59,7 +140,7 @@
 
 <style>
 /* ============================================================
-   ② 디자인 토큰 — 색은 [설정 > 표시]에서 바꾸면 틴트·다크 배경까지 자동 계산
+   ② 디자인 토큰: 색은 [설정 > 표시]에서 바꾸면 틴트·다크 배경까지 자동 계산
    ============================================================ */
 :root{
   --navy:#0A3A78; --orange:#F58220; --orange-ink:#B85A0C;
@@ -83,7 +164,7 @@
   /* 글자 크기 = 기준값 × 배율(--fs). 상담용이라 본문 20px, 각주 14px부터 시작 */
   --fs:1;
   --font-head:'GmarketSans',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --font-body:'GmarketSans',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-body:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
   --t-cover:calc(64px*var(--fs));
   --t-h2:calc(50px*var(--fs));
   --t-h3:calc(36px*var(--fs));
@@ -103,14 +184,14 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--font-body);
-  color:var(--n900);background:var(--n100);word-break:keep-all;
+  color:var(--n900);background:var(--n100);word-break:keep-all;overflow-wrap:anywhere;
   -webkit-font-smoothing:antialiased;font-synthesis:none}
 [hidden]{display:none!important}
 /* 글꼴: 블록마다 --font-head/--font-body를 바꿔 끼울 수 있게 블록 단위로 지정 */
 .stage>*{font-family:var(--font-body)}
 .stage h1,.stage h2,.stage h3,.stage .stat,.stage .item,.stage .midword,.stage .key,.stage .keyline,.stage .words .ww,.stage .list li,.stage .flow .k,.stage .sign h3,.stage .contact .tel,.stage .contact .who b,.stage .ftbl td:first-child,.stage .ftbl td b{font-family:var(--font-head)}
 .stage .list li .d{font-family:var(--font-body)}
-.toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots{font-family:'GmarketSans',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
+.toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots,.docbar,.thumbs,.insp,.exmenu,.imp-m,.deck-menu,.calc-m{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 
 /* ── 슬라이드 셸 ── */
 .slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;position:relative;
@@ -824,6 +905,115 @@ html.pm.pm-console .pm-exit{display:none!important}
   .toolbar{top:10px;right:10px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
   .navdots{right:8px}
 }
+
+/* ── 디자인 가이드 조판 · 발표/배포 모드 · 범용 자동 생성 UI ── */
+h1,h2,h3{text-wrap:balance}
+.lead,.cap,.fineprint{text-wrap:pretty}
+.cap{line-height:1.6}
+.ftbl td{line-height:1.55}
+.ftbl th.num,.ftbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ftbl td.neg{color:#B03030;font-weight:700}
+.ftbl td.pos{color:#1F7A55;font-weight:700}
+.quote-big{margin-top:28px;padding:24px 32px;border-left:4px solid var(--orange);background:var(--d-fill);border-radius:0 var(--r-panel) var(--r-panel) 0;font-size:var(--t-key);font-weight:700;line-height:1.55;color:#fff}
+.quote-big cite{display:block;margin-top:12px;font-style:normal;font-size:var(--t-label);font-weight:600;color:var(--d-sub)}
+
+html.mode-present{
+  --t-cover:calc(62px*var(--fs));
+  --t-h2:calc(46px*var(--fs));
+  --t-h3:calc(32px*var(--fs));
+  --t-key:calc(25px*var(--fs));
+  --t-lead:calc(23px*var(--fs));
+  --t-body:calc(21px*var(--fs));
+  --t-label:calc(16px*var(--fs));
+  --t-micro:calc(14px*var(--fs));
+}
+html.mode-handout{
+  --t-cover:calc(52px*var(--fs));
+  --t-h2:calc(36px*var(--fs));
+  --t-h3:calc(25px*var(--fs));
+  --t-stat:calc(48px*var(--fs));
+  --t-stat-big:calc(64px*var(--fs));
+  --t-key:calc(20px*var(--fs));
+  --t-lead:calc(18px*var(--fs));
+  --t-body:calc(16px*var(--fs));
+  --t-label:calc(14px*var(--fs));
+  --t-micro:calc(13px*var(--fs));
+}
+html.mode-handout .stage{padding:44px 80px}
+html.mode-handout .slide[data-step] .stage{padding-top:96px}
+html.mode-handout .ftbl td{padding:11px 16px}
+html.mode-handout .ftbl th{padding:0 16px 10px}
+html.mode-handout .rail,html.mode-handout .sign,html.mode-handout .ftbl{margin-top:20px}
+html.mode-handout .key,html.mode-handout .keyline{margin-top:18px;padding-top:14px}
+html.mode-handout .handout-only{display:block}
+html.mode-present .handout-only{display:none}
+.handout-only{margin-top:14px;padding:12px 16px;background:var(--n050);border-left:3px solid var(--navy);font-size:var(--t-micro);line-height:1.6;color:var(--n700)}
+
+.caution{margin-top:24px;padding:18px 24px;border-radius:var(--r-panel);background:#FDF4F3;border:1px solid #F0C9C4;color:#6E211A}
+.caution .ct{font-size:var(--t-label);font-weight:800;color:#9B2C24;margin-bottom:8px;letter-spacing:.02em}
+.caution ul{margin:0 0 0 20px;display:grid;gap:6px;font-size:var(--t-body);line-height:1.55;font-weight:400}
+.caution li b{color:#6E211A;font-weight:700}
+
+.docbar .mode-pill{display:inline-flex;border:1px solid var(--n200);border-radius:6px;overflow:hidden;background:var(--n050)}
+.docbar .mode-pill button{border:none;border-radius:0!important;padding:6px 10px;font-size:12px;background:transparent;color:var(--n600)}
+.docbar .mode-pill button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.deck-menu{position:fixed;z-index:96;min-width:290px;background:#fff;border:1px solid var(--n200);border-radius:8px;box-shadow:0 12px 32px rgba(12,26,46,.18);padding:6px}
+.deck-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;font-weight:700;color:var(--n900);background:#fff;border:none;border-radius:6px;padding:10px 12px;cursor:pointer}
+.deck-menu button:hover{background:var(--n050)}
+.deck-menu button small{display:block;font-size:12px;font-weight:500;color:var(--n500);margin-top:3px;line-height:1.45}
+.deck-menu .dm-h{font-size:11.5px;font-weight:800;color:var(--orange-ink);padding:6px 12px 4px;letter-spacing:.04em}
+
+/* 자료 → 슬라이드 자동 생성 모달 */
+.imp-m{background:#fff;border-radius:12px;width:min(880px,96vw);max-height:92vh;overflow:auto;padding:24px 26px;font-size:14px;color:var(--n700)}
+.imp-m header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.imp-m h3{font-size:20px;font-weight:800;color:var(--navy)}
+.imp-m .subp{font-size:13px;color:var(--n500);margin-bottom:14px;line-height:1.55}
+.imp-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--n200);padding-bottom:10px;flex-wrap:wrap}
+.imp-tabs button{font:inherit;font-size:13px;font-weight:700;color:var(--n600);background:var(--n050);border:1px solid var(--n200);border-radius:6px;padding:8px 14px;cursor:pointer}
+.imp-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.imp-m textarea{width:100%;height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;color:var(--n900);background:var(--n050);border:1px solid var(--n200);border-radius:8px;padding:12px;resize:vertical}
+.imp-m textarea:focus{outline:2px solid var(--orange);background:#fff}
+.imp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+.imp-row .left{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.imp-m .smbtn{font:inherit;font-size:12.5px;font-weight:700;color:var(--navy);background:var(--navy-tint);border:1px solid transparent;border-radius:6px;padding:7px 12px;cursor:pointer}
+.imp-m .smbtn:hover{border-color:var(--navy)}
+.imp-m .opt{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600;color:var(--n700)}
+.imp-m .opt label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0}
+.imp-pv{margin-top:10px;padding:10px 14px;background:var(--n050);border:1px solid var(--n200);border-radius:8px;font-size:12.5px;color:var(--n600);line-height:1.55}
+.imp-pv b{color:var(--navy)}
+.imp-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.imp-acts button{font:inherit;font-size:13.5px;font-weight:700;border-radius:6px;padding:10px 18px;cursor:pointer;border:1px solid var(--n200);background:#fff;color:var(--n700)}
+.imp-acts button.ok{background:var(--navy);border-color:var(--navy);color:#fff}
+.imp-acts{align-items:center}
+.imp-acts .sp{flex:1}
+.imp-acts button.alt{background:#fff;border-color:var(--n200);color:var(--n600);font-weight:600}
+.imp-acts button.alt:hover{border-color:var(--n500)}
+.imp-m .imp-guide{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--n600);word-break:keep-all}
+.imp-m .imp-guide li{margin:0}
+.imp-m .smbtn.big{font-size:13.5px;padding:9px 16px;background:var(--navy);color:#fff}
+.imp-m .smbtn.big:hover{border-color:var(--navy);filter:brightness(1.1)}
+
+/* 상담 즉석 검산기 */
+.calc-m{background:#fff;border-radius:12px;width:min(680px,96vw);max-height:90vh;overflow:auto;padding:24px 26px;font-size:14px;color:var(--n700)}
+.calc-m header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.calc-m h3{font-size:19px;font-weight:800;color:var(--navy)}
+.calc-tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--n200);padding-bottom:10px}
+.calc-tabs button{font:inherit;font-size:13px;font-weight:700;color:var(--n600);background:var(--n050);border:1px solid var(--n200);border-radius:6px;padding:8px 14px;cursor:pointer}
+.calc-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc-grid label span{display:block;font-size:12.5px;font-weight:700;color:var(--n600);margin-bottom:4px}
+.calc-grid input{width:100%;font:inherit;font-size:15px;font-weight:700;color:var(--n900);border:1px solid var(--n200);border-radius:6px;padding:9px 11px;background:var(--n050);font-variant-numeric:tabular-nums}
+.calc-grid input:focus{outline:2px solid var(--orange);background:#fff}
+.calc-res{margin-top:16px;padding:16px 18px;background:var(--navy-tint);border-radius:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.calc-res .cr-k{font-size:12px;font-weight:700;color:var(--n600)}
+.calc-res .cr-v{font-size:20px;font-weight:800;color:var(--navy);margin-top:4px;font-variant-numeric:tabular-nums}
+.calc-res .cr-v.acc{color:var(--orange-ink)}
+.calc-note{font-size:12px;color:var(--n500);margin-top:10px;line-height:1.55}
+.calc-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.calc-acts button{font:inherit;font-size:13.5px;font-weight:700;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid var(--n200);background:#fff;color:var(--n700)}
+.calc-acts button.ok{background:var(--navy);border-color:var(--navy);color:#fff}
+@media print{.deck-menu,.imp-m,.calc-m{display:none!important}}
+
 </style>
 <style id="page-size">@page{size:13.333in 7.5in;margin:0}</style>
 </head>
@@ -831,6 +1021,8 @@ html.pm.pm-console .pm-exit{display:none!important}
 
 <div class="toolbar" role="group" aria-label="도구">
   <button type="button" id="bHelp" aria-label="도움말" title="도움말 (?)">?</button>
+  <button type="button" id="bImport" title="AI 정리 결과나 엑셀 표를 붙여넣어 슬라이드 자동 생성">자료로 덱 만들기</button>
+  <button type="button" id="bCalc" title="적립 복리 · 보험료 차액 즉석 검산">계산기</button>
   <button type="button" id="bSet" aria-pressed="false">설정</button>
   <button type="button" id="bEdit" aria-pressed="false">편집</button>
   <button type="button" id="bPm">발표자 모드</button>
@@ -841,90 +1033,229 @@ html.pm.pm-console .pm-exit{display:none!important}
 <button type="button" class="pm-exit" id="bPmExit">발표 종료</button>
 
 <!-- ============================================================
-  ③ 슬라이드 — data-label: 설정 목록 이름 · 진행 단계는 [설정 > 슬라이드]에서 장마다 적음
+  ③ 슬라이드: data-label: 설정 목록 이름 · 진행 단계는 [설정 > 슬라이드]에서 장마다 적음
      data-k="키": 설정값이 자동으로 들어가는 자리 (주황 음영은 편집 모드에서만 보임)
      class="r" + style="--i:n": n번째로 등장
   ============================================================ -->
 <main id="deck">
 
-<section class="slide dark" id="s1" data-label="표지">
-  <p class="eyebrow r" style="--i:0"><span data-k="date"></span> · 자료 이름</p>
-  <h1 class="r" style="--i:1">제목은 짧고 굵게<br><span class="o">강조는 한 구절만</span></h1>
+<section class="slide dark" id="ot1" data-label="표지">
+  <p class="eyebrow r" style="--i:0"><span data-k="studyLabel"></span> · <span data-k="date"></span></p>
+  <h1 class="r" style="--i:1">재테크의 시작:<br><span class="o">투자와 절세 가이드</span></h1>
   <p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>
 </section>
 
-<section class="slide dark" id="s2" data-label="질문">
-  <h1 class="r" style="--i:0">왜 지금,<br><span class="o">이 이야기를 해야 할까요?</span></h1>
-  <p class="lead r" style="--i:1">질문으로 시작하면 듣는 사람이 <b>답을 기다리게</b> 됩니다.</p>
+<section class="slide" id="ot2" data-label="매니저 소개">
+  <h2 class="r" style="--i:0"><span data-k="branch"></span> <span data-k="planner"></span>입니다</h2>
+  <p class="lead r" style="--i:1">개인의 목표와 상황에 맞춰 1:1로 네 가지 영역을 객관적으로 함께 정리합니다.</p>
+  <ol class="list r" style="--i:2">
+    <li><span class="n">01</span><span>법인고객 세무 상담<span class="d">증여 · 상속 및 절세 전략 정리</span></span></li>
+    <li><span class="n">02</span><span>부동산 투자 및 자산 배분<span class="d">실제 매매·중개 경험을 바탕으로 한 자산 배분 제언</span></span></li>
+    <li><span class="n">03</span><span>사회초년생 월급 관리<span class="d">현금흐름 점검과 투자·절세 계좌 세팅</span></span></li>
+    <li><span class="n">04</span><span>퇴직 예정자 연금 · IRP 관리<span class="d">퇴직소득 운용 및 은퇴 이후 현금흐름 설계</span></span></li>
+  </ol>
 </section>
 
-<section class="slide" id="s3" data-label="숫자 3개">
-  <p class="sub r" style="--i:0">한눈에 보는 현황</p>
-  <h2 class="r" style="--i:1">숫자로 보면 <span class="hl">분명합니다</span></h2>
-  <div class="rail lead-left r" style="--i:2">
-    <div><p class="stat big">72<span class="u">%</span></p><p class="cap"><b>가장 중요한 숫자</b>한 줄 설명</p></div>
-    <div><p class="stat">3.2<span class="u">배</span></p><p class="cap"><b>비교 숫자</b></p></div>
-    <div><p class="stat accent">+18<span class="u">%</span></p><p class="cap"><b>늘어난 정도</b></p></div>
+<section class="slide" id="ot3" data-label="왜 투자해야 하는가">
+  <h2 class="r" style="--i:0">명목 임금은 올라도 세금과 체감물가 때문에 실질 구매력은 줄어듭니다</h2>
+  <div class="blk-chart r" style="--i:1" data-block="chart" data-spec='{"type":"hbar","hi":1,"h":230,"max":8,"labels":["최저임금 인상률","평균 임금인상률","평균 물가상승률"],"series":[{"name":"연평균","values":[6.2,3.5,2.1],"raw":["연평균 약 6.2%","연평균 약 3.5%","연평균 2.1%"]}]}'></div>
+  <div class="key r" style="--i:2">자산 규모보다 중요한 것은 <b>은퇴 이후에도 매달 들어오는 현금흐름</b>입니다</div>
+  <p class="fineprint r" style="--i:3">* 지표상 평균 물가와 달리 세금·4대보험료 및 식비·주거비 체감물가 상승을 함께 고려해야 합니다.</p>
+</section>
+
+<section class="slide" id="ot4" data-label="투자와 복리 · 72법칙">
+  <h2 class="r" style="--i:0">실질 구매력 방어와 경제적 자립을 위해 복리의 시간을 먼저 확보해야 합니다</h2>
+  <div class="blk-chart r" style="--i:1" data-block="chart" data-spec='{"type":"line","hi":0,"h":250,"labels":["1년","5년","10년","15년","20년"],"series":[{"name":"연 10% 복리","values":[110,161,259,418,673],"raw":["110","161","259","418","673"]},{"name":"연 10% 단리","values":[110,150,200,250,300],"raw":["110","150","200","250","300"]},{"name":"연 5% 복리","values":[105,128,163,208,265],"raw":["105","128","163","208","265"]}]}'></div>
+  <div class="keyline r" style="--i:2"><b>72법칙:</b> 72 ÷ 연 수익률(%) = 원금이 2배가 되는 기간 (연 8%면 약 9년)</div>
+  <p class="fineprint r" style="--i:3">* 원금 100원 기준 단리 vs 복리 비교 예시(세전 · 비용 미차감).</p>
+</section>
+
+<section class="slide" id="ot5" data-label="주식 투자 세금 체계">
+  <h2 class="r" style="--i:0">종목 수익률만큼 중요한 것이 어떤 계좌에서 세금을 줄이느냐입니다</h2>
+  <table class="ftbl t-zebra r" style="--i:1">
+    <thead><tr><th>구분</th><th>국내 주식</th><th>국내 상장 ETF</th><th>해외 직접투자 (미국 주식)</th></tr></thead>
+    <tbody>
+      <tr><td>매매 차익 과세</td><td>소액주주 비과세 (대주주 제외)</td><td>국내주식형 비과세 · 기타 15.4%</td><td><b>양도소득세 22% (연 250만원 공제)</b></td></tr>
+      <tr><td>분배금 · 배당금</td><td>15.4% 원천징수</td><td>15.4% 원천징수</td><td>현지 원천징수 (미국 15%)</td></tr>
+      <tr><td>금융소득종합과세</td><td>연 2,000만원 초과 시 합산</td><td>연 2,000만원 초과 시 합산</td><td>양도차익은 분류과세 (미합산)</td></tr>
+    </tbody>
+  </table>
+  <p class="fineprint r" style="--i:2"><span data-k="note"></span></p>
+</section>
+
+<section class="slide" id="ot6" data-label="중개형 ISA 핵심">
+  <h2 class="r" style="--i:0">중개형 ISA는 손익통산과 9.9% 분리과세로 세금 누수를 막습니다</h2>
+  <div class="rail c2 r" style="--i:1">
+    <div>
+      <p class="item">01. 손익통산</p>
+      <p class="cap"><b>순이익에만 세금을 매깁니다</b>A 상품 300만원 이익, B 상품 100만원 손실 시 일반 계좌는 300만원에 과세하지만 ISA는 순이익 200만원만 기준 삼습니다.</p>
+    </div>
+    <div>
+      <p class="item accent">02. 비과세 + 9.9% 분리과세</p>
+      <p class="cap"><b>일반형 200만원 · 서민형 400만원 비과세</b>비과세 한도를 초과한 수익도 15.4%가 아닌 9.9% 저율 분리과세로 종결됩니다.</p>
+    </div>
   </div>
-  <div class="keyline r" style="--i:3">A NO, <b>B YES</b></div>
-  <p class="fineprint r" style="--i:4"><span data-k="note"></span></p>
+  <div class="key r" style="--i:2">만 19세 이상 거주자라면 연간 2,000만원(총 1억원) 한도로 개설할 수 있습니다</div>
 </section>
 
-<section class="slide" id="s4" data-label="2단 비교">
-  <p class="sub r" style="--i:0">두 가지 방법</p>
-  <h2 class="r" style="--i:1">같은 목표, <span class="hl">다른 결과</span></h2>
-  <div class="sign r" style="--i:2">
-    <div class="col"><p class="label">지금 방식</p><h3>기존 방법</h3><p class="v">설명 한 줄 <strong>한계</strong></p></div>
+<section class="slide" id="ot7" data-label="ISA 비교 및 주의사항">
+  <h2 class="r" style="--i:0">배당·기타소득 500만원 기준 일반 계좌 대비 최대 67만원 세금이 줄어듭니다</h2>
+  <table class="ftbl t-zebra r" style="--i:1">
+    <thead><tr><th>비교 항목 (소득 500만원 가정)</th><th class="num">일반 위탁계좌</th><th class="num">중개형 ISA 일반형</th><th class="num">중개형 ISA 서민형</th></tr></thead>
+    <tbody>
+      <tr><td>비과세 차감</td><td class="num">0원</td><td class="num">200만원</td><td class="num">400만원</td></tr>
+      <tr><td>과세대상 금액</td><td class="num">500만원</td><td class="num">300만원</td><td class="num">100만원</td></tr>
+      <tr class="hero"><td>납부 세액 (절감액)</td><td class="num">77만원</td><td class="num"><b>29.7만원 (-47.3만원)</b></td><td class="num"><b>9.9만원 (-67.1만원)</b></td></tr>
+    </tbody>
+  </table>
+  <div class="caution r" style="--i:2">
+    <p class="ct">ISA 운용 전 확인할 세 가지 제약</p>
+    <ul>
+      <li><b>3년 의무유지:</b> 3년 내 해지 시 일반 세율로 추징됩니다.</li>
+      <li><b>중도 인출:</b> 납입 원금 내 인출은 가능하지만 인출한 납입 한도는 복원되지 않습니다.</li>
+      <li><b>가입 제한:</b> 직전 3개년도 중 1회라도 금융소득종합과세 대상자였다면 신규 가입이 제한됩니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" id="ot8" data-label="세제적격: 연금저축 · IRP">
+  <h2 class="r" style="--i:0">세제적격 연금계좌는 납입 단계에서 연 16.5% 또는 13.2%를 환급받습니다</h2>
+  <table class="ftbl t-zebra r" style="--i:1">
+    <thead><tr><th>가입 구분</th><th class="num">연간 세액공제 한도</th><th class="num">총급여 5,500만원 이하 (16.5%)</th><th class="num">5,500만원 초과 (13.2%)</th></tr></thead>
+    <tbody>
+      <tr><td>연금저축펀드 단독</td><td class="num">600만원</td><td class="num"><b>최대 99만원</b></td><td class="num">최대 79.2만원</td></tr>
+      <tr><td>IRP 단독</td><td class="num">900만원</td><td class="num"><b>최대 148.5만원</b></td><td class="num">최대 118.8만원</td></tr>
+      <tr class="hero"><td>연금저축 + IRP 합산</td><td class="num">900만원 (연금저축 600)</td><td class="num"><b>최대 148.5만원</b></td><td class="num">최대 118.8만원</td></tr>
+    </tbody>
+  </table>
+  <p class="fineprint r" style="--i:2">* IRP는 전체 평가액의 30% 이상을 안전자산(예금·채권·TDF 등)에 의무 보유해야 하므로, 주식형 ETF 비중을 높이려면 연금저축펀드를 우선 활용합니다.</p>
+</section>
+
+<section class="slide" id="ot9" data-label="세제적격의 한계 선고지">
+  <h2 class="r" style="--i:0">세제적격은 중도해지 패널티와 연금 수령 한도를 먼저 계산해야 합니다</h2>
+  <div class="caution r" style="--i:1">
+    <p class="ct">납입 전 반드시 확인할 세 가지 한계</p>
+    <ul>
+      <li><b>만 55세까지 자금 묶임:</b> 노후 연금 목적 계좌이므로 만 55세 이전 자유로운 인출이 어렵습니다.</li>
+      <li><b>중도해지 시 16.5% 기타소득세:</b> 13.2% 공제를 받은 근로자가 중도해지하면 오히려 세금 손실이 발생합니다.</li>
+      <li><b>연 1,500만원(월 125만원) 수령 한도:</b> 장기 복리를 고려하면 과도하게 한 계좌에 몰아넣지 않고 월 30만원 선으로 조절하는 것이 유리합니다.</li>
+    </ul>
+  </div>
+  <p class="handout-only">배포용 메모: 월 50만원을 연 8~9% 복리로 20~30년 운용하면 연금 수령액이 연 1,500만원을 초과할 가능성이 커지므로, 초과분은 비적격 바구니로 나누어 준비합니다.</p>
+</section>
+
+<section class="slide" id="ot10" data-label="세제비적격 · 주기별 매칭">
+  <h2 class="r" style="--i:0">자금 사용 시기에 맞춰 단기·중기·장기 바구니를 나누어야 합니다</h2>
+  <div class="rail c3 r" style="--i:1">
+    <div><p class="sub" style="margin-bottom:8px">단기 (1~3년)</p><p class="item">일반계좌 · 파킹통장</p><p class="cap"><b>결혼자금 · 비상금</b>언제든 꺼내 쓸 유동성 확보 및 해외주식 연 250만원 공제 활용</p></div>
+    <div><p class="sub" style="margin-bottom:8px">중기 (3~10년)</p><p class="item">중개형 ISA</p><p class="cap"><b>주택·창업 시드머니</b>3년 만기 유지로 비과세·분리과세 확보 후 목적 자금 활용</p></div>
+    <div><p class="sub" style="margin-bottom:8px">장기 (10년 이상)</p><p class="item accent">연금저축·IRP + 비적격</p><p class="cap"><b>은퇴 · 노후 현금흐름</b>세제적격(세액공제)과 비적격 변액(5년납·10년 유지 비과세 요건) 병행</p></div>
+  </div>
+  <p class="fineprint r" style="--i:2">* 변액보험 비과세는 관련 세법 요건(월적립식 한도, 5년 이상 납입, 10년 이상 유지 등) 충족 시 적용되며, 초기 사업비와 중도해지 손실을 함께 확인해야 합니다.</p>
+</section>
+
+<section class="slide" id="ot11" data-label="단일 vs 분산 시뮬레이션">
+  <h2 class="r" style="--i:0">같은 금액을 넣어도 세금 바구니를 나누면 은퇴 후 월 현금흐름이 달라집니다</h2>
+  <div class="sign r" style="--i:1">
+    <div class="col">
+      <p class="label">ISA 단독 투자 (월 약 166만원 · 20년)</p>
+      <h3>세후 월 약 417만원</h3>
+      <p class="v">배당 전환 시 평가금 약 9억 2,530만원에서 <strong>종합소득세(배당) 부담</strong>이 커져 실수령액이 줄어듭니다.</p>
+    </div>
     <div class="mid" aria-hidden="true">vs</div>
-    <div class="col hot"><p class="label">바꾼 방식</p><h3>제안 방법</h3><p class="v">설명 한 줄 <strong>장점</strong></p></div>
+    <div class="col hot">
+      <p class="label">3계좌 분산 (ISA 105 + 연금 30 + 변액 30)</p>
+      <h3>세후 월 약 496만원</h3>
+      <p class="v">ISA(277만원) + 연금저축(87만원) + 변액(132만원)으로 <strong>과세 구간을 분산</strong>해 월 70만원 이상 차이가 발생합니다.</p>
+    </div>
   </div>
-  <div class="key accent r" style="--i:3">바꾸는 이유 <b>한 줄</b></div>
+  <p class="fineprint r" style="--i:2">* 연 8% 수익률 가정 예시 시뮬레이션이며, 실제 수익률·수수료·세법 개정에 따라 달라집니다.</p>
 </section>
 
-<section class="slide" id="s5" data-label="막대 차트">
-  <p class="sub r" style="--i:0">연도별 추이 · 단위 %</p>
-  <h2 class="r" style="--i:1">꾸준히 <span class="hl">늘고 있습니다</span></h2>
-  <div class="blk-chart r" style="--i:2" data-block="chart" data-spec='{"type":"bar","hi":4,"h":250,"max":100,"labels":["2022","2023","2024","2025"],"series":[{"name":"비율","values":[38,45,57,68],"raw":["38%","45%","57%","68%"]}]}'></div>
-  <div class="keyline r" style="--i:3">흐름은 <b>분명합니다</b></div>
-  <p class="fineprint r" style="--i:4"><span data-k="note"></span></p>
+<section class="slide" id="ot12" data-label="3대 금융기관 비교">
+  <h2 class="r" style="--i:0">진정한 분산 투자는 은행·증권·보험 3대 금융기관의 역할을 나누는 것입니다</h2>
+  <table class="ftbl t-zebra r" style="--i:1">
+    <thead><tr><th>금융기관</th><th>안정성</th><th>유동성</th><th>수익성</th><th>세제 효율</th><th>대표 상품</th></tr></thead>
+    <tbody>
+      <tr><td>은행</td><td>높음 (O)</td><td>높음 (O)</td><td>낮음 (X)</td><td>일반 과세</td><td>예금 · 적금 · 주택청약</td></tr>
+      <tr><td>증권사</td><td>변동 (X)</td><td>보통 (△)</td><td><b>높음 (O)</b></td><td>계좌별 상이 (△)</td><td>주식 · ETF · 펀드 · ISA</td></tr>
+      <tr class="hero"><td>보험사</td><td>장기 밸런스 (△)</td><td>장기 유지 (△)</td><td>장기 복리 (△)</td><td><b>요건 시 비과세</b></td><td>연금 · 변액보험</td></tr>
+    </tbody>
+  </table>
 </section>
 
-<section class="slide" id="s6" data-label="표">
-  <p class="sub r" style="--i:0">항목별 정리</p>
-  <h2 class="r" style="--i:1">표로 보면 <span class="hl">차이가 보입니다</span></h2>
-  <table class="ftbl t-zebra pbar r" style="--i:2"><thead><tr><th>항목</th><th>달성률</th><th>비고</th></tr></thead>
-    <tbody><tr class="hero"><td>항목 A</td><td><b>82%</b></td><td>목표 초과</td></tr><tr><td>항목 B</td><td><b>64%</b></td><td>진행 중</td></tr><tr><td>항목 C</td><td><b>45%</b></td><td>점검 필요</td></tr></tbody></table>
-  <p class="fineprint r" style="--i:3">* 표를 누르고 [% 막대]를 켜면 45%처럼 적은 칸이 그만큼 채워져요</p>
+<section class="slide" id="ot13" data-label="5개 계좌 총정리 · 다음 준비">
+  <h2 class="r" style="--i:0">다섯 가지 계좌의 세제와 인출 조건을 정리하고 2회차 준비물을 안내합니다</h2>
+  <table class="ftbl t-zebra r" style="--i:1">
+    <thead><tr><th>계좌 유형</th><th>과세이연 · 절세</th><th>중도 인출</th><th>주 활용 자산</th></tr></thead>
+    <tbody>
+      <tr><td>일반 위탁계좌</td><td>일반 과세 (해외 연 250만 공제)</td><td>자유</td><td>미국 개별 우량주 · 단기자금</td></tr>
+      <tr><td>중개형 ISA</td><td>200~400만 비과세 · 초과 9.9%</td><td>납입 원금 내 가능</td><td>국내 상장주 · 국내 상장 해외 ETF</td></tr>
+      <tr><td>연금저축펀드</td><td>연 600만 세액공제 · 연금 저율과세</td><td>해지 시 16.5% 과세</td><td>글로벌 지수 ETF · 자산배분</td></tr>
+      <tr><td>개인형 IRP</td><td>합산 900만 세액공제 · 연금 저율과세</td><td>법정 사유 외 불가</td><td>TDF · 안전자산 30% + ETF 70%</td></tr>
+      <tr class="hero"><td>변액보험</td><td>10년 유지 등 요건 충족 시 비과세</td><td>적립금 내 가능</td><td>장기 글로벌 자산배분 펀드</td></tr>
+    </tbody>
+  </table>
+  <p class="fineprint r" style="--i:2">* 2회차 맞춤 정리를 위해 ① 현금흐름표 작성 ② 원천징수영수증 ③ 금융감독원 통합연금포털(DB/DC 확인)을 준비해 주십시오.</p>
 </section>
 
-<section class="slide" id="s7" data-label="4단계">
-  <p class="sub r" style="--i:0">진행 순서</p>
-  <h2 class="r" style="--i:1">시작은 <span class="hl">이렇게</span> 진행됩니다</h2>
-  <div class="rail c4 r" style="--i:2">
-    <div><p class="sub" style="margin-bottom:9px">01 단계</p><p class="item">준비</p><p class="cap">할 일 설명</p></div>
-    <div><p class="sub" style="margin-bottom:9px">02 단계</p><p class="item">확인</p><p class="cap">할 일 설명</p></div>
-    <div><p class="sub" style="margin-bottom:9px">03 단계</p><p class="item">실행</p><p class="cap">할 일 설명</p></div>
-    <div><p class="sub" style="margin-bottom:9px">04 단계</p><p class="item accent">완료</p><p class="cap">결과 설명</p></div>
-  </div>
-  <div class="keyline r" style="--i:3">먼저 끝내두면 → <b>바로 다음 단계</b></div>
-</section>
-
-<section class="slide dark" id="s8" data-label="마무리 · 연락처">
-  <p class="eyebrow r" style="--i:0">마무리</p>
-  <h2 class="r" style="--i:1">오늘 이야기, <span class="hl">한 줄로</span></h2>
-  <p class="lead r" style="--i:2">핵심 요약 한두 줄. <b>다음에 할 일</b>을 분명히.</p>
-  <div class="contact r" style="--i:3">
-    <p class="who"><span data-k="branch"></span><b><span data-k="planner"></span></b></p>
-    <p class="tel" data-k="phone"></p>
-  </div>
+<section class="slide dark" id="ot14" data-label="마무리 · Q&amp;A">
+  <blockquote class="quote-big r" style="--i:0">
+    “세금은 투자 수익을 갉아먹는 가장 큰 비용 중 하나다. 세금 효율적인 투자를 하는 것은 수익률을 극대화하는 전략이다.”
+    <cite>존 보글 (John Bogle), 뱅가드 그룹 설립자</cite>
+  </blockquote>
+  <h1 class="r" style="--i:1;margin-top:42px">Q &amp; A</h1>
+  <p class="lead r" style="--i:2">궁금한 점을 편하게 질문해 주시고, 다음 회차 일정과 현금흐름표 전달 일정을 함께 맞추겠습니다.</p>
 </section>
 
 </main>
 
 <!-- ============================================================
-  ④ 장 추가용 레이아웃 — [설정 > 슬라이드] 또는 편집 모드 [삽입 > 장 추가]에서 복제됨
+  ④ 장 추가용 레이아웃: [설정 > 슬라이드] 또는 편집 모드 [삽입 > 장 추가]에서 복제됨
      data-group: 갤러리 묶음 / data-name: 버튼 이름. 새 레이아웃은 <template>을 하나 더 만들면 자동으로 목록에 뜹니다.
   ============================================================ -->
+<!-- 영업 · 상담 실무 레이아웃 -->
+<template id="tpl-caution" data-group="상담 · 분석" data-name="비용 · 유의사항 선고지">
+<section class="slide" data-label="유의사항">
+  <h2 class="r" style="--i:0">결정 전 반드시 확인해야 할 핵심 유의사항입니다</h2>
+  <div class="caution r" style="--i:1">
+    <p class="ct">필수 확인 사항</p>
+    <ul>
+      <li><b>비용 · 환급 구조:</b> 중도해지 시 원금 손실 구간 또는 환급금 제한 여부를 먼저 확인합니다.</li>
+      <li><b>면책 · 감액 · 과세:</b> 보장 개시일, 감액 기간, 중도인출 시 추징 세율을 점검합니다.</li>
+      <li><b>유지 가능성:</b> 현재 현금흐름에서 무리 없이 유지할 수 있는 금액인지 확인합니다.</li>
+    </ul>
+  </div>
+  <p class="fineprint r" style="--i:2"><span data-k="note"></span></p>
+</section>
+</template>
+
+<template id="tpl-num-table" data-group="상담 · 분석" data-name="수치 비교표 (우측 정렬)">
+<section class="slide" data-label="수치 비교표">
+  <h2 class="r" style="--i:0">항목별 기존 조건과 제안 조건의 차이입니다</h2>
+  <table class="ftbl t-zebra r" style="--i:1">
+    <thead><tr><th>항목</th><th class="num">기준 / 현재</th><th class="num">제안 / 비교</th><th class="num">차이</th></tr></thead>
+    <tbody>
+      <tr><td>항목 1</td><td class="num">0</td><td class="num"><b>0</b></td><td class="num pos">0</td></tr>
+      <tr><td>항목 2</td><td class="num">0</td><td class="num"><b>0</b></td><td class="num">0</td></tr>
+      <tr class="hero"><td>합계</td><td class="num">0</td><td class="num"><b>0</b></td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+  <p class="fineprint r" style="--i:2"><span data-k="note"></span></p>
+</section>
+</template>
+
+<template id="tpl-qa" data-group="마무리" data-name="인용 + Q&amp;A (연락처 없음)">
+<section class="slide dark" data-label="Q&amp;A">
+  <blockquote class="quote-big r" style="--i:0">
+    핵심 결론이나 인용 문구를 한두 줄로 적습니다.
+    <cite>출처 또는 기준</cite>
+  </blockquote>
+  <h1 class="r" style="--i:1;margin-top:42px">Q &amp; A</h1>
+  <p class="lead r" style="--i:2">질문과 다음 회차 일정을 함께 정리합니다.</p>
+</section>
+</template>
+
 <template id="tpl-cover" data-group="표지 · 전환" data-name="표지">
 <section class="slide dark" data-label="표지">
   <p class="eyebrow r" style="--i:0">자료 이름 · 0000. 00. 00</p>
@@ -987,7 +1318,7 @@ html.pm.pm-console .pm-exit{display:none!important}
 <section class="slide" data-label="강조 문장">
   <p class="sub r" style="--i:0">작은 라벨</p>
   <h2 class="r" style="--i:1">핵심을 <span class="hl">한 문장</span>으로</h2>
-  <div class="keyline r" style="--i:2">A NO, <b>B YES</b></div>
+  <div class="keyline r" style="--i:2">핵심 결론을 <b>한 문장</b>으로 적습니다</div>
   <p class="lead r" style="--i:3">왜 그런지 두세 줄로 풀어 씁니다.</p>
 </section>
 </template>
@@ -1006,7 +1337,7 @@ html.pm.pm-console .pm-exit{display:none!important}
 </template>
 <template id="tpl-beforeafter" data-group="숫자 · 비교" data-name="전 · 후 대비">
 <section class="slide" data-label="전 · 후 대비">
-  <h2 class="r" style="--i:0">이전 NO, <span class="hl">이후 YES</span></h2>
+  <h2 class="r" style="--i:0">기존 방식과 <span class="hl">개선 방식</span>의 차이</h2>
   <div class="rail c2 r" style="--i:1">
     <div><p class="midword" style="color:var(--n500)">지금까지</p><p class="cap">기존 방식 설명<br><b style="display:inline">한계</b></p></div>
     <div><p class="midword" style="color:var(--orange-ink)">앞으로</p><p class="cap">바뀐 방식 설명<br><b style="display:inline">장점</b></p></div>
@@ -1023,7 +1354,7 @@ html.pm.pm-console .pm-exit{display:none!important}
     <div><p class="stat">20<span class="u">단위</span></p><p class="cap"><b>두 번째 숫자</b></p></div>
     <div><p class="stat accent">+3<span class="u">단위</span></p><p class="cap"><b>강조 숫자</b></p></div>
   </div>
-  <div class="keyline r" style="--i:3">A NO, <b>B YES</b></div>
+  <div class="keyline r" style="--i:3">핵심 결론을 <b>한 문장</b>으로 적습니다</div>
   <p class="fineprint r" style="--i:4">* 출처, 기준일, 유의사항</p>
 </section>
 </template>
@@ -1091,7 +1422,7 @@ html.pm.pm-console .pm-exit{display:none!important}
   <p class="sub r" style="--i:0">작은 라벨 · 단위</p>
   <h2 class="r" style="--i:1">매년 <span class="hl">늘고 있습니다</span></h2>
   <div class="blk-chart r" style="--i:2" data-block="chart" data-spec='{"type":"bar","hi":4,"h":280,"labels":["2022","2023","2024","2025"],"series":[{"name":"값","values":[120,165,210,280]}]}'></div>
-  <div class="keyline r" style="--i:3">A NO, <b>B YES</b></div>
+  <div class="keyline r" style="--i:3">핵심 결론을 <b>한 문장</b>으로 적습니다</div>
   <p class="fineprint r" style="--i:4">* 출처, 기준일</p>
 </section>
 </template>
@@ -1138,7 +1469,7 @@ html.pm.pm-console .pm-exit{display:none!important}
 <template id="tpl-photo-two" data-group="사진" data-name="사진 2장 비교">
 <section class="slide" data-label="사진 2장">
   <p class="sub r" style="--i:0">작은 라벨</p>
-  <h2 class="r" style="--i:1">이전 NO, <span class="hl">이후 YES</span></h2>
+  <h2 class="r" style="--i:1">기존 방식과 <span class="hl">개선 방식</span>의 차이</h2>
   <div class="rail c2 r" style="--i:2">
     <div><figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E더블클릭해서 사진 넣기%3C/text%3E%3C/svg%3E"></figure><p class="cap"><b>이전</b>설명 한 줄</p></div>
     <div><figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E더블클릭해서 사진 넣기%3C/text%3E%3C/svg%3E"></figure><p class="cap"><b>이후</b>설명 한 줄</p></div>
@@ -1164,7 +1495,7 @@ html.pm.pm-console .pm-exit{display:none!important}
 <template id="tpl-ptable" data-group="표 · 차트" data-name="% 막대 표">
 <section class="slide" data-label="% 막대 표">
   <p class="sub r" style="--i:0">항목별 비율</p>
-  <h2 class="r" style="--i:1">한눈에 보는 <span class="hl">비율</span></h2>
+  <h2 class="r" style="--i:1">항목별 비중 <span class="hl">비교</span></h2>
   <table class="ftbl t-zebra pbar r" style="--i:2"><thead><tr><th>항목</th><th>비율</th><th>비고</th></tr></thead>
     <tbody><tr class="hero"><td>항목 A</td><td><b>82%</b></td><td>설명</td></tr><tr><td>항목 B</td><td><b>64%</b></td><td>설명</td></tr><tr><td>항목 C</td><td><b>45%</b></td><td>설명</td></tr></tbody></table>
 </section>
@@ -1217,13 +1548,17 @@ html.pm.pm-console .pm-exit{display:none!important}
     return (neg?'-':'')+s+'원';
   }
   function fmtYM(m){ m=Math.round(m); var y=Math.floor(m/12), r=m%12; return (y?y+'년':'')+(r?(y?' ':'')+r+'개월':'')||'0개월'; }
-  function ageAt(m){ var a=+CFG.client.startAge||0; m=Math.round(m); var y=Math.floor(m/12), r=m%12; return (a+y)+'세'+(r?' '+r+'개월':''); }
+  function fmtMan(n){ n=Math.round(+n||0); return comma(n)+'만원'; }
   function trim(x){ return String(+x.toFixed(2)); }
 
   /* ── 자동값 (설정 → 장 안의 data-k 자리) ── */
   function values(){
-    var pl=CFG.planner||{}, d=CFG.display;
-    return { planner:pl.name, branch:pl.branch, phone:pl.phone, date:pl.date, brand:d.brand, title:d.title, note:(CFG.compliance||{}).note||'' };
+    var pl=CFG.planner||{}, cl=CFG.client||{}, d=CFG.display;
+    return {
+      client:cl.name||'', clientAge:cl.age||'', clientGoal:cl.goal||'', studyLabel:cl.studyLabel||'재테크 스터디',
+      planner:pl.name||'', branch:pl.branch||'', phone:pl.phone||'', date:pl.date||'',
+      brand:d.brand||'', title:d.title||'', note:(CFG.compliance||{}).note||''
+    };
   }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
@@ -1257,6 +1592,9 @@ html.pm.pm-console .pm-exit{display:none!important}
     root.style.setProperty('--navy',d.primary); root.style.setProperty('--orange',d.accent); root.style.setProperty('--orange-ink',d.accentInk);
     document.getElementById('page-size').textContent='@page{size:13.333in '+(SH/96).toFixed(3)+'in;margin:0}';
     root.classList.toggle('no-motion',!d.motion);
+    var md=(d.mode==='handout')?'handout':'present';
+    root.classList.toggle('mode-present',md==='present');
+    root.classList.toggle('mode-handout',md==='handout');
     root.style.setProperty('--font-head',fontStack(d.fontHead)); root.style.setProperty('--font-body',fontStack(d.fontBody));
   }
 
@@ -1292,11 +1630,15 @@ html.pm.pm-console .pm-exit{display:none!important}
     slides.forEach(function(s,i){
       var st=s.querySelector('.stage')||s;
       if(stepOf[s.id]) s.setAttribute('data-step',stepOf[s.id]); else s.removeAttribute('data-step');
-      var bf=document.createElement('div'); bf.className='brandfoot'; bf.setAttribute('data-gen-slide','');
-      bf.textContent=d.brand;
+      var showBrand = !!d.brandAll || i===0 || i===slides.length-1;
+      if(showBrand && d.brand){
+        var bf=document.createElement('div'); bf.className='brandfoot'; bf.setAttribute('data-gen-slide','');
+        bf.textContent=d.brand;
+        st.appendChild(bf);
+      }
       var pn=document.createElement('div'); pn.className='pagenum'; pn.setAttribute('data-gen-slide','');
       pn.textContent=(i<9?'0':'')+(i+1);
-      st.appendChild(bf); st.appendChild(pn);
+      st.appendChild(pn);
       var step=+s.getAttribute('data-step');
       if(step){
         var nv=document.createElement('nav'); nv.className='track'; nv.setAttribute('data-gen-slide',''); nv.setAttribute('aria-label','진행 단계');
@@ -1757,7 +2099,7 @@ html.pm.pm-console .pm-exit{display:none!important}
     ['cols','3칸','<div class="rail c3 r"><div><p class="item accent">항목</p><p class="cap">설명</p></div><div><p class="item">항목</p><p class="cap">설명</p></div><div><p class="item">항목</p><p class="cap">설명</p></div></div>'],
     ['compare','2단 비교','<div class="sign r"><div class="col"><p class="label">기존</p><h3>왼쪽</h3><p class="v">설명</p></div><div class="mid" aria-hidden="true">vs</div><div class="col hot"><p class="label">제안</p><h3>오른쪽</h3><p class="v">설명</p></div></div>'],
     ['key','강조 상자','<div class="key accent r">핵심 메시지 <b>한 줄</b></div>'],
-    ['keyline','강조 줄','<div class="keyline r">A NO, <b>B YES</b></div>'],
+    ['keyline','강조 줄','<div class="keyline r">핵심 결론을 <b>한 문장</b>으로 적습니다</div>'],
     ['fine','각주','<p class="fineprint r">* 출처, 기준일, 유의사항</p>']
   ];
   function el(h){ var t=document.createElement('template'); t.innerHTML=h.trim(); return t.content.firstElementChild; }
@@ -1950,7 +2292,7 @@ html.pm.pm-console .pm-exit{display:none!important}
     }
     var b=selBlk, isT=b.tagName==='TABLE', isC=b.getAttribute('data-block')==='chart', isI=b.classList.contains('blk-img');
     function B(a,l,c){ return '<button type="button" data-a="'+a+'"'+(c?' class="'+c+'"':'')+'>'+l+'</button>'; }
-    tools.innerHTML=(isC?B('data','📊 데이터 편집','hl')+'<i></i>':'')+B('up','↑ 위로')+B('down','↓ 아래로')+'<i></i>'+
+    tools.innerHTML=(isC?B('data','데이터 편집','hl')+'<i></i>':'')+B('up','↑ 위로')+B('down','↓ 아래로')+'<i></i>'+
 
       (isI?B('img','사진 바꾸기')+B('imgs','크기')+'<i></i>':'')+
       (b.querySelector('img')||isI?B('rot90','↻ 90°')+'<i></i>':'')+
@@ -2097,7 +2439,7 @@ html.pm.pm-console .pm-exit{display:none!important}
       '<div class="ce-l"><div class="ce-types">'+CT.map(function(t){ return '<button type="button" data-ty="'+t[0]+'"><svg viewBox="0 0 24 21" fill="currentColor">'+t[2]+'</svg><span>'+t[1]+'</span></button>'; }).join('')+'</div>'+
       '<div class="ce-gw"><table class="ce-grid"></table></div>'+
       '<div class="ce-add"><button type="button" data-ce="row">+ 항목 (행)</button><button type="button" data-ce="col">+ 계열 (열)</button><span class="ce-one"></span></div>'+
-      '<p class="ce-tip">💡 엑셀 · 구글 시트에서 표를 복사해 <b>아무 칸에나 붙여넣으면</b> 한 번에 채워져요. <b>45%</b> · <b>1.2억</b>처럼 적으면 적은 그대로 표시돼요. <b>★</b>을 누르면 그 항목이 강조돼요.</p></div>'+
+      '<p class="ce-tip">엑셀 · 구글 시트에서 표를 복사해 <b>아무 칸에나 붙여넣으면</b> 한 번에 채워져요. <b>45%</b> · <b>1.2억</b>처럼 적으면 적은 그대로 표시돼요. <b>★</b>을 누르면 그 항목이 강조돼요.</p></div>'+
       '<div class="ce-r"><div class="pvw"></div>'+
       '<div class="ce-opts"><label><span>단위 (모든 값 뒤에)</span><input data-o="unit" placeholder="예: %, 억원"></label>'+
       '<label><span>최대값 (비우면 자동)</span><input type="number" min="0" data-o="max" placeholder="퍼센트면 100"><em class="ce-maxnote"></em></label>'+
@@ -2463,7 +2805,7 @@ html.pm.pm-console .pm-exit{display:none!important}
         '<button type="button" data-t="r+">+ 행</button><button type="button" data-t="r-">− 행</button><button type="button" data-t="c+">+ 열</button><button type="button" data-t="c-">− 열</button><i></i>'+
         '<button type="button" data-t="hero">행 강조</button><button type="button" data-t="empty">내용 지우기</button><button type="button" data-t="clear">서식 지우기</button></div>'+
         '<div class="tr3"><label>열 너비 <input type="number" min="0.8" max="34" step="0.1" data-t="cw"> cm</label><label>행 높이 <input type="number" min="0.5" max="19" step="0.1" data-t="rh"> cm</label><i></i>'+
-        '<button type="button" data-t="lock" class="lk">🔒 표 잠금</button></div>';
+        '<button type="button" data-t="lock" class="lk">표 잠금</button></div>';
       body.appendChild(tPop);
       tPop.addEventListener('mousedown',function(e){ if(e.target.tagName!=='INPUT') e.preventDefault(); });
       tPop.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
@@ -2493,7 +2835,7 @@ html.pm.pm-console .pm-exit{display:none!important}
     tPop.querySelector('[data-t="b"]').classList.toggle('on',+cs.fontWeight>=700);
     var tb4=c.closest('table'), s4=tbScale(tb4), lk=isLocked(tb4);
     tPop.querySelector('[data-t="cw"]').value=pxCm(c.getBoundingClientRect().width/s4); tPop.querySelector('[data-t="rh"]').value=pxCm(c.parentNode.getBoundingClientRect().height/s4);
-    var lb=tPop.querySelector('[data-t="lock"]'); lb.textContent=lk?'🔓 잠금 풀기':'🔒 표 잠금'; lb.classList.toggle('on',lk);
+    var lb=tPop.querySelector('[data-t="lock"]'); lb.textContent=lk?'잠금 풀기':'표 잠금'; lb.classList.toggle('on',lk);
     ['r+','r-','c+','c-'].forEach(function(k){ tPop.querySelector('[data-t="'+k+'"]').classList.toggle('dis',lk); });
     [].forEach.call(tPop.querySelectorAll('[data-t="cw"],[data-t="rh"]'),function(x){ x.disabled=lk; });
     ['left','center','right'].forEach(function(a){ tPop.querySelector('[data-t="al-'+a+'"]').classList.toggle('on',cs.textAlign===a||(a==='left'&&cs.textAlign==='start')); });
@@ -2517,7 +2859,7 @@ html.pm.pm-console .pm-exit{display:none!important}
         if(k){ var f=fontStack(k); c.style.fontFamily=f; c.style.setProperty('--font-head',f); c.style.setProperty('--font-body',f); }
         else { c.style.removeProperty('font-family'); c.style.removeProperty('--font-head'); c.style.removeProperty('--font-body'); } }); paintTPop(); },true);
     if(t==='sz-'||t==='sz+'){ freezeTable(tb); var pt=Math.round(parseFloat(getComputedStyle(csCells[0]).fontSize)*0.75), st=pt<20?1:2, np=Math.max(6,pt+(t==='sz+'?st:-st)); eachCell(function(c){ c.style.fontSize=ptPx(np); }); paintTPop(); return; }
-    if(t==='lock'){ freezeTable(tb); tb.classList.toggle('locked'); toast(isLocked(tb)?'🔒 표를 잠갔어요 · 칸 크기와 행·열이 바뀌지 않아요 (글자는 고칠 수 있어요)':'잠금을 풀었어요',2600); paintTPop(); commit(); return; }
+    if(t==='lock'){ freezeTable(tb); tb.classList.toggle('locked'); toast(isLocked(tb)?'표를 잠갔습니다 · 칸 크기와 행·열이 바뀌지 않아요 (글자는 고칠 수 있어요)':'잠금을 풀었어요',2600); paintTPop(); commit(); return; }
     if(/^(r\+|r-|c\+|c-)$/.test(t)&&isLocked(tb)) return lockMsg();
     if(t==='b'){ freezeTable(tb); var on=+getComputedStyle(csCells[0]).fontWeight>=700; eachCell(function(c){ c.style.fontWeight=on?'300':'800'; }); paintTPop(); return; }
     if(t==='color') return tColor(b,function(v){ eachCell(function(c){ if(v){ c.style.color=v; c.style.setProperty('--t-num',v); c.style.setProperty('--t-hero-ink',v); } else { c.style.removeProperty('color'); c.style.removeProperty('--t-num'); c.style.removeProperty('--t-hero-ink'); } }); paintTPop(); });
@@ -2574,7 +2916,7 @@ html.pm.pm-console .pm-exit{display:none!important}
     });
   }
   function isLocked(tb){ return tb&&tb.classList.contains('locked'); }
-  function lockMsg(){ toast('🔒 표가 잠겨 있어요 · 표 서식 창의 [잠금 풀기]로 풀 수 있어요',2600); }
+  function lockMsg(){ toast('표가 잠겨 있습니다 · 표 서식 창의 [잠금 풀기]로 풀 수 있어요',2600); }
   /* 경계선 끌기: 칸의 오른쪽 경계 = 열 너비, 아래 경계 = 행 높이 */
   var rzLbl=null;
   function edgeAt(e){
@@ -2610,12 +2952,13 @@ html.pm.pm-console .pm-exit{display:none!important}
   function get(path){ return path.split('.').reduce(function(o,k){ return o==null?o:o[k]; },CFG); }
   function set(path,val){ var ks=path.split('.'), o=CFG; for(var i=0;i<ks.length-1;i++) o=o[ks[i]]; o[ks[ks.length-1]]=val; }
   var FIELDS=[
-    ['작성자',[['planner.name','이름','text'],['planner.branch','소속','text'],['planner.phone','연락처','text'],['planner.date','날짜','text']]],
-    ['표시',[['display.title','자료 제목 (브라우저 탭 · 저장 파일 이름)','text'],['display.ratio','화면 비율','select','16:9|4:3'],['display.fontScale','글자 크기','range'],
-      ['display.fontHead','제목 글꼴','font'],['display.fontBody','본문 글꼴','font'],['@fontfile'],['display.brand','왼쪽 아래 문구','text'],
+    ['고객 · 자료 정보',[['client.name','고객명 (선택)','text'],['client.age','연령 (선택)','text'],['client.goal','목표 · 메모 (선택)','text'],['client.studyLabel','대외 표기명 (기본: 재테크 스터디)','text']]],
+    ['담당자',[['planner.branch','소속 (기본: 미래에셋금융서비스)','text'],['planner.name','이름 · 직함 (기본: 정재운 매니저)','text'],['planner.phone','연락처 (선택)','text'],['planner.date','기준일','text']]],
+    ['표시 · 모드',[['display.title','자료 제목 (브라우저 탭 · 저장 파일 이름)','text'],['display.mode','문서 용도 (발표용 / 배포용)','select','present|handout'],['display.ratio','화면 비율','select','16:9|4:3'],['display.fontScale','글자 크기','range'],
+      ['display.fontHead','제목 글꼴','font'],['display.fontBody','본문 글꼴','font'],['@fontfile'],['display.brand','하단 소속 표기','text'],['display.brandAll','모든 장에 하단 소속 표시 (끄면 표지·마무리만)','check'],
       ['display.primary','주색 (네이비)','color'],['display.accent','강조색 · 면 (오렌지)','color'],
       ['display.accentInk','강조색 · 글자 (흰 배경 위)','color'],['display.motion','등장 애니메이션','check']]],
-    ['공통 유의 문구',[['compliance.note','예시 장의 각주에 자동으로 들어가는 문구','textarea']]],
+    ['공통 유의 · 준법 문구',[['compliance.note','각주에 자동으로 들어가는 출처·기준일·준법 고지','textarea']]],
     ['슬라이드',[['@slides']]]
   ];
   function buildPanel(){
@@ -2624,7 +2967,7 @@ html.pm.pm-console .pm-exit{display:none!important}
       '<p class="note">입력하면 바로 반영됩니다. 이 브라우저에는 저장되지 않으니 파일로 남기세요. ⌘/Ctrl+Z로 되돌릴 수 있어요.</p>'+
       '<div class="btns"><button type="button" class="btn" data-act="final">완성본 내보내기</button><button type="button" class="btn" data-act="work">작업본 저장 (⌘S)</button><button type="button" class="btn" data-act="saveas">다른 이름으로</button><button type="button" class="btn" data-act="open">작업본 불러오기</button></div>'+
       '<p class="note">작업본은 PPT처럼 ⌘/Ctrl+S로 같은 파일에 덮어써요 (크롬 · 엣지). 처음 한 번만 저장 위치를 물어봐요.</p>'+
-      '<p class="note">🔒 이 도구는 인터넷으로 아무것도 보내지 않아요. 편집한 내용은 이 브라우저 안에만 있고, 저장하면 내 컴퓨터로만 내려받아져요.</p>'+
+      '<p class="note">이 도구는 외부 서버로 데이터를 전송하지 않습니다. 편집한 내용은 이 브라우저 안에만 있고, 저장하면 내 컴퓨터로만 내려받아져요.</p>'+
       '<p class="note">완성본에는 설정·글 고치기·저장 버튼이 없고 발표, PDF만 남습니다. 꺼둔 장은 빠집니다.</p>';
     FIELDS.forEach(function(g){
       h+='<h4>'+g[0]+'</h4>';
@@ -2637,7 +2980,7 @@ html.pm.pm-console .pm-exit{display:none!important}
         if(t==='check'){ h+='<label class="chk"><input type="checkbox" data-f="'+p+'"'+(val?' checked':'')+'><span>'+f[1]+'</span></label>'; return; }
         h+='<label><span>'+f[1]+(t==='range'?' · 본문 기준 (13~21pt, 기본 15pt)':'')+'</span>';
         if(t==='font') h+='<button type="button" class="fpick" data-fpick="'+p+'"><span style="font-family:'+esc(fontStack(val))+'">'+esc(fontName(val))+'</span><em>바꾸기 ▾</em></button>';
-        else if(t==='select') h+='<select data-f="'+p+'">'+f[3].split('|').map(function(o){ return '<option'+(o===val?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>';
+        else if(t==='select') h+='<select data-f="'+p+'">'+f[3].split('|').map(function(o){ var lb=o==='present'?'발표용 (큰 글자 · 상담 화면)':(o==='handout'?'배포용 (상세 메모 · PDF 전달)':o); return '<option value="'+o+'"'+(o===val?' selected':'')+'>'+lb+'</option>'; }).join('')+'</select>';
         else if(t==='textarea') h+='<textarea data-f="'+p+'">'+esc(val)+'</textarea>';
         else if(t==='range') h+='<div class="rng"><input type="range" min="0.8667" max="1.4" step="0.0333" value="'+val+'" data-f="'+p+'" data-t="num">'+
           '<input type="number" min="13" max="21" step="0.5" value="'+(Math.round(val*15*2)/2)+'" data-pct="'+p+'" aria-label="'+esc(f[1])+' pt"><em>pt</em></div>';
@@ -2788,7 +3131,7 @@ html.pm.pm-console .pm-exit{display:none!important}
       if(!cf||!dk) throw new Error('형식');
       var nc=JSON.parse(cf.textContent); var wasFinal=!!nc.final; delete nc.final;
       /* 예전 버전에서 빠진 설정은 지금 기본값으로 채움 */
-      ['planner','compliance','display'].forEach(function(k){ var base=CFG[k]||{}; nc[k]=nc[k]||{}; for(var x in base){ if(!(x in nc[k])) nc[k][x]=base[x]; } });
+      ['client','planner','compliance','display'].forEach(function(k){ var base=CFG[k]||{}; nc[k]=nc[k]||{}; for(var x in base){ if(!(x in nc[k])) nc[k][x]=base[x]; } });
       var uf=doc.getElementById('userfont');
       selectBlk(null); if(edit) toggleEdit(false);
       deck.innerHTML=dk.innerHTML; CFG=nc;
@@ -2821,7 +3164,7 @@ html.pm.pm-console .pm-exit{display:none!important}
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bSet,#bEdit,#bSave,#bExport,#sp,template'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bSet,#bEdit,#bSave,#bExport,#sp,template'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -2898,20 +3241,38 @@ html.pm.pm-console .pm-exit{display:none!important}
   function buildDocbar(){
     docbar=document.createElement('div'); docbar.className='docbar'; docbar.setAttribute('data-gen','');
     docbar.innerHTML='<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><span class="db-st" aria-live="polite"></span>'+
+      '<button type="button" data-d="preset" title="OT 덱 · 빈 덱 전환">덱 선택 ▾</button>'+
+      '<span class="mode-pill" role="group" aria-label="문서 용도"><button type="button" data-m="present" aria-pressed="true">발표용</button><button type="button" data-m="handout" aria-pressed="false">배포용</button></span>'+
       '<button type="button" data-d="open" title="내 컴퓨터의 작업본 열기"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button><button type="button" data-d="save" title="작업본 저장 (⌘/Ctrl+S)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.25v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V11.5"/></svg><span>저장</span></button>';
     body.appendChild(docbar);
     var ti=docbar.querySelector('.db-title'); ti.value=CFG.display.title||'';
     ti.addEventListener('input',function(){ CFG.display.title=ti.value; document.title=ti.value||'웹 슬라이드 메이커'; clearTimeout(typingT); typingT=setTimeout(commit,500); });
     ti.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter') ti.blur(); });
-    docbar.addEventListener('click',function(e){ var b=e.target.closest('[data-d]'); if(!b) return; if(b.getAttribute('data-d')==='open') openWork(); else saveHTML(false); });
+    docbar.addEventListener('click',function(e){
+      var mb=e.target.closest('[data-m]');
+      if(mb){
+        CFG.display.mode=mb.getAttribute('data-m');
+        refresh(); paintStatus();
+        if(root.classList.contains('sp-open')) buildPanel();
+        toast(CFG.display.mode==='handout'?'배포용 모드로 전환했습니다.':'발표용 모드로 전환했습니다.',2000);
+        return;
+      }
+      var b=e.target.closest('[data-d]'); if(!b) return;
+      var act=b.getAttribute('data-d');
+      if(act==='open') openWork();
+      else if(act==='preset') openDeckMenu(b);
+      else saveHTML(false);
+    });
     paintStatus();
   }
   function paintStatus(){
     if(!docbar) return; var st=docbar.querySelector('.db-st'), dirty=HI>savedHI, ti=docbar.querySelector('.db-title');
     if(document.activeElement!==ti) ti.value=CFG.display.title||'';
     st.className='db-st '+(dirty?'dirty':(fileHandle?'ok':'new'));
-    st.textContent=dirty?'● 저장하지 않은 변경':(fileHandle?'✓ 저장됨':'새 자료');
+    st.textContent=dirty?'● 저장 전 변경':(fileHandle?'저장됨':'새 자료');
     st.title=fileHandle?'저장 위치: '+fileHandle.name:'⌘/Ctrl+S로 내 컴퓨터에 저장';
+    var md=(CFG.display.mode==='handout')?'handout':'present';
+    [].forEach.call(docbar.querySelectorAll('[data-m]'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-m')===md?'true':'false'); });
   }
   /* ── 왼쪽 썸네일 (편집 모드에서만) ── */
   var thDrag=-1, TW=164;
@@ -3078,12 +3439,12 @@ html.pm.pm-console .pm-exit{display:none!important}
         B2('clear','서식 지우기','wide');
     } else if(m==='cells'){
       h='<h4>표 칸 '+csCells.length+'개</h4><p class="ih">칸 위의 표 서식 창에서 글꼴 · 색 · 크기도 바꿀 수 있어요</p>'+
-        '<div class="ig">'+B2('t:r+','+ 행')+B2('t:r-','− 행')+B2('t:c+','+ 열')+B2('t:c-','− 열')+B2('t:al-left','왼쪽')+B2('t:al-center','가운데')+B2('t:al-right','오른쪽')+B2('t:hero','행 강조')+B2('t:empty','내용 지우기')+B2('t:lock','🔒 잠금 / 풀기')+'</div>';
+        '<div class="ig">'+B2('t:r+','+ 행')+B2('t:r-','− 행')+B2('t:c+','+ 열')+B2('t:c-','− 열')+B2('t:al-left','왼쪽')+B2('t:al-center','가운데')+B2('t:al-right','오른쪽')+B2('t:hero','행 강조')+B2('t:empty','내용 지우기')+B2('t:lock','표 잠금 / 풀기')+'</div>';
     } else if(m==='block'){ var b=selBlk, isT=b.tagName==='TABLE', isC=b.getAttribute('data-block')==='chart', isI=b.classList.contains('blk-img'), hasImg=!!b.querySelector('img');
       var nm=isT?'표':isC?'차트':isI?'사진':b.matches('h1,h2')?'제목':b.matches('ol.list')?'목록':b.matches('.rail')?'칸 블록':b.matches('.key,.keyline')?'강조 문구':'블록';
       h='<h4>'+nm+'</h4>';
       if(isC){ var sp0={}; try{ sp0=JSON.parse(b.getAttribute('data-spec')); }catch(_){}
-        h+=B2('a:data','📊 데이터 편집','hl wide')+'<p class="il">차트 종류</p><div class="ity">'+CT.map(function(t){ return '<button type="button" data-cty="'+t[0]+'" class="'+(sp0.type===t[0]?'on':'')+'" title="'+t[1]+'"><svg viewBox="0 0 24 21" fill="currentColor">'+t[2]+'</svg></button>'; }).join('')+'</div>'; }
+        h+=B2('a:data','데이터 편집','hl wide')+'<p class="il">차트 종류</p><div class="ity">'+CT.map(function(t){ return '<button type="button" data-cty="'+t[0]+'" class="'+(sp0.type===t[0]?'on':'')+'" title="'+t[1]+'"><svg viewBox="0 0 24 21" fill="currentColor">'+t[2]+'</svg></button>'; }).join('')+'</div>'; }
       if(isT) h+='<p class="il">표</p><div class="ig">'+B2('a:r+','+ 행')+B2('a:r-','− 행')+B2('a:c+','+ 열')+B2('a:c-','− 열')+B2('a:tstyle','표 모양')+B2('a:pbar','% 막대')+B2('a:tcolor','색')+B2('a:hero','행 강조')+'</div><p class="ih">칸을 끌어 선택하면 칸 서식을, 경계선을 끌면 칸 크기를 바꿔요</p>';
       if(isI||hasImg) h+='<p class="il">사진</p><div class="ig">'+(isI?B2('a:img','사진 바꾸기')+B2('a:imgs','크기'):'')+B2('a:rot90','↻ 90°')+(+b.getAttribute('data-r')?B2('a:rot0','회전 없애기'):'')+'</div>';
       h+='<p class="il">배치</p><div class="ig">'+B2('a:up','↑ 위로')+B2('a:down','↓ 아래로')+B2('a:dup','복제')+B2('a:del','삭제','del')+(b.parentNode.classList.contains('free')?B2('a:flow','정렬 되돌리기'):'')+'</div>'+
@@ -3092,7 +3453,7 @@ html.pm.pm-console .pm-exit{display:none!important}
     } else if(sec){ var st=sec.querySelector('.stage'), idx=0; for(var q=0;q<CFG.slides.length;q++){ if(CFG.slides[q].id===sec.id){ idx=q; break; } }
       var it=CFG.slides[idx]||{}, over=st&&st.classList.contains('over'), un=st?unitsOf(st).units.length:0, cur=sec.getAttribute('data-bg')||'';
       h='<h4>이 장 <span>'+esc(sec.getAttribute('data-label')||'')+'</span></h4>'+
-        (over?'<div class="iwarn">⚠ 내용이 장을 넘쳐요<div class="ig">'+B2('s:tidy','간격 정리')+B2('s:split','두 장으로 나누기')+'</div></div>':'')+
+        (over?'<div class="iwarn">내용이 슬라이드 영역을 넘칩니다<div class="ig">'+B2('s:tidy','간격 정리')+B2('s:split','두 장으로 나누기')+'</div></div>':'')+
         '<p class="il">레이아웃 바꾸기 <em>내용은 그대로</em></p>'+(un?'<div class="ig">'+LAYS.map(function(l){ return '<button type="button" data-lay="'+l[0]+'">'+l[1]+'</button>'; }).join('')+'</div><p class="ih">마우스를 올리면 미리보기 · ⌘Z로 되돌리기</p>':'<p class="ih">이 장에는 바꿀 항목(목록 · 칸 · 비교)이 없어요</p>')+
         '<p class="il">배경</p><div class="isw">'+BGS.map(function(b2){ return '<button type="button" data-ibg="'+b2[0]+'" title="'+b2[1]+'" class="'+(b2[0]===cur?'on':'')+'" style="background:'+(b2[0]==='@grad'?'linear-gradient(152deg,#062750,#0A3A78)':b2[0])+'"></button>'; }).join('')+B2('s:bg0','기본','sm')+'</div>'+
         '<p class="il">진행 단계</p><input data-ii="step" value="'+esc(it.step||'')+'" placeholder="없음 (같은 이름끼리 한 단계)">'+
@@ -3134,7 +3495,7 @@ html.pm.pm-console .pm-exit{display:none!important}
   }
   document.addEventListener('selectionchange',function(){ if(edit&&TOOL&&!(insp&&insp.contains(document.activeElement))) schedInsp(); });
   addEventListener('scroll',function(){ if(edit&&TOOL){ markThumbCur(); schedInsp(); } },{passive:true});
-  /* 내보내기 ▾ : 완성본 파일(HTML) · PDF / 인쇄 — 작업 파일 저장은 왼쪽 위 [저장] 한 곳 */
+  /* 내보내기 ▾ : 완성본 파일(HTML) · PDF / 인쇄, 작업 파일 저장은 왼쪽 위 [저장] 한 곳 */
   var exMenu=null;
   function closeEx(){ if(exMenu){ exMenu.parentNode.removeChild(exMenu); exMenu=null; } var b=document.getElementById('bExport'); if(b) b.setAttribute('aria-expanded','false'); }
   function openEx(btn){
@@ -3168,7 +3529,7 @@ html.pm.pm-console .pm-exit{display:none!important}
       '<div class="steps"><div><b>1</b><strong>설정</strong>제목, 작성자, 글꼴, 색, 화면 비율을 정해요.</div>'+
       '<div><b>2</b><strong>편집</strong>글자를 눌러 고치고, 장과 블록을 추가해요.</div>'+
       '<div><b>3</b><strong>내보내기</strong>오른쪽 위 [내보내기 ▾ → 완성본 파일]로 편집 도구가 빠진 깨끗한 파일을 만들어요.</div></div>'+
-      '<details open><summary>작업 화면 한눈에</summary><ul><li>열면 바로 <b>편집 화면</b>이에요. 왼쪽 = <b>슬라이드 목록</b>(눌러서 이동 · 끌어서 순서 · 복제 · 숨기기), 가운데 = 슬라이드, 오른쪽 = <b>선택한 것의 편집 도구</b>.</li>'+
+      '<details open><summary>작업 화면 구성</summary><ul><li>열면 바로 <b>편집 화면</b>이에요. 왼쪽 = <b>슬라이드 목록</b>(눌러서 이동 · 끌어서 순서 · 복제 · 숨기기), 가운데 = 슬라이드, 오른쪽 = <b>선택한 것의 편집 도구</b>.</li>'+
       '<li>오른쪽 도구는 선택에 따라 바뀌어요: 아무것도 안 고르면 <b>이 장</b>(레이아웃 바꾸기 · 배경 · 진행 단계 · 발표자 노트 · 보관함), 글자를 드래그하면 <b>글자</b>, 블록을 누르면 <b>표 · 차트 · 사진</b> 도구.</li>'+
       '<li>왼쪽 위: 자료 제목 · <b>저장 상태</b>(✓ 저장됨 / ● 저장하지 않은 변경) · 열기 · 저장. 오른쪽 위 <b>▶ 발표 시작</b>.</li>'+
       '<li><b>내 보관함</b>: 잘 만든 장을 [이 장 → 보관함에 담기]로 저장해 두면 [+ 장 추가] 맨 위에서 복사본으로 꺼내 써요. 이 브라우저에 보관돼요.</li>'+
@@ -3210,9 +3571,9 @@ html.pm.pm-console .pm-exit{display:none!important}
       '<details><summary>표 · 차트</summary><ul><li>표: 칸을 눌러 바로 고쳐요. 도구 막대에서 + 행, + 열, − 행, − 열, 행 강조.</li>'+
       '<li><b>칸 범위 선택</b>: 표 칸에서 다른 칸으로 <b>드래그</b>하면(또는 <kbd>Shift</kbd>+클릭) 엑셀처럼 칸들이 선택되고 <b>표 서식 창</b>이 떠요. 글꼴 · 크기(pt) · 굵게 · 글자색 · 칸 색 · 정렬 · + / − 행 · + / − 열 · 행 강조 · 내용 지우기 · 서식 지우기. <kbd>Esc</kbd>로 선택 해제, <kbd>Delete</kbd>로 내용 지우기.</li>'+
       '<li><b>칸 크기</b>: 칸의 오른쪽 경계선을 끌면 열 너비, 아래쪽 경계선을 끌면 행 높이가 바뀌어요. 칸을 <b>우클릭</b>하면 표 서식 창 맨 아래에서 열 너비 · 행 높이를 <b>cm</b>로 적을 수 있어요.</li>'+
-      '<li>칸의 글자 크기를 바꿔도 칸 크기는 그대로예요. <b>🔒 표 잠금</b>을 누르면 칸 크기와 행 · 열 추가 · 삭제가 막혀요(글자는 고칠 수 있어요).</li>'+
+      '<li>칸의 글자 크기를 바꿔도 칸 크기는 그대로예요. <b>표 잠금</b>을 누르면 칸 크기와 행 · 열 추가 · 삭제가 막혀요(글자는 고칠 수 있어요).</li>'+
       '<li>엑셀에서 여러 칸을 복사해 표의 칸에 붙여넣으면 그 칸부터 채워지고 모자란 행 · 열은 자동으로 늘어나요.</li>'+
-      '<li><b>차트 데이터</b>: 차트를 <b>더블클릭</b>(또는 도구 막대 [📊 데이터 편집])하면 엑셀 같은 표가 떠요. 칸에 바로 입력하면 오른쪽에 바로 그려져요.</li>'+
+      '<li><b>차트 데이터</b>: 차트를 <b>더블클릭</b>(또는 도구 막대 [데이터 편집])하면 엑셀 같은 표가 떠요. 칸에 바로 입력하면 오른쪽에 바로 그려져요.</li>'+
       '<li>표 아래 [+ 항목] [+ 계열]로 늘리고 × 로 지워요. <kbd>Enter</kbd> = 아래 칸(마지막이면 새 줄). 엑셀 표를 복사해 아무 칸에 붙여넣으면 한 번에 채워져요.</li>'+
       '<li><b>★</b>을 누르면 그 항목이 강조 색으로, 계열 이름 옆 <b>색 점</b>으로 계열 색을 바꿔요. 종류는 위쪽 그림 버튼으로 골라요. <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> = 적용.</li>'+
       '<li>강조 항목 번호를 적으면 그 막대(조각)만 강조 색으로 칠해져요.</li>'+
@@ -3233,7 +3594,7 @@ html.pm.pm-console .pm-exit{display:none!important}
       '<li>팝업이 막혀 있으면 한 화면 전체화면 발표로 시작해요. 태블릿은 좌우로 밀거나 화면을 탭해서 넘겨요.</li></ul></details>'+
       '<details><summary>저장 · 내보내기 · PDF</summary><ul><li><b>저장(왼쪽 위)</b> = 계속 고칠 작업 파일, <b>내보내기(오른쪽 위)</b> = 보여주기용 파일 · PDF.</li><li><b>내보내기 → 완성본 파일</b>: 설정 · 편집 도구가 빠지고 [발표자 모드] [PDF / 인쇄]만 남은 파일. 꺼둔 장은 빠져요.</li>'+
       '<li><b>작업본 저장 = <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd></b>: PPT처럼 같은 파일에 덮어써요. 처음 한 번만 위치를 물어보고, [작업본 불러오기]로 연 파일은 그 파일에 바로 저장돼요. 다른 이름으로는 <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>. (크롬 · 엣지. 사파리는 새 파일로 내려받아요)</li>'+
-      '<li>🔒 이 도구는 인터넷으로 아무것도 보내지 않아요. 링크(GitHub Pages)로 열어도 편집 내용은 내 브라우저에만 있고, 저장하면 내 컴퓨터로만 내려받아져요.</li>'+
+      '<li>이 도구는 외부 서버로 데이터를 전송하지 않습니다. 링크(GitHub Pages)로 열어도 편집 내용은 내 브라우저에만 있고, 저장하면 내 컴퓨터로만 내려받아져요.</li>'+
       '<li>편집 내용은 브라우저에 남지 않아요. 창을 닫기 전에 꼭 파일로 저장하세요.</li>'+
       '<li><b>작업본 불러오기</b> ([설정] 안): 예전에 저장한 작업본을 최신 도구에서 이어서 편집할 수 있어요. 파일은 이 브라우저 안에서만 읽어요.</li>'+
       '<li>PDF: [PDF / 인쇄] → 대상 \'PDF로 저장\'. 화면 비율에 맞는 용지로 자동 설정돼요.</li>'+
@@ -3303,7 +3664,562 @@ html.pm.pm-console .pm-exit{display:none!important}
   /* 저장하지 않은 변경이 있으면 창을 닫기 전에 경고 */
   addEventListener('beforeunload',function(e){ if(!document.getElementById('bEdit')) return; clearTimeout(typingT); var x=snap(); if(HIST[savedHI]!==undefined&&x===HIST[savedHI]) return; if(HIST[savedHI]===undefined&&HIST.length<2) return; e.preventDefault(); e.returnValue=''; });
   function on(id,fn){ var b=document.getElementById(id); if(b) b.onclick=fn; }
+
+  /* ══ 덱 전환 (OT 14장 · 빈 덱) ══ */
+  var OT_DECK_HTML_CACHE = deck.innerHTML;
+  var OT_SLIDES_CACHE = JSON.parse(JSON.stringify(CFG.slides));
+  var BLANK_DECK_HTML = ''+
+    '<section class="slide dark" id="b1" data-label="표지">'+
+      '<p class="eyebrow r" style="--i:0"><span data-k="date"></span> · <span data-k="studyLabel"></span></p>'+
+      '<h1 class="r" style="--i:1">제목을 적으십시오<br><span class="o">핵심 부제 한 줄</span></h1>'+
+      '<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>'+
+    '</section>'+
+    '<section class="slide" id="b2" data-label="본문">'+
+      '<h2 class="r" style="--i:0">제목은 결론 문장으로 적습니다</h2>'+
+      '<p class="lead r" style="--i:1">상단 [자료로 덱 만들기]에 AI 정리 결과나 엑셀 표를 붙여넣으면 슬라이드가 자동으로 구성됩니다.</p>'+
+    '</section>'+
+    '<section class="slide dark" id="b3" data-label="Q&amp;A">'+
+      '<h1 class="r" style="--i:0">Q &amp; A</h1>'+
+      '<p class="lead r" style="--i:1">궁금한 점을 편하게 질문해 주십시오.</p>'+
+    '</section>';
+
+  var deckMenu=null;
+  function closeDeckMenu(){ if(deckMenu){ deckMenu.parentNode.removeChild(deckMenu); deckMenu=null; } }
+  function loadPresetDeck(kind){
+    if(!confirm('현재 슬라이드를 선택한 덱으로 바꿀까요? (⌘/Ctrl+Z로 되돌릴 수 있습니다)')) return;
+    selectBlk(null); clearCells(); hideFmt();
+    if(kind==='ot'){
+      deck.innerHTML=OT_DECK_HTML_CACHE;
+      CFG.display.title='재테크의 시작: 투자와 절세 가이드 (OT)';
+      CFG.slides=JSON.parse(JSON.stringify(OT_SLIDES_CACHE));
+    } else {
+      deck.innerHTML=BLANK_DECK_HTML;
+      CFG.display.title='새 상담 자료';
+      CFG.slides=[{id:'b1',on:true},{id:'b2',on:true},{id:'b3',on:true}];
+    }
+    [].forEach.call(deck.querySelectorAll('.slide'),wrap);
+    refresh(); slides[0]&&slides[0].scrollIntoView();
+    if(root.classList.contains('sp-open')) buildPanel();
+    toast(kind==='ot'?'OT 덱(14장 · RP 발표자 노트 포함)을 불러왔습니다.':'빈 덱(3장)을 불러왔습니다.',2600);
+  }
+  function openDeckMenu(btn){
+    if(deckMenu) return closeDeckMenu();
+    deckMenu=document.createElement('div'); deckMenu.className='deck-menu'; deckMenu.setAttribute('data-gen',''); deckMenu.setAttribute('role','menu');
+    deckMenu.innerHTML='<p class="dm-h">기본 덱 전환</p>'+
+      '<button type="button" data-dk="ot">OT 덱 (14장 · RP 노트 내장)<small>정재운 매니저 OT 기준 · 투자 기초 · ISA · 세제적격 · 비적격 · 분산 · Q&amp;A</small></button>'+
+      '<button type="button" data-dk="blank">빈 덱 (3장 · 범용)<small>표지 · 본문 · Q&amp;A만 있는 기본 틀</small></button>'+
+      '<button type="button" data-dk="import">자료로 덱 자동 만들기...<small>AI 정리 결과 · 엑셀 표 붙여넣기</small></button>';
+    body.appendChild(deckMenu);
+    var r=btn.getBoundingClientRect();
+    deckMenu.style.top=(r.bottom+6)+'px';
+    deckMenu.style.left=Math.max(8,Math.min(innerWidth-deckMenu.offsetWidth-8,r.left))+'px';
+    deckMenu.addEventListener('click',function(e){
+      var b=e.target.closest('[data-dk]'); if(!b) return;
+      var k=b.getAttribute('data-dk'); closeDeckMenu();
+      if(k==='import') openImport(); else loadPresetDeck(k);
+    });
+  }
+  document.addEventListener('mousedown',function(e){ if(deckMenu&&!deckMenu.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-d="preset"]'))) closeDeckMenu(); },true);
+
+  /* ══ 범용 자료 → 슬라이드 자동 변환기 (Markdown · 엑셀/TSV · 가입안내서/보장분석 표) ══ */
+  function mdInline(s){
+    s=esc(s);
+    s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+    return s;
+  }
+  function isNumCell(s){
+    return /^[\s+\-₩￦]*[\d,]+(?:\.\d+)?\s*(?:원|만원|억원|%|건|년|세|회|배)?\s*$/.test(String(s||''));
+  }
+  function parseMarkdownToSlides(text){
+    var raw=String(text||'').replace(/\r\n?/g,'\n').trim();
+    if(!raw) return [];
+    // Split slides by horizontal rule (---) or level-1/2 headings (# or ##)
+    var lines=raw.split('\n'), chunks=[], cur=[], inCode=false;
+    for(var i=0;i<lines.length;i++){
+      var ln=lines[i];
+      if(/^```/.test(ln.trim())) inCode=!inCode;
+      if(!inCode && (/^\s*---+\s*$/.test(ln) || (/^#{1,2}\s+/.test(ln) && cur.some(function(x){ return x.trim(); })))){
+        if(/^\s*---+\s*$/.test(ln)){
+          if(cur.some(function(x){ return x.trim(); })) chunks.push(cur);
+          cur=[]; continue;
+        }
+        chunks.push(cur); cur=[ln]; continue;
+      }
+      cur.push(ln);
+    }
+    if(cur.some(function(x){ return x.trim(); })) chunks.push(cur);
+
+    var out=[];
+    chunks.forEach(function(blk, idx){
+      var title='', sub='', step='', notes=[], isCover=false, isDark=false, bodyParts=[], i=0;
+      while(i<blk.length){
+        var ln=blk[i], tr=ln.trim();
+        if(!tr){ i++; continue; }
+        // Metadata lines: step:, note:, dark:
+        var mStep=/^(?:단계|step)\s*:\s*(.+)$/i.exec(tr);
+        if(mStep){ step=mStep[1].trim(); i++; continue; }
+        var mNote=/^(?:노트|발표자\s*노트|note)\s*:\s*(.+)$/i.exec(tr);
+        if(mNote){ notes.push(mNote[1].trim()); i++; continue; }
+        var mNoteHtml=/^<!--\s*note\s*:\s*([\s\S]*?)-->$/i.exec(tr);
+        if(mNoteHtml){ notes.push(mNoteHtml[1].trim()); i++; continue; }
+        if(/^# /.test(tr) && !title){
+          title=tr.replace(/^#\s+/,'').trim();
+          if(idx===0) isCover=true;
+          isDark=true; i++; continue;
+        }
+        if(/^## /.test(tr) && !title){
+          title=tr.replace(/^##\s+/,'').trim(); i++; continue;
+        }
+        if(/^### /.test(tr) && !sub){
+          sub=tr.replace(/^###\s+/,'').trim(); i++; continue;
+        }
+        // Chart code block ```chart ... ```
+        if(/^```chart/i.test(tr)){
+          i++; var clines=[];
+          while(i<blk.length && !/^```/.test(blk[i].trim())){ clines.push(blk[i]); i++; }
+          i++;
+          var ctype='bar', dataLines=[];
+          clines.forEach(function(cl){
+            var mt=/^type\s*:\s*(bar|hbar|line|area|donut|pie|progress|stack)/i.exec(cl.trim());
+            if(mt) ctype=mt[1].toLowerCase();
+            else if(cl.trim()) dataLines.push(cl);
+          });
+          var d=tsvData(dataLines.join('\n'));
+          if(d.labels.length){
+            var sp={type:ctype,hi:1,h:250,labels:d.labels,series:d.series};
+            bodyParts.push('<div class="blk-chart r" data-block="chart" data-spec="'+esc(JSON.stringify(sp))+'"></div>');
+          }
+          continue;
+        }
+        // Markdown table
+        if(tr.charAt(0)==='|' && tr.indexOf('|',1)>0){
+          var tlines=[];
+          while(i<blk.length && blk[i].trim().charAt(0)==='|'){ tlines.push(blk[i].trim()); i++; }
+          var rows=tlines.map(function(tl){ return tl.replace(/^\||\|$/g,'').split('|').map(function(c){ return c.trim(); }); });
+          if(rows.length>=2 && rows[1].every(function(c){ return /^:?-{2,}:?$/.test(c); })) rows.splice(1,1);
+          if(rows.length){
+            var head=rows[0], bRows=rows.slice(1);
+            var numCols=head.map(function(_,ci){ return bRows.length>0 && bRows.filter(function(r){ return isNumCell(r[ci]); }).length >= Math.ceil(bRows.length*0.6); });
+            var th='<thead><tr>'+head.map(function(c,ci){ return '<th'+(numCols[ci]?' class="num"':'')+'>'+mdInline(c)+'</th>'; }).join('')+'</tr></thead>';
+            var tb='<tbody>'+bRows.map(function(r){
+              var hero=/합계|총계|추천|핵심|결론/.test(r[0]||'');
+              return '<tr'+(hero?' class="hero"':'')+'>'+head.map(function(_,ci){
+                var val=r[ci]||'';
+                var cls=numCols[ci]?'num':'';
+                if(cls && /^\s*-/.test(val)) cls+=' neg';
+                else if(cls && /^\s*\+/.test(val)) cls+=' pos';
+                return '<td'+(cls?' class="'+cls+'"':'')+'>'+mdInline(val)+'</td>';
+              }).join('')+'</tr>';
+            }).join('')+'</tbody>';
+            bodyParts.push('<table class="ftbl t-zebra r">'+th+tb+'</table>');
+          }
+          continue;
+        }
+        // Caution callout: > ! ...
+        if(/^>\s*!/.test(tr)){
+          var cItems=[];
+          while(i<blk.length && /^>/.test(blk[i].trim())){
+            cItems.push(blk[i].trim().replace(/^>\s*!?\s*/,'')); i++;
+          }
+          bodyParts.push('<div class="caution r"><p class="ct">확인 및 유의사항</p><ul>'+cItems.map(function(x){ return '<li>'+mdInline(x)+'</li>'; }).join('')+'</ul></div>');
+          continue;
+        }
+        // Key message blockquote: > ...
+        if(/^>\s*/.test(tr)){
+          var qLines=[];
+          while(i<blk.length && /^>/.test(blk[i].trim())){ qLines.push(blk[i].trim().replace(/^>\s*/,'')); i++; }
+          bodyParts.push('<div class="key r">'+mdInline(qLines.join('<br>'))+'</div>');
+          continue;
+        }
+        // Bullet or numbered list
+        if(/^(?:[-*•]|\d+[.)])\s+/.test(tr)){
+          var items=[];
+          while(i<blk.length && /^(?:[-*•]|\d+[.)])\s+/.test(blk[i].trim())){
+            items.push(blk[i].trim().replace(/^(?:[-*•]|\d+[.)])\s+/,'')); i++;
+          }
+          bodyParts.push('<ol class="list r">'+items.map(function(it,k){
+            var parts=it.split(/\s+:\s+|\s+—\s+/);
+            var main=parts[0], desc=parts.slice(1).join(' ');
+            return '<li><span class="n">'+(k<9?'0':'')+(k+1)+'</span><span>'+mdInline(main)+(desc?'<span class="d">'+mdInline(desc)+'</span>':'')+'</span></li>';
+          }).join('')+'</ol>');
+          continue;
+        }
+        // Footnote (* ...)
+        if(/^\*\s+/.test(tr)){
+          bodyParts.push('<p class="fineprint r">'+mdInline(tr)+'</p>');
+          i++; continue;
+        }
+        // Normal paragraph
+        bodyParts.push('<p class="lead r">'+mdInline(tr)+'</p>');
+        i++;
+      }
+      if(!title && !bodyParts.length) return;
+      var label=(title||'슬라이드 '+(idx+1)).replace(/<[^>]+>/g,'').slice(0,18);
+      var inner='';
+      if(isCover){
+        inner+='<p class="eyebrow r" style="--i:0"><span data-k="date"></span> · <span data-k="studyLabel"></span></p>';
+        inner+='<h1 class="r" style="--i:1">'+mdInline(title)+'</h1>';
+        if(sub) inner+='<p class="lead r" style="--i:2">'+mdInline(sub)+'</p>';
+        if(bodyParts.length) inner+=bodyParts.join('');
+        else inner+='<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>';
+      } else {
+        if(sub) inner+='<p class="sub r" style="--i:0">'+mdInline(sub)+'</p>';
+        if(title) inner+='<h2 class="r" style="--i:1">'+mdInline(title)+'</h2>';
+        inner+=bodyParts.join('');
+      }
+      out.push({dark:isDark, cover:isCover, label:label, step:step, notes:notes.join('\n'), html:inner});
+    });
+    return out;
+  }
+
+  /* 엑셀 / TSV / 가입안내서 / 보장분석 표 자동 분석 → 슬라이드 생성 */
+  function parseTableToSlides(text, deckTitle){
+    var raw=String(text||'').replace(/\r\n?/g,'\n').trim();
+    if(!raw) return [];
+    var lines=raw.split('\n').filter(function(l){ return l.trim(); });
+    var sep=lines[0].indexOf('\t')>-1?'\t':(lines[0].indexOf('|')>-1?'|':',');
+    var rows=lines.map(function(l){
+      var s=sep==='|'?l.trim().replace(/^\||\|$/g,''):l;
+      return s.split(sep).map(function(c){ return c.trim(); });
+    });
+    if(sep==='|' && rows.length>=2 && rows[1].every(function(c){ return /^:?-{2,}:?$/.test(c); })) rows.splice(1,1);
+    var head=rows[0], data=rows.slice(1).filter(function(r){ return r.some(Boolean); });
+    if(!data.length) return [];
+
+    var headJoined=head.join(' ');
+    var isProposal=/보험종류|특약|담보명/.test(headJoined) && /보험료/.test(headJoined);
+    var isGapReport=/필요금액/.test(headJoined) && /가입금액|보장금액/.test(headJoined);
+    var out=[], title0=(deckTitle||'자료 정리').trim();
+
+    // Cover slide
+    out.push({
+      dark:true, cover:true, label:'표지', step:'', notes:'',
+      html:'<p class="eyebrow r" style="--i:0"><span data-k="date"></span></p>'+
+           '<h1 class="r" style="--i:1">'+esc(title0)+'</h1>'+
+           '<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>'
+    });
+
+    if(isProposal){
+      // Detect columns: name, amt, period, pay, prem
+      var iName=0, iAmt=-1, iPer=-1, iPay=-1, iPrem=-1;
+      head.forEach(function(h,ci){
+        if(/가입금액|보장금액/.test(h)) iAmt=ci;
+        else if(/보험기간|만기/.test(h)) iPer=ci;
+        else if(/납입기간|납기/.test(h)) iPay=ci;
+        else if(/보험료/.test(h)) iPrem=ci;
+      });
+      if(iPrem<0) iPrem=head.length-1;
+      var items=data.filter(function(r){ return !/^합\s*계|총\s*계/.test(r[iName]||''); });
+      var totalPrem=0, renewCnt=0, noRefundCnt=0;
+      var cats={'암 진단 · 치료':[], '뇌 · 심장 · 순환계':[], '수술 · 입원 · 기타':[]};
+      items.forEach(function(r){
+        var nm=r[iName]||'', prem=parseFloat(String(r[iPrem]||'').replace(/[^0-9.\-]/g,''))||0;
+        totalPrem+=prem;
+        if(/갱신/.test(nm+(r[iPer]||''))) renewCnt++;
+        if(/해약환급금이\s*없는|무해지/.test(nm)) noRefundCnt++;
+        var obj={nm:nm.replace(/\s*\[해약환급금이 없는 유형\]/g,'').trim(), amt:iAmt>=0?(r[iAmt]||'-'):'-', per:iPer>=0?(r[iPer]||'-'):'-', pay:iPay>=0?(r[iPay]||'-'):'-', prem:prem};
+        if(/암|항암|유사암/.test(nm)) cats['암 진단 · 치료'].push(obj);
+        else if(/뇌|심장|순환계|허혈/.test(nm)) cats['뇌 · 심장 · 순환계'].push(obj);
+        else cats['수술 · 입원 · 기타'].push(obj);
+      });
+      // Summary slide
+      out.push({
+        dark:false, label:'설계 요약', step:'요약', notes:'가입안내서 표에서 자동 집계된 월 보험료와 담보 구성입니다.',
+        html:'<h2 class="r" style="--i:0">총 '+items.length+'개 담보, 월 보험료 '+comma(totalPrem)+'원 구성입니다</h2>'+
+             '<div class="rail lead-left r" style="--i:1">'+
+               '<div><p class="stat big">'+comma(totalPrem)+'<span class="u">원</span></p><p class="cap"><b>월 합계 보험료</b>20년 단순 합산 '+fmtWon(totalPrem*240)+'</p></div>'+
+               '<div><p class="stat">'+items.length+'<span class="u">건</span></p><p class="cap"><b>주계약 · 특약 수</b>갱신형 '+renewCnt+'건 포함</p></div>'+
+               '<div><p class="stat accent">'+(noRefundCnt?'무해지형':'기본형')+'</p><p class="cap"><b>환급 구조</b>'+(noRefundCnt?'납입 중 해지환급금 없음':'약관 기준 환급')+'</p></div>'+
+             '</div>'+
+             '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'
+      });
+      // Category slides (chunked max 7 rows per slide)
+      Object.keys(cats).forEach(function(ck){
+        var list=cats[ck]; if(!list.length) return;
+        for(var p=0;p<list.length;p+=7){
+          var sub=list.slice(p,p+7), pageTag=list.length>7?' ('+(Math.floor(p/7)+1)+'/'+(Math.ceil(list.length/7))+')':'';
+          var catSum=list.reduce(function(a,x){ return a+x.prem; },0);
+          var tb=sub.map(function(x){
+            return '<tr><td>'+esc(x.nm)+'</td><td class="num"><b>'+esc(x.amt)+'</b></td><td>'+esc(x.per)+' / '+esc(x.pay)+'</td><td class="num">'+comma(x.prem)+'원</td></tr>';
+          }).join('');
+          out.push({
+            dark:false, label:ck+pageTag, step:'담보 상세', notes:'',
+            html:'<h2 class="r" style="--i:0">'+esc(ck)+pageTag+' (소계 '+comma(catSum)+'원)</h2>'+
+                 '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>담보명</th><th class="num">가입금액(만원)</th><th>만기 / 납기</th><th class="num">월 보험료</th></tr></thead><tbody>'+tb+'</tbody></table>'
+          });
+        }
+      });
+      // Auto caution slide based on detected flags
+      var cList=[];
+      if(noRefundCnt) cList.push('<li><b>해약환급금이 없는 유형:</b> 납입기간 중 해지 시 해약환급금이 없으며, 납입 완료 후 해지 시 기본형 대비 환급금이 적습니다.</li>');
+      if(renewCnt) cList.push('<li><b>갱신형 특약 '+renewCnt+'건 포함:</b> 갱신 시점의 연령 및 위험률에 따라 보험료가 인상되며 만기까지 계속 납입해야 합니다.</li>');
+      cList.push('<li><b>면책 · 감액 및 고지의무:</b> 암 90일 면책, 1년 미만 감액 조건과 계약 전 알릴 의무를 반드시 확인하십시오.</li>');
+      out.push({
+        dark:false, label:'유의사항', step:'유의사항', notes:'장점 설명 전 비용·환급·갱신·면책 조건을 먼저 짚어줍니다.',
+        html:'<h2 class="r" style="--i:0">가입 전 반드시 확인해야 할 핵심 유의사항입니다</h2>'+
+             '<div class="caution r" style="--i:1"><p class="ct">설계안 기준 자동 점검 항목</p><ul>'+cList.join('')+'</ul></div>'+
+             '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'
+      });
+      return out;
+    }
+
+    if(isGapReport){
+      var iNm=0, iNeed=-1, iHave=-1, iStat=-1, iGap=-1;
+      head.forEach(function(h,ci){
+        if(/항목|보장명/.test(h)) iNm=ci;
+        else if(/필요/.test(h)) iNeed=ci;
+        else if(/가입|보장금액/.test(h)) iHave=ci;
+        else if(/상태/.test(h)) iStat=ci;
+        else if(/부족/.test(h)) iGap=ci;
+      });
+      var lack=data.filter(function(r){ return /부족/.test(r[iStat]||'') || /^-/.test(String(r[iGap]||'')); });
+      var okCnt=data.length-lack.length;
+      out.push({
+        dark:false, label:'보장 진단 요약', step:'진단', notes:'',
+        html:'<h2 class="r" style="--i:0">전체 '+data.length+'개 항목 중 '+lack.length+'개 항목의 보장이 부족합니다</h2>'+
+             '<div class="rail c3 r" style="--i:1">'+
+               '<div><p class="stat big accent">'+lack.length+'<span class="u">건</span></p><p class="cap"><b>부족 항목</b>우선 보완 검토 대상</p></div>'+
+               '<div><p class="stat">'+okCnt+'<span class="u">건</span></p><p class="cap"><b>충분 · 보통</b>기존 유지 검토</p></div>'+
+               '<div><p class="stat">'+data.length+'<span class="u">건</span></p><p class="cap"><b>전체 점검 항목</b></p></div>'+
+             '</div>'
+      });
+      var target=lack.length?lack:data;
+      for(var p2=0;p2<target.length;p2+=7){
+        var chunk=target.slice(p2,p2+7), pt2=target.length>7?' ('+(Math.floor(p2/7)+1)+'/'+(Math.ceil(target.length/7))+')':'';
+        var trs=chunk.map(function(r){
+          return '<tr><td>'+esc(r[iNm]||'')+'</td><td class="num">'+esc(iNeed>=0?r[iNeed]:'-')+'</td><td class="num"><b>'+esc(iHave>=0?r[iHave]:'-')+'</b></td><td class="num neg">'+esc(iGap>=0?r[iGap]:(iStat>=0?r[iStat]:'-'))+'</td></tr>';
+        }).join('');
+        out.push({
+          dark:false, label:'부족 항목'+pt2, step:'부족 상세', notes:'',
+          html:'<h2 class="r" style="--i:0">보완이 필요한 담보 상세'+pt2+'</h2>'+
+               '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>보장항목</th><th class="num">필요금액</th><th class="num">가입금액</th><th class="num">부족금액</th></tr></thead><tbody>'+trs+'</tbody></table>'
+        });
+      }
+      return out;
+    }
+
+    // Generic Excel/CSV table -> auto-paginate 7 rows per slide
+    var numCols=head.map(function(_,ci){ return data.filter(function(r){ return isNumCell(r[ci]); }).length >= Math.ceil(data.length*0.6); });
+    for(var p3=0;p3<data.length;p3+=7){
+      var sub3=data.slice(p3,p3+7), pt3=data.length>7?' ('+(Math.floor(p3/7)+1)+'/'+(Math.ceil(data.length/7))+')':'';
+      var th3='<thead><tr>'+head.map(function(c,ci){ return '<th'+(numCols[ci]?' class="num"':'')+'>'+esc(c)+'</th>'; }).join('')+'</tr></thead>';
+      var tb3='<tbody>'+sub3.map(function(r){
+        var hero=/합계|총계/.test(r[0]||'');
+        return '<tr'+(hero?' class="hero"':'')+'>'+head.map(function(_,ci){ return '<td'+(numCols[ci]?' class="num"':'')+'>'+esc(r[ci]||'')+'</td>'; }).join('')+'</tr>';
+      }).join('')+'</tbody>';
+      out.push({
+        dark:false, label:'표 정리'+pt3, step:'', notes:'',
+        html:'<h2 class="r" style="--i:0">'+esc(title0)+pt3+'</h2><table class="ftbl t-zebra r" style="--i:1">'+th3+tb3+'</table>'
+      });
+    }
+    return out;
+  }
+
+  /* AI(클로드 · ChatGPT) 변환 프롬프트: 고객명·상품명 없는 중립 규격 */
+  var AI_PROMPT = [
+    '첨부한 자료(PDF, 메모, 표 등)를 아래 규칙에 맞는 발표용 슬라이드 마크다운으로 바꿔 줘. 설명 없이 마크다운 결과만 출력해 줘.',
+    '',
+    '[구조]',
+    '- 첫 장은 # 표지 제목 한 줄, 필요하면 다음 줄에 ### 부제',
+    '- 장과 장 사이는 --- 한 줄로 구분',
+    '- 본문 각 장의 제목은 ## 로 시작하고, 그 장의 결론을 한 문장으로 적기',
+    '- 장마다 진행 단계 이름이 있으면 단계: 이름 한 줄 (같은 단계는 같은 이름)',
+    '- 발표자가 말할 내용은 노트: 한 줄로 (화면에는 표시되지 않음)',
+    '',
+    '[본문 요소]',
+    '- 요점 목록: 1. 항목 : 짧은 설명 (한 장 최대 6줄)',
+    '- 일반 문단은 한 장에 3줄 이내',
+    '- 비교·수치 자료는 마크다운 표 (| 열1 | 열2 |, 둘째 줄 | --- | --- |)',
+    '- 핵심 한 문장 강조는 > 문장',
+    '- 비용, 원금 손실 가능성, 해지·갱신·면책 조건 등 유의사항은 > ! 문장 (여러 줄 가능)',
+    '- 출처·기준일 각주는 * 로 시작하는 한 줄',
+    '- 차트가 꼭 필요하면 ```chart 블록 (첫 줄 type: bar, 이후 항목<탭>값)',
+    '',
+    '[지켜야 할 것]',
+    '- 자료에 있는 숫자만 그대로 사용하고, 없는 숫자는 만들지 말고 [확인 필요]로 표시',
+    '- 이모지와 줄표(긴 대시) 사용 금지, 구분은 쉼표·콜론·가운뎃점·괄호 사용',
+    '- 확정 수익, 지금 가입해야 이득 같은 단정·권유 문구 금지',
+    '- 마지막 장에 전화번호, 메신저 ID, 상담 신청 안내는 넣지 말고 핵심 정리 또는 Q & A로 마무리'
+  ].join('\n');
+
+  var impEl=null;
+  function openImport(){
+    if(impEl){ closeImport(); return; }
+    impEl=document.createElement('div'); impEl.className='cm-back'; impEl.setAttribute('data-gen','');
+    impEl.innerHTML='<div class="imp-m" role="dialog" aria-label="자료로 덱 만들기">'+
+      '<header><h3>자료로 슬라이드 덱 자동 만들기</h3><button type="button" class="x" data-ix style="font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer">닫기 (Esc)</button></header>'+
+      '<p class="subp">AI가 정리한 결과나 엑셀 표를 붙여넣으면 슬라이드가 자동으로 만들어집니다. 지금 보고 있는 덱은 그대로 두고 필요한 장만 끼워 넣을 수 있습니다.</p>'+
+      '<div class="imp-tabs"><button type="button" data-it="md" class="on">AI 결과 붙여넣기</button><button type="button" data-it="tbl">엑셀 · 표 붙여넣기</button></div>'+
+      '<div class="imp-row"><div class="left" id="impBtns"></div></div>'+
+      '<textarea id="impTa"></textarea>'+
+      '<div class="imp-pv" id="impPv">내용을 붙여넣으면 생성될 슬라이드 장 수와 구성이 여기에 표시됩니다.</div>'+
+      '<div class="imp-row"><div class="opt"><label><input type="checkbox" id="impSkipCover" checked> 표지 제외하고 내용 장만 추가</label></div></div>'+
+      '<div class="imp-acts"><button type="button" data-ix>취소</button><span class="sp"></span><button type="button" class="alt" data-igo="replace">전체 덱 새로 만들기 (교체)</button><button type="button" class="ok" data-igo="append">현재 슬라이드 뒤에 추가</button></div>'+
+    '</div>';
+    body.appendChild(impEl);
+    var tab='md', ta=impEl.querySelector('#impTa'), pv=impEl.querySelector('#impPv'), btns=impEl.querySelector('#impBtns');
+    var anchor=(typeof curSlide==='function'&&slides.length)?curSlide():null, anchorId=anchor?anchor.id:'';
+
+    function paintTab(){
+      [].forEach.call(impEl.querySelectorAll('[data-it]'),function(b){ b.classList.toggle('on',b.getAttribute('data-it')===tab); });
+      if(tab==='md'){
+        btns.innerHTML='<button type="button" class="smbtn big" data-ia="copy-ai">클로드 · ChatGPT 변환 프롬프트 복사</button>'+
+          '<ol class="imp-guide"><li>AI에 PDF·메모를 올리고 복사한 프롬프트를 붙여넣어 결과를 받습니다.</li>'+
+          '<li>받은 결과를 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다.</li></ol>';
+        ta.placeholder='AI가 준 결과를 그대로 붙여넣으십시오.';
+      } else {
+        btns.innerHTML='<ol class="imp-guide"><li>엑셀이나 가입안내서·보장분석 PDF에서 표를 머리글 줄까지 복사해 아래 칸에 붙여넣습니다.</li>'+
+          '<li>담보명·가입금액·보험료 열이 있으면 담보별 요약과 유의사항 장까지 자동으로 나뉩니다.</li></ol>';
+        ta.placeholder='엑셀이나 PDF에서 복사한 표를 그대로 붙여넣으십시오.';
+      }
+      preview();
+    }
+    function parseCurrent(){
+      return tab==='md' ? parseMarkdownToSlides(ta.value) : parseTableToSlides(ta.value, CFG.display.title);
+    }
+    function preview(){
+      var list=parseCurrent();
+      if(!list.length){ pv.innerHTML='내용을 붙여넣으면 생성될 슬라이드 장 수와 구성이 여기에 표시됩니다.'; return; }
+      pv.innerHTML='총 <b>'+list.length+'장</b>이 생성됩니다: '+list.map(function(s,i){ return (i+1)+'. '+esc(s.label); }).join(' · ');
+    }
+    ta.addEventListener('input',preview);
+    impEl.addEventListener('click',function(e){
+      if(e.target===impEl||e.target.hasAttribute('data-ix')) return closeImport();
+      var tb=e.target.closest('[data-it]'); if(tb){ tab=tb.getAttribute('data-it'); return paintTab(); }
+      var ab=e.target.closest('[data-ia]');
+      if(ab){
+        var a=ab.getAttribute('data-ia');
+        if(a==='copy-ai'){
+          var txt=AI_PROMPT;
+          if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast('변환 프롬프트를 복사했습니다. AI에 자료와 함께 붙여넣으십시오.',3200); },function(){ ta.value=txt; ta.select(); toast('프롬프트를 입력창에 채웠습니다. 복사해서 사용하십시오.',2800); });
+          else { ta.value=txt; ta.select(); toast('프롬프트를 입력창에 채웠습니다. 복사해서 사용하십시오.',2800); }
+        }
+        return;
+      }
+      if(e.target.hasAttribute('data-igo')){
+        var list=parseCurrent();
+        if(!list.length){ toast('생성할 내용이 없습니다. 마크다운이나 표를 먼저 붙여넣으십시오.',2400); return; }
+        var mode=e.target.getAttribute('data-igo')==='replace'?'replace':'append';
+        if(mode==='append' && impEl.querySelector('#impSkipCover').checked){
+          list=list.filter(function(s){ return !s.cover; });
+          if(!list.length){ toast('표지를 빼면 추가할 내용 장이 없습니다. [표지 제외] 체크를 풀고 다시 누르십시오.',3000); return; }
+        }
+        if(mode==='replace' && !confirm('지금 덱의 슬라이드를 모두 지우고 새 덱 '+list.length+'장으로 바꿀까요? (⌘/Ctrl+Z로 되돌릴 수 있습니다)')) return;
+        commit();
+        selectBlk(null); clearCells(); hideFmt();
+        var at=CFG.slides.length;
+        if(mode==='replace'){ deck.innerHTML=''; CFG.slides=[]; at=0; }
+        else if(anchorId){ for(var k=0;k<CFG.slides.length;k++){ if(CFG.slides[k].id===anchorId){ at=k+1; break; } } }
+        var baseId=Date.now().toString(36), added=[], firstId='';
+        list.forEach(function(item,idx){
+          var id='g'+baseId+'_'+idx;
+          var sec=document.createElement('section');
+          sec.className='slide'+(item.dark?' dark':'');
+          sec.id=id; sec.setAttribute('data-label',item.label);
+          sec.innerHTML=item.html;
+          deck.appendChild(sec); wrap(sec);
+          added.push({id:id,on:true,custom:true,step:item.step||'',notes:item.notes||''});
+          if(!firstId) firstId=id;
+        });
+        Array.prototype.splice.apply(CFG.slides,[at,0].concat(added));
+        if(mode==='replace' && list[0] && list[0].label!=='표지') CFG.display.title=list[0].label;
+        closeImport(); refresh();
+        var first=document.getElementById(firstId);
+        if(first){ first.classList.add('in'); first.scrollIntoView(); }
+        if(root.classList.contains('sp-open')) buildPanel();
+        commit();
+        toast(mode==='replace'?('새 덱 '+list.length+'장으로 바꿨습니다. ⌘/Ctrl+Z로 되돌릴 수 있습니다.'):(list.length+'장을 현재 슬라이드 뒤에 넣었습니다. ⌘/Ctrl+Z로 되돌릴 수 있습니다.'),3000);
+      }
+    });
+    impEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeImport(); });
+    paintTab(); ta.focus();
+  }
+  function closeImport(){ if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; }
+
+  /* ══ 상담 즉석 검산기 (적립 복리 · 보험료 차액) ══ */
+  var calcEl=null;
+  function openCalc(){
+    if(calcEl){ closeCalc(); return; }
+    calcEl=document.createElement('div'); calcEl.className='cm-back'; calcEl.setAttribute('data-gen','');
+    calcEl.innerHTML='<div class="calc-m" role="dialog" aria-label="상담 검산기">'+
+      '<header><h3>상담 즉석 검산기</h3><button type="button" class="x" data-cx style="font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer">닫기 (Esc)</button></header>'+
+      '<div class="calc-tabs"><button type="button" data-ct="save" class="on">적립 · 복리 검산</button><button type="button" data-ct="ins">보험료 전·후 차액 검산</button></div>'+
+      '<div id="calcBody"></div></div>';
+    body.appendChild(calcEl);
+    var tab='save', S={pmt:50, yrs:20, rate:8}, I={before:13.9, after:15.2, yrs:20};
+    function fv(pmtMan, yrs, ratePct){
+      var n=Math.max(1,Math.round(yrs*12)), r=(ratePct/100)/12, p=pmtMan*10000;
+      var principal=p*n, total=r===0?principal:p*((Math.pow(1+r,n)-1)/r)*(1+r);
+      return {principal:principal, total:total, gain:total-principal};
+    }
+    function renderCalc(){
+      [].forEach.call(calcEl.querySelectorAll('[data-ct]'),function(b){ b.classList.toggle('on',b.getAttribute('data-ct')===tab); });
+      var box=calcEl.querySelector('#calcBody');
+      if(tab==='save'){
+        var r=fv(S.pmt,S.yrs,S.rate);
+        box.innerHTML='<div class="calc-grid">'+
+          '<label><span>월 납입액 (만원)</span><input type="number" step="5" min="1" data-cv="pmt" value="'+S.pmt+'"></label>'+
+          '<label><span>납입 기간 (년)</span><input type="number" step="1" min="1" max="50" data-cv="yrs" value="'+S.yrs+'"></label>'+
+          '<label><span>연 수익률 가정 (%, 세전)</span><input type="number" step="0.5" min="0" max="20" data-cv="rate" value="'+S.rate+'"></label>'+
+          '</div><div class="calc-res">'+
+            '<div><p class="cr-k">총 납입 원금</p><p class="cr-v" id="cr1">'+fmtWon(r.principal)+'</p></div>'+
+            '<div><p class="cr-k">세전 예상 적립금</p><p class="cr-v acc" id="cr2">'+fmtWon(r.total)+'</p></div>'+
+            '<div><p class="cr-k">예상 운용 수익</p><p class="cr-v" id="cr3">+'+fmtWon(r.gain)+'</p></div>'+
+          '</div><p class="calc-note">* 월초 적립 복리 단순 계산(세금·보수 미차감)입니다.</p>'+
+          '<div class="calc-acts"><button type="button" data-cx>닫기</button><button type="button" class="ok" data-cins="save">현재 장에 비교표 넣기</button></div>';
+      } else {
+        var mDiff=(I.after-I.before)*10000, yDiff=mDiff*12, totDiff=mDiff*12*I.yrs;
+        box.innerHTML='<div class="calc-grid">'+
+          '<label><span>기존 월 보험료 (만원)</span><input type="number" step="0.1" min="0" data-iv="before" value="'+I.before+'"></label>'+
+          '<label><span>제안 월 보험료 (만원)</span><input type="number" step="0.1" min="0" data-iv="after" value="'+I.after+'"></label>'+
+          '<label><span>비교 납입 기간 (년)</span><input type="number" step="1" min="1" max="40" data-iv="yrs" value="'+I.yrs+'"></label>'+
+          '</div><div class="calc-res">'+
+            '<div><p class="cr-k">월 보험료 차액</p><p class="cr-v acc" id="ir1">'+(mDiff>0?'+':'')+fmtWon(mDiff)+'</p></div>'+
+            '<div><p class="cr-k">연간 차액</p><p class="cr-v" id="ir2">'+(yDiff>0?'+':'')+fmtWon(yDiff)+'</p></div>'+
+            '<div><p class="cr-k">'+I.yrs+'년 누적 차액</p><p class="cr-v acc" id="ir3">'+(totDiff>0?'+':'')+fmtWon(totDiff)+'</p></div>'+
+          '</div><p class="calc-note">* 갱신 인상분은 반영하지 않은 단순 합산 비교입니다.</p>'+
+          '<div class="calc-acts"><button type="button" data-cx>닫기</button><button type="button" class="ok" data-cins="ins">현재 장에 요약 블록 넣기</button></div>';
+      }
+    }
+    calcEl.addEventListener('input',function(e){
+      var t=e.target;
+      if(t.hasAttribute('data-cv')){ S[t.getAttribute('data-cv')]=+t.value||0; var r=fv(S.pmt,S.yrs,S.rate);
+        calcEl.querySelector('#cr1').textContent=fmtWon(r.principal); calcEl.querySelector('#cr2').textContent=fmtWon(r.total); calcEl.querySelector('#cr3').textContent='+'+fmtWon(r.gain); }
+      if(t.hasAttribute('data-iv')){ I[t.getAttribute('data-iv')]=+t.value||0;
+        var mDiff=(I.after-I.before)*10000, yDiff=mDiff*12, totDiff=mDiff*12*I.yrs;
+        calcEl.querySelector('#ir1').textContent=(mDiff>0?'+':'')+fmtWon(mDiff); calcEl.querySelector('#ir2').textContent=(yDiff>0?'+':'')+fmtWon(yDiff); calcEl.querySelector('#ir3').textContent=(totDiff>0?'+':'')+fmtWon(totDiff); }
+    });
+    calcEl.addEventListener('click',function(e){
+      if(e.target===calcEl||e.target.hasAttribute('data-cx')) return closeCalc();
+      var tb=e.target.closest('[data-ct]'); if(tb){ tab=tb.getAttribute('data-ct'); return renderCalc(); }
+      var ib=e.target.closest('[data-cins]'); if(!ib) return;
+      if(!edit) toggleEdit(true,true);
+      if(ib.getAttribute('data-cins')==='save'){
+        var r3=fv(S.pmt,S.yrs,3), r5=fv(S.pmt,S.yrs,S.rate), r7=fv(S.pmt,S.yrs,Math.max(S.rate+2,7));
+        placeBlock(el('<table class="ftbl t-zebra r"><thead><tr><th>수익률 가정 (월 '+S.pmt+'만원 · '+S.yrs+'년)</th><th class="num">총 납입 원금</th><th class="num">세전 예상 적립금</th><th class="num">예상 수익</th></tr></thead><tbody>'+
+          '<tr><td>연 3.0% 가정</td><td class="num">'+fmtWon(r3.principal)+'</td><td class="num"><b>'+fmtWon(r3.total)+'</b></td><td class="num pos">+'+fmtWon(r3.gain)+'</td></tr>'+
+          '<tr class="hero"><td>연 '+S.rate+'% 가정</td><td class="num">'+fmtWon(r5.principal)+'</td><td class="num"><b>'+fmtWon(r5.total)+'</b></td><td class="num">+'+fmtWon(r5.gain)+'</td></tr>'+
+          '<tr><td>연 '+Math.max(S.rate+2,7)+'% 가정</td><td class="num">'+fmtWon(r7.principal)+'</td><td class="num"><b>'+fmtWon(r7.total)+'</b></td><td class="num pos">+'+fmtWon(r7.gain)+'</td></tr>'+
+        '</tbody></table>'));
+        closeCalc(); toast('검산 비교표를 현재 장에 넣었습니다.',2000);
+      } else {
+        var mDiff2=(I.after-I.before)*10000, totDiff2=mDiff2*12*I.yrs;
+        placeBlock(el('<div class="rail lead-left r">'+
+          '<div><p class="stat big">'+I.after+'<span class="u">만원</span></p><p class="cap"><b>제안 월 보험료</b>기존 '+I.before+'만원 대비 '+(mDiff2>0?'+':'')+fmtWon(mDiff2)+'</p></div>'+
+          '<div><p class="stat">'+(mDiff2>0?'+':'')+fmtWon(mDiff2*12)+'</p><p class="cap"><b>연간 보험료 차액</b></p></div>'+
+          '<div><p class="stat accent">'+(totDiff2>0?'+':'')+fmtWon(totDiff2)+'</p><p class="cap"><b>'+I.yrs+'년 누적 차액</b>단순 합산 기준</p></div>'+
+        '</div>'));
+        closeCalc(); toast('보험료 차액 요약 블록을 현재 장에 넣었습니다.',2000);
+      }
+    });
+    calcEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeCalc(); });
+    renderCalc();
+  }
+  function closeCalc(){ if(calcEl&&calcEl.parentNode) calcEl.parentNode.removeChild(calcEl); calcEl=null; }
+
   on('bHelp',openHelp);
+  on('bImport',openImport);
+  on('bCalc',openCalc);
   on('bSet',function(){ toggleSp(); });
   on('bEdit',function(){ toggleEdit(); });
   on('bPm',startPm);
