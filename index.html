@@ -4072,6 +4072,18 @@ html.mode-present .handout-only{display:none}
     if(!g) return v;
     return g[g.length-1].replace(/(\d+)\s*년\s*갱신/,'$1년 갱신')+(mx?' (최대 '+mx[1]+'세)':'');
   }
+  /* 고객 이름: 파일 이름('홍길동님_…', '가입안내서_홍길동') → 안내서 본문(피보험자 · 계약자) 순서로 찾음 */
+  var NM_STOP=/안내|설계|보험|제안|청약|상품|가입|보장|최종|수정|자료|요약|견적|비교|분석|건강|종신|플랜|버전|사본|복사|스캔|문서|파일|고객|본인|동일|미래|에셋|금융|서비스|생명|화재|손해|해상/;
+  function custName(fileTitle,text){
+    var f=String(fileTitle||''), m=/([가-힣]{2,4})\s*(?:님|고객)/.exec(f);
+    if(m&&!NM_STOP.test(m[1])) return m[1];
+    var tk=f.split(/[_\s\-.,()\[\]·]+/).filter(function(w){ return /^[가-힣]{2,4}$/.test(w)&&!NM_STOP.test(w); });
+    if(tk.length===1) return tk[0];
+    var t=String(text||''), re=[/피보험자\s*(?:명|성명)?\s*[:：]?\s*([가-힣]{2,4})(?=\s*님|[\s(,/·]|$)/m,/계약자\s*(?:명|성명)?\s*[:：]?\s*([가-힣]{2,4})(?=\s*님|[\s(,/·]|$)/m];
+    for(var i=0;i<re.length;i++){ m=re[i].exec(t); if(m&&!NM_STOP.test(m[1])&&!/^(남|여)/.test(m[1])) return m[1]; }
+    return '';
+  }
+  function custTitle(fileTitle,text){ var n=custName(fileTitle,text); return n?n+'님의 미래를 위한 보장 설계':''; }
   function coverSlide(title,tag){
     return {dark:true, cover:true, kind:'cover', label:'표지', step:'', notes:'',
       html:(tag?'<p class="eyebrow r" style="--i:0">'+esc(tag)+'</p>':'')+
@@ -4079,12 +4091,12 @@ html.mode-present .handout-only{display:none}
   }
   function chunkOf(n){ return n>CHUNK?Math.ceil(n/Math.ceil(n/CHUNK)):CHUNK; }
   function pageTag(p,n){ var c=chunkOf(n); return n>CHUNK?' ('+(Math.floor(p/c)+1)+'/'+Math.ceil(n/c)+')':''; }
-  function slidesFromRows(rows,deckTitle,riskText,forceMode){
+  function slidesFromRows(rows,deckTitle,riskText,forceMode,fileName){
     rows=normRows(rows);
     if(rows.length<2) return [];
     var head=rows[0], data=rows.slice(1);
     var mode=(forceMode&&/^[ABC]$/.test(forceMode))?forceMode:detectTableMode(head,data);
-    var out=[coverSlide((deckTitle||'자료 정리').trim(),{A:'가입 설계 안내',B:'보장 분석'}[mode]||'')];
+    var out=[coverSlide((mode==='A'&&custTitle(String(fileName||'').replace(/\.[a-z0-9]{2,5}$/i,''),riskText))||(deckTitle||'자료 정리').trim(),{A:'가입 설계 안내',B:'보장 분석'}[mode]||'')];
 
     if(mode==='A'){
       var P=proposalItems(head,data), items=P.items;
@@ -4480,7 +4492,7 @@ html.mode-present .handout-only{display:none}
   function comboSlides(A,B,title,cards){
     cards=cards||{}; var on=function(k){ return cards[k]!==false; };
     var gap=slidesFromRows(B.rows,title,'','B'), prop=slidesFromRows(A.rows,title,A.text,'A'), out=[];
-    if(on('cover')) out.push(coverSlide(title,'보장 점검 · 제안'));
+    if(on('cover')) out.push(coverSlide(custTitle(String(A.name||'').replace(/\.[a-z0-9]{2,5}$/i,''),A.text)||title,'보장 점검 · 제안'));
     if(on('gap')) gap.forEach(function(s){ if(s.kind==='kpi'||s.kind==='detail'){ s.step='보장 공백'; out.push(s); } });
     if(on('prop')) prop.forEach(function(s){ if(s.kind==='kpi'||s.kind==='mix'||s.kind==='detail'){ s.step='제안 설계'; out.push(s); } });
     if(on('ba')) out=out.concat(beforeAfterSlides(A.rows,B.rows));
@@ -5026,7 +5038,7 @@ html.mode-present .handout-only{display:none}
     var nf=srcs.filter(function(s){ return s.mode==='C'&&s.kind==='sheet'&&!s.sheets.every(function(sh){ return sheetIsForm(keptRows(sh)); }); })[0];
     if(nf) title=nf.title;
     if(a&&b&&RV.useCombo){
-      out=out.concat(comboSlides({rows:srcRowsOf(a),text:a.text},{rows:srcRowsOf(b),text:b.text},a.title||title,RV.combo));
+      out=out.concat(comboSlides({rows:srcRowsOf(a),text:a.text,name:a.name},{rows:srcRowsOf(b),text:b.text},a.title||title,RV.combo));
       used=[a,b];
     }
     var rank=function(s){ return s.mode==='C'&&s.kind==='sheet'&&s.sheets.some(function(sh){ return sheetIsForm(keptRows(sh)); })?0:s.mode==='T'?1:2; };
@@ -5036,7 +5048,7 @@ html.mode-present .handout-only{display:none}
       if(s.mode==='D') list=parseMarkdownToSlides(s.text);
       else if(s.mode==='T') list=[coverSlide(title,'')].concat(taxSlides(s.sheets[0]?s.sheets[0].rows.map(function(r){ return r.join(' | '); }).join('\n'):s.text));
       else if(s.mode==='C') list=[coverSlide(title,'')].concat(cSlides(s.kind==='sheet'?s.sheets:[s.sheets[s.cur]],t1));
-      else list=slidesFromRows(srcRowsOf(s),t1,s.text,s.mode);
+      else list=slidesFromRows(srcRowsOf(s),t1,s.text,s.mode,s.name);
       out=out.concat(list.filter(function(x){ return !x.kind||!s.cards||s.cards[x.kind]!==false; }));
     });
     var seen=false;
