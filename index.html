@@ -4083,7 +4083,7 @@ html.mode-present .handout-only{display:none}
     for(var i=0;i<re.length;i++){ m=re[i].exec(t); if(m&&!NM_STOP.test(m[1])&&!/^(남|여)/.test(m[1])) return m[1]; }
     return '';
   }
-  function custTitle(fileTitle,text){ var n=custName(fileTitle,text); return n?n+'님의 미래를 위한 보장 설계':''; }
+  function custTitle(fileTitle,text){ var n=custName(fileTitle,text); return (n?n+'님':'고객님')+'의 미래를 위한 보장 설계'; }
   function coverSlide(title,tag){
     return {dark:true, cover:true, kind:'cover', label:'표지', step:'', notes:'',
       html:(tag?'<p class="eyebrow r" style="--i:0">'+esc(tag)+'</p>':'')+
