@@ -950,6 +950,35 @@ html.mode-present .handout-only{display:none}
 .imp-m .imp-guide li{margin:0}
 .imp-m .smbtn.big{font-size:13.5px;padding:9px 16px;background:var(--navy);color:#fff}
 .imp-m .smbtn.big:hover{border-color:var(--navy);filter:brightness(1.1)}
+.imp-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:26px 16px;border:2px dashed var(--n200);border-radius:10px;background:var(--n050);cursor:pointer;text-align:center;word-break:keep-all;margin:0}
+.imp-drop b{font-size:15px;color:var(--navy)} .imp-drop span{font-size:12.5px;color:var(--n500)}
+.imp-drop.drag,.imp-drop:hover{border-color:var(--navy);background:var(--navy-tint)}
+.g-drop{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(15,35,75,.42);backdrop-filter:blur(2px)}
+.g-drop p{margin:0;padding:28px 40px;border:2px dashed #fff;border-radius:14px;background:rgba(15,35,75,.72);color:#fff;font-size:20px;font-weight:800;text-align:center;word-break:keep-all}
+.g-drop p span{display:block;margin-top:6px;font-size:13px;font-weight:600;opacity:.8}
+.imp-m .imp-priv{font-size:12px;color:var(--n500);margin:6px 2px 10px;word-break:keep-all}
+.imp-m .rv{border:1px solid var(--n200);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.imp-m .rv-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.imp-m .rv-h b{font-size:13.5px;color:var(--n900);word-break:break-all}
+.imp-m .rv-h select{font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--n200);border-radius:6px;background:#fff}
+.imp-m .rv-x{margin-left:auto;font:inherit;font-size:12px;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--n600)}
+.imp-m .rv-meta{font-size:12px;color:var(--n500);margin:6px 0;line-height:1.5;word-break:keep-all}
+.imp-m .rv-warn{font-size:12.5px;color:var(--orange-ink);background:var(--orange-tint);border-radius:6px;padding:8px 10px;margin:6px 0;word-break:keep-all}
+.imp-m .rv-sheets{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.imp-m .rv-sheets button{font:inherit;font-size:12px;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+.imp-m .rv-sheets button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.imp-m .rv-tbl{max-height:220px;overflow:auto;border:1px solid var(--n200);border-radius:6px;margin-top:6px}
+.imp-m .rv-tbl table{border-collapse:collapse;font-size:12px;width:max-content;min-width:100%;font-variant-numeric:tabular-nums}
+.imp-m .rv-tbl td{padding:4px 8px;border-bottom:1px solid var(--n100);white-space:nowrap;color:var(--n700)}
+.imp-m .rv-tbl tr.hd td{font-weight:800;color:var(--navy);background:var(--navy-tint)}
+.imp-m .rv-tbl tr.off td{color:var(--n400);text-decoration:line-through}
+.imp-m .rv-tbl td.ck{position:sticky;left:0;background:#fff;text-decoration:none}
+.imp-m .rv-cards,.imp-m .rv-tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;align-items:center}
+.imp-m .rv-cards label{display:inline-flex;gap:4px;align-items:center;cursor:pointer;margin:0}
+.imp-m .rv-k{font-weight:700;color:var(--n600)}
+.imp-m .rv-combo{border:1px solid var(--navy);background:var(--navy-tint);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.imp-m .rv-combo label{cursor:pointer}
+.imp-m .rv-load{font-size:13px;color:var(--navy);font-weight:700;margin:6px 0}
 
 /* 상담 즉석 검산기 */
 .calc-m{background:#fff;border-radius:12px;width:min(680px,96vw);max-height:90vh;overflow:auto;padding:24px 26px;font-size:14px;color:var(--n700)}
@@ -979,7 +1008,7 @@ html.mode-present .handout-only{display:none}
 
 <div class="toolbar" role="group" aria-label="도구">
   <button type="button" id="bHelp" aria-label="도움말" title="도움말 (?)">?</button>
-  <button type="button" id="bImport" title="AI 정리 결과나 엑셀 표를 붙여넣어 슬라이드 자동 생성">자료로 덱 만들기</button>
+  <button type="button" id="bImport" title="PDF · 엑셀 파일을 끌어다 놓거나 AI 정리 결과를 붙여넣어 슬라이드 자동 생성">자료로 덱 만들기</button>
   <button type="button" id="bCalc" title="적립 복리 · 보험료 차액 즉석 검산">계산기</button>
   <button type="button" id="bSet" aria-pressed="false">설정</button>
   <button type="button" id="bEdit" aria-pressed="false">편집</button>
@@ -1059,14 +1088,10 @@ html.mode-present .handout-only{display:none}
   <div class="keyline r" style="--i:3">먼저 끝내두면 → <b>바로 다음 단계</b></div>
 </section>
 
-<section class="slide dark" id="s8" data-label="마무리 · 연락처">
+<section class="slide dark" id="s8" data-label="마무리 · Q&amp;A">
   <p class="eyebrow r" style="--i:0">마무리</p>
   <h2 class="r" style="--i:1">오늘 이야기, <span class="hl">한 줄로</span></h2>
-  <p class="lead r" style="--i:2">핵심 요약 한두 줄. <b>다음에 할 일</b>을 분명히.</p>
-  <div class="contact r" style="--i:3">
-    <p class="who"><span data-k="branch"></span><b><span data-k="planner"></span></b></p>
-    <p class="tel" data-k="phone"></p>
-  </div>
+  <p class="lead r" style="--i:2">핵심 요약 한두 줄. 궁금한 점은 <b>Q &amp; A</b>로 함께 정리합니다.</p>
 </section>
 
 </main>
@@ -1536,12 +1561,11 @@ html.mode-present .handout-only{display:none}
     <tbody><tr class="hero"><td>항목 A</td><td><b>82%</b></td><td>설명</td></tr><tr><td>항목 B</td><td><b>64%</b></td><td>설명</td></tr><tr><td>항목 C</td><td><b>45%</b></td><td>설명</td></tr></tbody></table>
 </section>
 </template>
-<template id="tpl-closing" data-group="마무리" data-name="마무리 · 연락처">
+<template id="tpl-closing" data-group="마무리" data-name="마무리 · Q&amp;A">
 <section class="slide dark" data-label="마무리">
   <p class="eyebrow r" style="--i:0">마무리</p>
   <h2 class="r" style="--i:1">오늘 이야기, <span class="hl">한 줄로</span></h2>
-  <p class="lead r" style="--i:2">핵심 요약 한두 줄. <b>다음에 할 일</b>을 분명히.</p>
-  <div class="contact r" style="--i:3"><p class="who">소속<b>담당자 이름</b></p><p class="tel">010-0000-0000</p></div>
+  <p class="lead r" style="--i:2">핵심 요약 한두 줄. 궁금한 점은 <b>Q &amp; A</b>로 함께 정리합니다.</p>
 </section>
 </template>
 <template id="tpl-recap" data-group="마무리" data-name="요약 다시 보기">
@@ -3745,7 +3769,7 @@ html.mode-present .handout-only{display:none}
     deckMenu.innerHTML='<p class="dm-h">기본 덱 전환</p>'+
       '<button type="button" data-dk="ot">OT 덱 (14장 · RP 노트 내장)<small>정재운 매니저 OT 기준 · 투자 기초 · ISA · 세제적격 · 비적격 · 분산 · Q&amp;A</small></button>'+
       '<button type="button" data-dk="blank">빈 덱 (3장 · 범용)<small>표지 · 본문 · Q&amp;A만 있는 기본 틀</small></button>'+
-      '<button type="button" data-dk="import">자료로 덱 자동 만들기...<small>AI 정리 결과 · 엑셀 표 붙여넣기</small></button>';
+      '<button type="button" data-dk="import">자료로 덱 자동 만들기...<small>PDF · 엑셀 끌어넣기 · AI 정리 결과 붙여넣기</small></button>';
     body.appendChild(deckMenu);
     var r=btn.getBoundingClientRect();
     deckMenu.style.top=(r.bottom+6)+'px';
@@ -3910,7 +3934,9 @@ html.mode-present .handout-only{display:none}
   }
 
   /* 엑셀 / TSV / 가입안내서 / 보장분석 표 자동 분석 → 슬라이드 생성 */
-  function parseTableToSlides(text, deckTitle){
+  var CHUNK=7;
+  var RE_A_NAME=/보험종류|특약|담보|보장명/;
+  function tableRowsFromText(text){
     var raw=String(text||'').replace(/\r\n?/g,'\n').trim();
     if(!raw) return [];
     var lines=raw.split('\n').filter(function(l){ return l.trim(); });
@@ -3920,137 +3946,438 @@ html.mode-present .handout-only{display:none}
       return s.split(sep).map(function(c){ return c.trim(); });
     });
     if(sep==='|' && rows.length>=2 && rows[1].every(function(c){ return /^:?-{2,}:?$/.test(c); })) rows.splice(1,1);
-    var head=rows[0], data=rows.slice(1).filter(function(r){ return r.some(Boolean); });
-    if(!data.length) return [];
+    return rows;
+  }
+  function detectTableMode(head,data){
+    var hj=head.join(' ');
+    if(RE_A_NAME.test(hj) && /보험료/.test(hj)) return 'A';
+    if((/필요|권장/.test(hj) && /가입|보장금액|현재/.test(hj)) ||
+       (/상태|판정|평가/.test(hj) && data.some(function(r){ return /충분|보통|부족/.test(r.join(' ')); }))) return 'B';
+    return 'C';
+  }
+  function colIdx(head,re,def,skip){
+    for(var i=0;i<head.length;i++){ if(skip&&skip.indexOf(i)>-1) continue; if(re.test(head[i])) return i; }
+    return def;
+  }
+  function numOf(s){ return parseFloat(String(s==null?'':s).replace(/[^0-9.\-]/g,''))||0; }
+  function snippetOf(text,re){
+    var t=String(text||''), m=re.exec(t); if(!m) return '';
+    var s=t.lastIndexOf('\n',m.index)+1, e=t.indexOf('\n',m.index); if(e<0) e=t.length;
+    var line=t.slice(s,e).replace(/\s+/g,' ').trim();
+    return line.length>70?line.slice(0,68)+'...':line;
+  }
+  /* 자동 유의사항 스캐너: 자료에 있는 키워드만 유의사항으로 (없는 항목은 넣지 않음) */
+  function scanRiskFlags(text,renewItems){
+    var t=String(text||''), out=[], rn=renewItems||[];
+    if(/해약환급금이\s*없는|무해지/.test(t)) out.push({key:'norefund',html:'<b>해약환급금이 없는 유형:</b> 납입기간 중 해지하면 해약환급금이 없습니다(0원). 납입 완료 후 환급 수준은 가입안내서와 약관으로 확인하십시오.'});
+    if(/갱신형|년\s*갱신/.test(t)){
+      var lst=rn.slice(0,4).map(function(x){ return esc(x.nm)+(x.prem?' '+comma(x.prem)+'원':''); }).join(', ');
+      out.push({key:'renew',html:'<b>갱신형 담보'+(rn.length?' '+rn.length+'건':'')+':</b> '+(lst?lst+(rn.length>4?' 외 '+(rn.length-4)+'건':'')+'. ':'')+'갱신 시점의 연령과 위험률에 따라 보험료가 오를 수 있습니다.'});
+    }
+    if(/면책|감액/.test(t)){
+      var sn=snippetOf(t,/면책|감액/);
+      out.push({key:'exempt',html:'<b>면책 · 감액:</b> 보장 개시 전 면책기간과 가입 초기 감액 조건(예: 암 90일 면책, 1년 미만 감액)을 약관에서 확인하십시오.'+(sn?'<br><span style="font-size:.86em;opacity:.75">자료 원문: '+esc(sn)+'</span>':'')});
+    }
+    if(/원금\s*손실|변액|실적배당/.test(t)) out.push({key:'invest',html:'<b>투자 실적 연동:</b> 변액 · 실적배당형은 운용 실적에 따라 적립금이 달라지며 원금 손실이 발생할 수 있습니다.'});
+    return out;
+  }
+  function cautionSlide(flags){
+    return {dark:false, kind:'caution', label:'유의사항', step:'유의사항', notes:'장점 설명 전 비용·환급·갱신·면책 조건을 먼저 짚어줍니다.',
+      html:'<h2 class="r" style="--i:0">가입 전 반드시 확인해야 할 유의사항입니다</h2>'+
+           '<div class="caution r" style="--i:1"><p class="ct">자료에서 자동으로 찾은 확인 항목</p><ul>'+flags.map(function(f){ return '<li>'+f.html+'</li>'; }).join('')+'</ul></div>'+
+           '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'};
+  }
+  function normRows(rows){
+    rows=(rows||[]).map(function(r){ return (r||[]).map(function(c){ return String(c==null?'':c).trim(); }); })
+      .filter(function(r){ return r.some(Boolean); });
+    var w=0; rows.forEach(function(r){ w=Math.max(w,r.length); });
+    return rows.map(function(r){ r=r.slice(); while(r.length<w) r.push(''); return r; });
+  }
+  /* 가입안내서 표 → 담보 목록 */
+  function proposalItems(head,data){
+    var iName=colIdx(head,RE_A_NAME,0), iAmt=colIdx(head,/가입금액|보장금액/,-1), iPer=colIdx(head,/보험기간|만기/,-1),
+        iPay=colIdx(head,/납입기간|납기/,-1,[iPer]), iPrem=colIdx(head,/보험료/,head.length-1);
+    var items=data.filter(function(r){ return !/^합\s*계|총\s*계/.test(r[iName]||''); }).map(function(r){
+      var nm=r[iName]||'';
+      return {raw:nm, nm:nm.replace(/\s*\[해약환급금이 없는 유형\]/g,'').trim(), amt:iAmt>=0?(r[iAmt]||'-'):'-', per:iPer>=0?(r[iPer]||'-'):'-', pay:iPay>=0?(r[iPay]||'-'):'-', prem:numOf(r[iPrem]),
+        renew:/갱신/.test(nm+(iPer>=0?r[iPer]:'')), noRefund:/해약환급금이\s*없는|무해지/.test(nm)};
+    }).filter(function(x){ return x.nm; });
+    return {items:items, amtHead:iAmt>=0?head[iAmt]:'가입금액'};
+  }
+  /* 보장분석 표 → 항목 목록 */
+  function gapItems(head,data){
+    var iStat=colIdx(head,/상태|판정|평가/,-1);
+    if(iStat>=0&&!data.some(function(r){ return String(r[iStat]||'').trim(); })) iStat=-1;
+    var iNm=colIdx(head,/항목|보장명|담보|구분/,0,[iStat]),
+        iNeed=colIdx(head,/필요|권장/,-1,[iStat]), iHave=colIdx(head,/가입|보장금액|현재/,-1,[iStat,iNeed]),
+        iGap=colIdx(head,/부족|차이/,-1,[iStat,iNeed,iHave]);
+    var negGap=iGap>=0&&data.some(function(r){ return /^\s*-\s*\d/.test(r[iGap]||''); });
+    var items=data.map(function(r){
+      var st=iStat>=0?(r[iStat]||''):'', lack;
+      if(iStat>=0) lack=/부족/.test(st);
+      else if(iGap>=0) lack=negGap?/^\s*-/.test(r[iGap]||''):(numOf(r[iGap])>0 && /부족/.test(head[iGap]));
+      else lack=(iNeed>=0&&iHave>=0)?numOf(r[iHave])<numOf(r[iNeed]):false;
+      return {nm:r[iNm]||'', need:iNeed>=0?r[iNeed]:'-', have:iHave>=0?r[iHave]:'-', gap:iGap>=0?r[iGap]:'', st:st, lack:lack};
+    }).filter(function(x){ return x.nm; });
+    return {items:items, hasStat:iStat>=0, hasGap:iGap>=0, needHead:iNeed>=0?head[iNeed]:'권장금액', haveHead:iHave>=0?head[iHave]:'가입금액', gapHead:iGap>=0?head[iGap]:'상태'};
+  }
+  function coverSlide(title){
+    return {dark:true, cover:true, kind:'cover', label:'표지', step:'', notes:'',
+      html:'<p class="eyebrow r" style="--i:0"><span data-k="date"></span> · <span data-k="studyLabel"></span></p>'+
+           '<h1 class="r" style="--i:1">'+esc(title)+'</h1>'+
+           '<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>'};
+  }
+  function pageTag(p,n){ return n>CHUNK?' ('+(Math.floor(p/CHUNK)+1)+'/'+Math.ceil(n/CHUNK)+')':''; }
+  function slidesFromRows(rows,deckTitle,riskText,forceMode){
+    rows=normRows(rows);
+    if(rows.length<2) return [];
+    var head=rows[0], data=rows.slice(1);
+    var mode=(forceMode&&/^[ABC]$/.test(forceMode))?forceMode:detectTableMode(head,data);
+    var out=[coverSlide((deckTitle||'자료 정리').trim())];
 
-    var headJoined=head.join(' ');
-    var isProposal=/보험종류|특약|담보명/.test(headJoined) && /보험료/.test(headJoined);
-    var isGapReport=/필요금액/.test(headJoined) && /가입금액|보장금액/.test(headJoined);
-    var out=[], title0=(deckTitle||'자료 정리').trim();
-
-    // Cover slide
-    out.push({
-      dark:true, cover:true, label:'표지', step:'', notes:'',
-      html:'<p class="eyebrow r" style="--i:0"><span data-k="date"></span></p>'+
-           '<h1 class="r" style="--i:1">'+esc(title0)+'</h1>'+
-           '<p class="lead r" style="--i:2"><span data-k="branch"></span> <span data-k="planner"></span></p>'
-    });
-
-    if(isProposal){
-      // Detect columns: name, amt, period, pay, prem
-      var iName=0, iAmt=-1, iPer=-1, iPay=-1, iPrem=-1;
-      head.forEach(function(h,ci){
-        if(/가입금액|보장금액/.test(h)) iAmt=ci;
-        else if(/보험기간|만기/.test(h)) iPer=ci;
-        else if(/납입기간|납기/.test(h)) iPay=ci;
-        else if(/보험료/.test(h)) iPrem=ci;
-      });
-      if(iPrem<0) iPrem=head.length-1;
-      var items=data.filter(function(r){ return !/^합\s*계|총\s*계/.test(r[iName]||''); });
-      var totalPrem=0, renewCnt=0, noRefundCnt=0;
+    if(mode==='A'){
+      var P=proposalItems(head,data), items=P.items;
+      if(!items.length) return out;
+      var totalPrem=0, renew=[], noRefundCnt=0;
       var cats={'암 진단 · 치료':[], '뇌 · 심장 · 순환계':[], '수술 · 입원 · 기타':[]};
-      items.forEach(function(r){
-        var nm=r[iName]||'', prem=parseFloat(String(r[iPrem]||'').replace(/[^0-9.\-]/g,''))||0;
-        totalPrem+=prem;
-        if(/갱신/.test(nm+(r[iPer]||''))) renewCnt++;
-        if(/해약환급금이\s*없는|무해지/.test(nm)) noRefundCnt++;
-        var obj={nm:nm.replace(/\s*\[해약환급금이 없는 유형\]/g,'').trim(), amt:iAmt>=0?(r[iAmt]||'-'):'-', per:iPer>=0?(r[iPer]||'-'):'-', pay:iPay>=0?(r[iPay]||'-'):'-', prem:prem};
-        if(/암|항암|유사암/.test(nm)) cats['암 진단 · 치료'].push(obj);
-        else if(/뇌|심장|순환계|허혈/.test(nm)) cats['뇌 · 심장 · 순환계'].push(obj);
-        else cats['수술 · 입원 · 기타'].push(obj);
+      items.forEach(function(x){
+        totalPrem+=x.prem; if(x.renew) renew.push(x); if(x.noRefund) noRefundCnt++;
+        if(/암|항암|유사암/.test(x.nm)) cats['암 진단 · 치료'].push(x);
+        else if(/뇌|심장|순환계|허혈/.test(x.nm)) cats['뇌 · 심장 · 순환계'].push(x);
+        else cats['수술 · 입원 · 기타'].push(x);
       });
-      // Summary slide
-      out.push({
-        dark:false, label:'설계 요약', step:'요약', notes:'가입안내서 표에서 자동 집계된 월 보험료와 담보 구성입니다.',
+      out.push({dark:false, kind:'kpi', label:'설계 요약', step:'요약', notes:'가입안내서 표에서 자동 집계된 월 보험료와 담보 구성입니다.',
         html:'<h2 class="r" style="--i:0">총 '+items.length+'개 담보, 월 보험료 '+comma(totalPrem)+'원 구성입니다</h2>'+
              '<div class="rail lead-left r" style="--i:1">'+
-               '<div><p class="stat big">'+comma(totalPrem)+'<span class="u">원</span></p><p class="cap"><b>월 합계 보험료</b>20년 단순 합산 '+fmtWon(totalPrem*240)+'</p></div>'+
-               '<div><p class="stat">'+items.length+'<span class="u">건</span></p><p class="cap"><b>주계약 · 특약 수</b>갱신형 '+renewCnt+'건 포함</p></div>'+
+               '<div><p class="stat big">'+comma(totalPrem)+'<span class="u">원</span></p><p class="cap"><b>월 합계 보험료</b>연 환산 '+fmtWon(totalPrem*12)+'</p></div>'+
+               '<div><p class="stat">'+items.length+'<span class="u">건</span></p><p class="cap"><b>주계약 · 특약 수</b>갱신형 '+renew.length+'건 포함</p></div>'+
                '<div><p class="stat accent">'+(noRefundCnt?'무해지형':'기본형')+'</p><p class="cap"><b>환급 구조</b>'+(noRefundCnt?'납입 중 해지환급금 없음':'약관 기준 환급')+'</p></div>'+
              '</div>'+
-             '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'
-      });
-      // Category slides (chunked max 7 rows per slide)
+             '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'});
       Object.keys(cats).forEach(function(ck){
         var list=cats[ck]; if(!list.length) return;
-        for(var p=0;p<list.length;p+=7){
-          var sub=list.slice(p,p+7), pageTag=list.length>7?' ('+(Math.floor(p/7)+1)+'/'+(Math.ceil(list.length/7))+')':'';
-          var catSum=list.reduce(function(a,x){ return a+x.prem; },0);
-          var tb=sub.map(function(x){
+        var catSum=list.reduce(function(a,x){ return a+x.prem; },0);
+        for(var p=0;p<list.length;p+=CHUNK){
+          var tag=pageTag(p,list.length);
+          var tb=list.slice(p,p+CHUNK).map(function(x){
             return '<tr><td>'+esc(x.nm)+'</td><td class="num"><b>'+esc(x.amt)+'</b></td><td>'+esc(x.per)+' / '+esc(x.pay)+'</td><td class="num">'+comma(x.prem)+'원</td></tr>';
           }).join('');
-          out.push({
-            dark:false, label:ck+pageTag, step:'담보 상세', notes:'',
-            html:'<h2 class="r" style="--i:0">'+esc(ck)+pageTag+' (소계 '+comma(catSum)+'원)</h2>'+
-                 '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>담보명</th><th class="num">가입금액(만원)</th><th>만기 / 납기</th><th class="num">월 보험료</th></tr></thead><tbody>'+tb+'</tbody></table>'
-          });
+          out.push({dark:false, kind:'detail', label:ck+tag, step:'담보 상세', notes:'',
+            html:'<h2 class="r" style="--i:0">'+esc(ck)+tag+' (소계 '+comma(catSum)+'원)</h2>'+
+                 '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>담보명</th><th class="num">'+esc(P.amtHead)+'</th><th>만기 / 납기</th><th class="num">월 보험료</th></tr></thead><tbody>'+tb+'</tbody></table>'});
         }
       });
-      // Auto caution slide based on detected flags
-      var cList=[];
-      if(noRefundCnt) cList.push('<li><b>해약환급금이 없는 유형:</b> 납입기간 중 해지 시 해약환급금이 없으며, 납입 완료 후 해지 시 기본형 대비 환급금이 적습니다.</li>');
-      if(renewCnt) cList.push('<li><b>갱신형 특약 '+renewCnt+'건 포함:</b> 갱신 시점의 연령 및 위험률에 따라 보험료가 인상되며 만기까지 계속 납입해야 합니다.</li>');
-      cList.push('<li><b>면책 · 감액 및 고지의무:</b> 암 90일 면책, 1년 미만 감액 조건과 계약 전 알릴 의무를 반드시 확인하십시오.</li>');
-      out.push({
-        dark:false, label:'유의사항', step:'유의사항', notes:'장점 설명 전 비용·환급·갱신·면책 조건을 먼저 짚어줍니다.',
-        html:'<h2 class="r" style="--i:0">가입 전 반드시 확인해야 할 핵심 유의사항입니다</h2>'+
-             '<div class="caution r" style="--i:1"><p class="ct">설계안 기준 자동 점검 항목</p><ul>'+cList.join('')+'</ul></div>'+
-             '<p class="fineprint r" style="--i:2"><span data-k="note"></span></p>'
-      });
+      var flags=scanRiskFlags((riskText||'')+'\n'+items.map(function(x){ return x.raw+' '+x.per; }).join('\n'),renew);
+      if(flags.length) out.push(cautionSlide(flags));
       return out;
     }
 
-    if(isGapReport){
-      var iNm=0, iNeed=-1, iHave=-1, iStat=-1, iGap=-1;
-      head.forEach(function(h,ci){
-        if(/항목|보장명/.test(h)) iNm=ci;
-        else if(/필요/.test(h)) iNeed=ci;
-        else if(/가입|보장금액/.test(h)) iHave=ci;
-        else if(/상태/.test(h)) iStat=ci;
-        else if(/부족/.test(h)) iGap=ci;
-      });
-      var lack=data.filter(function(r){ return /부족/.test(r[iStat]||'') || /^-/.test(String(r[iGap]||'')); });
-      var okCnt=data.length-lack.length;
-      out.push({
-        dark:false, label:'보장 진단 요약', step:'진단', notes:'',
-        html:'<h2 class="r" style="--i:0">전체 '+data.length+'개 항목 중 '+lack.length+'개 항목의 보장이 부족합니다</h2>'+
-             '<div class="rail c3 r" style="--i:1">'+
-               '<div><p class="stat big accent">'+lack.length+'<span class="u">건</span></p><p class="cap"><b>부족 항목</b>우선 보완 검토 대상</p></div>'+
-               '<div><p class="stat">'+okCnt+'<span class="u">건</span></p><p class="cap"><b>충분 · 보통</b>기존 유지 검토</p></div>'+
-               '<div><p class="stat">'+data.length+'<span class="u">건</span></p><p class="cap"><b>전체 점검 항목</b></p></div>'+
-             '</div>'
-      });
-      var target=lack.length?lack:data;
-      for(var p2=0;p2<target.length;p2+=7){
-        var chunk=target.slice(p2,p2+7), pt2=target.length>7?' ('+(Math.floor(p2/7)+1)+'/'+(Math.ceil(target.length/7))+')':'';
-        var trs=chunk.map(function(r){
-          return '<tr><td>'+esc(r[iNm]||'')+'</td><td class="num">'+esc(iNeed>=0?r[iNeed]:'-')+'</td><td class="num"><b>'+esc(iHave>=0?r[iHave]:'-')+'</b></td><td class="num neg">'+esc(iGap>=0?r[iGap]:(iStat>=0?r[iStat]:'-'))+'</td></tr>';
+    if(mode==='B'){
+      var G=gapItems(head,data), gi=G.items;
+      if(!gi.length) return out;
+      var lack=gi.filter(function(x){ return x.lack; });
+      var cnt={ok:0,mid:0,low:0}; gi.forEach(function(x){ if(/충분/.test(x.st)) cnt.ok++; else if(/보통/.test(x.st)) cnt.mid++; else if(/부족/.test(x.st)) cnt.low++; });
+      var kpi=G.hasStat?
+        '<div><p class="stat big accent">'+cnt.low+'<span class="u">건</span></p><p class="cap"><b>부족</b>우선 보완 검토 대상</p></div>'+
+        '<div><p class="stat">'+cnt.mid+'<span class="u">건</span></p><p class="cap"><b>보통</b>보완 여부 함께 검토</p></div>'+
+        '<div><p class="stat">'+cnt.ok+'<span class="u">건</span></p><p class="cap"><b>충분</b>기존 유지 검토</p></div>' :
+        '<div><p class="stat big accent">'+lack.length+'<span class="u">건</span></p><p class="cap"><b>'+esc(G.needHead)+' 미달</b>우선 보완 검토 대상</p></div>'+
+        '<div><p class="stat">'+(gi.length-lack.length)+'<span class="u">건</span></p><p class="cap"><b>'+esc(G.needHead)+' 이상</b>기존 유지 검토</p></div>'+
+        '<div><p class="stat">'+gi.length+'<span class="u">건</span></p><p class="cap"><b>전체 점검 항목</b></p></div>';
+      out.push({dark:false, kind:'kpi', label:'보장 진단 요약', step:'진단', notes:'',
+        html:'<h2 class="r" style="--i:0">전체 '+gi.length+'개 항목 중 '+lack.length+(G.hasStat?'개 항목의 보장이 부족합니다':'개 항목이 '+esc(G.needHead)+'에 못 미칩니다')+'</h2>'+
+             '<div class="rail c3 r" style="--i:1">'+kpi+'</div>'});
+      var target=lack.length?lack:gi;
+      for(var p2=0;p2<target.length;p2+=CHUNK){
+        var t2=pageTag(p2,target.length);
+        var trs=target.slice(p2,p2+CHUNK).map(function(x){
+          var g=G.hasGap?x.gap:x.st;
+          return '<tr'+(x.lack?' class="hero"':'')+'><td>'+esc(x.nm)+'</td><td class="num">'+esc(x.need)+'</td><td class="num"><b>'+esc(x.have)+'</b></td><td class="num'+(x.lack?' neg':'')+'">'+esc(g||'-')+'</td></tr>';
         }).join('');
-        out.push({
-          dark:false, label:'부족 항목'+pt2, step:'부족 상세', notes:'',
-          html:'<h2 class="r" style="--i:0">보완이 필요한 담보 상세'+pt2+'</h2>'+
-               '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>보장항목</th><th class="num">필요금액</th><th class="num">가입금액</th><th class="num">부족금액</th></tr></thead><tbody>'+trs+'</tbody></table>'
-        });
+        out.push({dark:false, kind:'detail', label:(lack.length?'부족 항목':'보장 항목')+t2, step:'부족 상세', notes:'',
+          html:'<h2 class="r" style="--i:0">'+(lack.length?'보완이 필요한 담보 상세':'점검 항목 상세')+t2+'</h2>'+
+               '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>보장항목</th><th class="num">'+esc(G.needHead)+'</th><th class="num">'+esc(G.haveHead)+'</th><th class="num">'+esc(G.gapHead)+'</th></tr></thead><tbody>'+trs+'</tbody></table>'});
       }
       return out;
     }
 
-    // Generic Excel/CSV table -> auto-paginate 7 rows per slide
+    // 모드 C: 일반 엑셀 · 비교표 (CHUNK행 단위 자동 분할)
+    var title0=(deckTitle||'자료 정리').trim();
     var numCols=head.map(function(_,ci){ return data.filter(function(r){ return isNumCell(r[ci]); }).length >= Math.ceil(data.length*0.6); });
-    for(var p3=0;p3<data.length;p3+=7){
-      var sub3=data.slice(p3,p3+7), pt3=data.length>7?' ('+(Math.floor(p3/7)+1)+'/'+(Math.ceil(data.length/7))+')':'';
+    for(var p3=0;p3<data.length;p3+=CHUNK){
+      var pt3=pageTag(p3,data.length);
       var th3='<thead><tr>'+head.map(function(c,ci){ return '<th'+(numCols[ci]?' class="num"':'')+'>'+esc(c)+'</th>'; }).join('')+'</tr></thead>';
-      var tb3='<tbody>'+sub3.map(function(r){
+      var tb3='<tbody>'+data.slice(p3,p3+CHUNK).map(function(r){
         var hero=/합계|총계/.test(r[0]||'');
         return '<tr'+(hero?' class="hero"':'')+'>'+head.map(function(_,ci){ return '<td'+(numCols[ci]?' class="num"':'')+'>'+esc(r[ci]||'')+'</td>'; }).join('')+'</tr>';
       }).join('')+'</tbody>';
-      out.push({
-        dark:false, label:'표 정리'+pt3, step:'', notes:'',
-        html:'<h2 class="r" style="--i:0">'+esc(title0)+pt3+'</h2><table class="ftbl t-zebra r" style="--i:1">'+th3+tb3+'</table>'
-      });
+      out.push({dark:false, kind:'detail', label:'표 정리'+pt3, step:'', notes:'',
+        html:'<h2 class="r" style="--i:0">'+esc(title0)+pt3+'</h2><table class="ftbl t-zebra r" style="--i:1">'+th3+tb3+'</table>'});
     }
     return out;
   }
+  function parseTableToSlides(text, deckTitle, riskText){
+    return slidesFromRows(tableRowsFromText(text), deckTitle, riskText==null?text:riskText);
+  }
+
+  /* 가입안내서 + 보장분석 동시 드롭: 공백 요약 → 제안 보완 → Before/After → 유의사항 */
+  var BA_RULES=[
+    [/^재해사망/,/재해사망|상해사망/],[/^(일반|질병)사망/,/질병사망|일반사망/],
+    [/질병.*후유장해/,/질병.*장해/],[/(재해|상해).*후유장해/,/(재해|상해).*장해/],
+    [/고액암/,/고액암/],[/이차암/,/이차암|재진단암/],[/소액암/,/유사암진단|소액암|제자리암|경계성종양/],[/일반암|^암진단/,/일반암진단|암\(유사암제외\)진단|^암진단/],
+    [/표적항암/,/표적항암/],[/방사선/,/방사선/],
+    [/뇌혈관질환진단/,/뇌혈관질환진단|뇌질환진단/],[/뇌졸중/,/뇌졸중/],[/뇌출혈/,/뇌출혈/],
+    [/허혈성심장질환진단/,/허혈성심장질환진단/],[/급성심근경색/,/급성심근경색/],
+    [/뇌혈관질환수술/,/뇌혈관질환수술/],[/허혈성심장질환수술/,/허혈성심장질환수술/],[/^암수술/,/암수술/],
+    [/^질병수술/,/질병수술|\d종수술/],[/^(재해|상해)수술/,/재해수술|상해수술/],
+    [/^질병입원일당/,/질병입원일당/],[/^(재해|상해)입원일당/,/(재해|상해)입원일당/],
+    [/암통원/,/암.*통원/],[/응급실/,/응급실/],[/경증치매/,/경증치매|경도치매/],[/중증치매/,/중증치매/],
+    [/장기요양/,/장기요양/],[/간병인/,/간병인/],[/질병입원의료비/,/실손.*질병|질병.*실손/],[/질병통원의료비/,/실손.*질병|질병.*실손/],
+    [/상해입원의료비/,/실손.*상해|상해.*실손/],[/상해통원의료비/,/실손.*상해|상해.*실손/],
+    [/골절/,/골절/],[/임플란트/,/임플란트/],[/크라운/,/크라운/]
+  ];
+  function baMatch(g,p){
+    g=String(g||'').replace(/\s+/g,''); p=String(p||'').replace(/\s+/g,'');
+    for(var i=0;i<BA_RULES.length;i++){ if(BA_RULES[i][0].test(g)) return BA_RULES[i][1].test(p); }
+    return g.length>=2&&p.indexOf(g)>-1;
+  }
+  function beforeAfterSlides(rowsA,rowsB){
+    var ra=normRows(rowsA), rb=normRows(rowsB); if(ra.length<2||rb.length<2) return [];
+    var P=proposalItems(ra[0],ra.slice(1)), G=gapItems(rb[0],rb.slice(1)), lines=[];
+    G.items.forEach(function(g){
+      var add=P.items.filter(function(x){ return baMatch(g.nm,x.nm); });
+      if(!add.length && !g.lack) return;
+      lines.push({g:g, add:add});
+    });
+    lines.sort(function(a,b){ return (b.g.lack?1:0)-(a.g.lack?1:0); });
+    var out=[];
+    for(var p=0;p<lines.length;p+=CHUNK){
+      var tag=pageTag(p,lines.length);
+      var trs=lines.slice(p,p+CHUNK).map(function(l){
+        var after=l.add.length?l.add.map(function(x){ return esc(x.nm.length>16?x.nm.slice(0,15)+'...':x.nm)+' <b>'+esc(x.amt)+'</b>'; }).join('<br>'):'<span style="opacity:.6">해당 담보 없음</span>';
+        return '<tr'+(l.g.lack?' class="hero"':'')+'><td>'+esc(l.g.nm)+'</td><td class="num">'+esc(l.g.need)+'</td><td class="num">'+esc(l.g.have)+'</td><td>'+after+'</td></tr>';
+      }).join('');
+      out.push({dark:false, kind:'ba', label:'Before / After'+tag, step:'Before / After', notes:'보장분석의 기존 가입금액(Before)과 제안 설계의 해당 담보(After)를 항목별로 나란히 봅니다.',
+        html:'<h2 class="r" style="--i:0">기존 보장과 제안 설계를 항목별로 비교합니다'+tag+'</h2>'+
+             '<table class="ftbl t-zebra r" style="--i:1"><thead><tr><th>보장항목</th><th class="num">'+esc(G.needHead)+'</th><th class="num">Before · '+esc(G.haveHead)+'</th><th>After · 제안 설계 담보</th></tr></thead><tbody>'+trs+'</tbody></table>'+
+             '<p class="fineprint r" style="--i:2">* 보장 항목 이름을 기준으로 자동으로 짝지었습니다. 단위(만원 · 원)와 보장 범위는 원문으로 확인하십시오.</p>'});
+    }
+    return out;
+  }
+  function comboSlides(A,B,title,cards){
+    cards=cards||{}; var on=function(k){ return cards[k]!==false; };
+    var gap=slidesFromRows(B.rows,title,'','B'), prop=slidesFromRows(A.rows,title,A.text,'A'), out=[];
+    if(on('cover')) out.push(coverSlide(title));
+    if(on('gap')) gap.forEach(function(s){ if(s.kind==='kpi'||s.kind==='detail'){ s.step='보장 공백'; out.push(s); } });
+    if(on('prop')) prop.forEach(function(s){ if(s.kind==='kpi'||s.kind==='detail'){ s.step='제안 설계'; out.push(s); } });
+    if(on('ba')) out=out.concat(beforeAfterSlides(A.rows,B.rows));
+    if(on('caution')) prop.forEach(function(s){ if(s.kind==='caution') out.push(s); });
+    return out;
+  }
+
+  /* ══ 파일 드롭: 브라우저 안에서만 읽기 (PDF: pdf.js · 엑셀/CSV: SheetJS, 필요할 때만 CDN에서 불러옴) ══ */
+  var LIBS={
+    pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    pdfWorker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+    xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
+  };
+  var libP={};
+  function loadScriptOnce(url){
+    if(libP[url]) return libP[url];
+    libP[url]=new Promise(function(res,rej){
+      var s=document.createElement('script'); s.src=url; s.async=true; s.setAttribute('data-gen','');
+      s.onload=function(){ if(s.parentNode) s.parentNode.removeChild(s); res(); };
+      s.onerror=function(){ if(s.parentNode) s.parentNode.removeChild(s); delete libP[url]; var er=new Error('CDN'); er.cdn=true; rej(er); };
+      document.head.appendChild(s);
+    });
+    return libP[url];
+  }
+  function loadPdfJs(){ return loadScriptOnce(LIBS.pdf).then(function(){ var L=window.pdfjsLib; if(!L){ var er=new Error('CDN'); er.cdn=true; throw er; } L.GlobalWorkerOptions.workerSrc=LIBS.pdfWorker; return L; }); }
+  function loadXlsx(){ return loadScriptOnce(LIBS.xlsx).then(function(){ if(!window.XLSX){ var er=new Error('CDN'); er.cdn=true; throw er; } return window.XLSX; }); }
+  function readFileAs(f,how){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; if(how==='text') r.readAsText(f); else r.readAsArrayBuffer(f); }); }
+  /* PDF 좌표 기반 행 · 열 복원: y가 tol(pt) 안이면 같은 행, 행 안에서 x 간격이 COLGAP보다 크면 열 분리 */
+  var COLGAP=9;
+  function groupPdfItems(items,tol){
+    var its=(items||[]).filter(function(it){ return it&&String(it.s||'').trim(); }).slice();
+    its.sort(function(a,b){ return (b.y-a.y)||(a.x-b.x); });
+    var lines=[];
+    its.forEach(function(it){
+      var ln=null;
+      for(var k=lines.length-1;k>=0&&k>=lines.length-3;k--){ if(Math.abs(lines[k].y-it.y)<=tol){ ln=lines[k]; break; } }
+      if(!ln){ ln={y:it.y,items:[]}; lines.push(ln); }
+      ln.items.push(it);
+    });
+    return lines.map(function(ln){
+      ln.items.sort(function(a,b){ return a.x-b.x; });
+      var cells=[], cb=[], ce=[], cur=null, x0=0, end=0;
+      function push(){ if(cur!==null&&cur.trim()){ cells.push(cur.trim()); cb.push(x0); ce.push(end); } }
+      ln.items.forEach(function(it){
+        var gap=it.x-end;
+        if(cur===null||gap>COLGAP){ push(); cur=String(it.s); x0=it.x; }
+        else cur+=(gap>1.5?' ':'')+String(it.s);
+        end=it.x+(it.w||0);
+      });
+      push(); cells.cb=cb; cells.ce=ce; cells.y=ln.y;
+      return cells;
+    }).filter(function(r){ return r.length; });
+  }
+  function extractPdfFile(buf){
+    return loadPdfJs().then(function(L){ return L.getDocument({data:new Uint8Array(buf)}).promise; }).then(function(doc){
+      var pages=[], chain=Promise.resolve();
+      for(var i=1;i<=doc.numPages;i++){ (function(n){
+        chain=chain.then(function(){ return doc.getPage(n).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
+          pages.push(tc.items.map(function(it){ return {s:String(it.str||'').replace(/[\u0000-\u001f\u00a0]/g,' '), x:it.transform[4], y:it.transform[5], w:it.width||0}; }));
+        }); });
+      })(i); }
+      return chain.then(function(){
+        var rows=[], chars=0;
+        pages.forEach(function(items,pn){
+          chars+=items.reduce(function(a,it){ return a+String(it.s||'').replace(/\s/g,'').length; },0);
+          rows=rows.concat(groupPdfItems(items,3).map(function(r){ r.p=pn; return r; }));
+        });
+        var fullText=rows.map(function(r){ return r.join('  '); }).join('\n'), avg=chars/Math.max(1,doc.numPages);
+        return {rows:rows.map(function(r){ return r.slice(); }), geo:rows.map(function(r){ return {b:r.cb||[], e:r.ce||[], y:r.y||0, p:r.p||0}; }), fullText:fullText, pages:doc.numPages, avgCharsPerPage:avg, scanned:avg<30, meta:extractMeta(fullText)};
+      });
+    });
+  }
+  /* 메타데이터: 자료에 적힌 글자만 그대로 가져옴 (없으면 비워 둠) */
+  function extractMeta(t){
+    t=String(t||''); var m, meta={};
+    if((m=/상품명\s*[:：]?\s*([^\n]{2,40})/.exec(t))&&!/^(계약자|피보험자|보험사|계약일|회사명|담보명|가입금액|보험료)/.test(m[1].trim())) meta.product=m[1].replace(/\s{2,}.*/,'').trim();
+    else if((m=/([^\n]{2,30}(?:보험|공제)[^\n]{0,20}\((?:무배당|배당)[^\n)]{0,20}\))/.exec(t))) meta.product=m[1].replace(/^.*\s{2,}/,'').trim();
+    if((m=/피보험자[^\n]{0,40}/.exec(t))){ var ln=m[0].replace(/피보험자/,''), a=/(\d{1,3})\s*세/.exec(ln), g=/[(\s,·](남|여)(?:자|성)?[)\s,·]/.exec(' '+ln+' ');
+      meta.insured=(a?a[1]+'세':'')+(g?(a?' · ':'')+g[1]:''); if(!meta.insured) delete meta.insured; }
+    if((m=/(\d{1,2})\s*년\s*납/.exec(t))) meta.pay=m[1]+'년납'; else if(/전기납/.test(t)) meta.pay='전기납';
+    if((m=/(\d{2,3})\s*세\s*만기/.exec(t))) meta.term=m[1]+'세 만기'; else if(/종신/.test(t)) meta.term='종신';
+    if((m=/(?:합계|월|총)\s*(?:납입\s*)?보험료[^\d\n]{0,12}([\d,]{3,})\s*원/.exec(t))) meta.premium=m[1]+'원';
+    if((m=/(20\d{2})\s*[.\-년\/]\s*(\d{1,2})\s*[.\-월\/]\s*(\d{1,2})/.exec(t))) meta.date=m[1]+'. '+('0'+m[2]).slice(-2)+'. '+('0'+m[3]).slice(-2);
+    return meta;
+  }
+  function decodeCsv(buf){
+    var u=new Uint8Array(buf);
+    try{ return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^﻿/,''); }
+    catch(_){ try{ return new TextDecoder('euc-kr').decode(u); }catch(__){ return new TextDecoder().decode(u); } }
+  }
+  function extractExcelFile(X,data,isCsv){
+    var wb=isCsv?X.read(data,{type:'string'}):X.read(data,{type:'array'});
+    return wb.SheetNames.map(function(nm){
+      var rows=X.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,defval:''})
+        .map(function(r){ return r.map(function(c){ return String(c==null?'':c).replace(/\s+/g,' ').trim(); }); })
+        .filter(function(r){ return r.some(Boolean); });
+      var w=0; rows.forEach(function(r){ for(var i=r.length-1;i>=0;i--){ if(r[i]){ w=Math.max(w,i+1); break; } } });
+      return {name:nm, rows:rows.map(function(r){ return r.slice(0,w); })};
+    }).filter(function(s){ return s.rows.length; });
+  }
+  function findHeaderRow(rows){
+    for(var i=0;i<rows.length;i++){ var j=rows[i].join(' ');
+      if((RE_A_NAME.test(j)&&/보험료/.test(j)) || (/필요|권장/.test(j)&&/가입|보장금액|현재/.test(j)) || (/상태|판정/.test(j)&&/항목|보장|담보/.test(j))) return i; }
+    for(var k=0;k<rows.length;k++){ if(rows[k].filter(Boolean).length>=2) return k; }
+    return 0;
+  }
+  /* PDF 표 복원: 머리글 위아래 조각 줄 합치기, 열 경계 배정, 줄바꿈된 이름 · 기간 조각 합치기, 표 끝 판정 */
+  var RE_HEAD_A=function(j){ return RE_A_NAME.test(j)&&/보험료/.test(j); };
+  function headerKind(j){
+    if(RE_HEAD_A(j)) return 'A';
+    if((/필요|권장/.test(j)&&/가입|보장금액|현재/.test(j)) || (/상태|판정/.test(j)&&/항목|보장|담보/.test(j))) return 'B';
+    return '';
+  }
+  function pdfNum(c){ var t=String(c||'').replace(/\s|원$/g,''); return /^[+\-]?\d[\d,]*(\.\d+)?$/.test(t); }
+  function sqz(s){ return String(s||'').replace(/\s+/g,''); }
+  function pdfTable(sh){
+    var rows=sh.rows, geo=sh.geo, N=rows.length, h=-1, i, k;
+    for(i=0;i<N;i++){ if(rows[i].length>=3&&!rows[i].some(pdfNum)&&headerKind(rows[i].join(' '))){ h=i; break; } }
+    if(h<0) return false;
+    var G=function(r){ return geo[r]||{b:[],e:[],y:0,p:0}; };
+    var near=function(a,b,d){ return G(a).p===G(b).p&&Math.abs(G(a).y-G(b).y)<=d; };
+    var hdRaw=sqz(rows[h].join(''));
+    var H=rows[h].map(function(t,j){ return {t:t,b:G(h).b[j],e:G(h).e[j]}; });
+    var used={}; used[h]=1;
+    /* 머리글 조각(보험가입금액 / (만원) 같은 위아래 줄) 합치기 */
+    function fragOK(r){ return rows[r].length<=3&&rows[r].every(function(c){ return c.length<=14&&!pdfNum(c); })&&!headerKind(rows[r].join(' ')); }
+    [h-1,h+1].forEach(function(r){
+      if(r<0||r>=N||!near(r,h,8)||!fragOK(r)) return;
+      used[r]=1;
+      rows[r].forEach(function(t,j){
+        var b=G(r).b[j], e=G(r).e[j], hit=null;
+        H.forEach(function(c){ if(!hit&&Math.min(e,c.e)-Math.max(b,c.b)>0) hit=c; });
+        if(hit){ hit.t=r<h?t+' '+hit.t:hit.t+(/^\(/.test(t)?'':' ')+t; hit.b=Math.min(hit.b,b); hit.e=Math.max(hit.e,e); }
+        else { H.push({t:t,b:b,e:e}); H.sort(function(x,y){ return x.b-y.b; }); }
+      });
+    });
+    H.forEach(function(c){ c.t=c.t.replace(/\s+/g,' ').trim(); c.c=(c.b+c.e)/2; });
+    var bounds=[]; for(k=0;k<H.length-1;k++) bounds.push((H[k].c+H[k+1].c)/2);
+    function colOf(x){ var j=0; while(j<bounds.length&&x>bounds[j]) j++; return j; }
+    /* 첫 머리글보다 왼쪽에 따로 있는 분류 열(예: 사망/장해) */
+    var lead=-1, leadCnt=0;
+    for(i=h+1;i<Math.min(N,h+60);i++){
+      var g=G(i); if(g.p!==G(h).p) break;
+      if(rows[i].length>=3&&rows[i].some(pdfNum)&&g.e[0]<H[0].b&&colOf((g.b[1]+g.e[1])/2)===0){ leadCnt++; lead=Math.max(lead,(g.e[0]+g.b[1])/2); }
+    }
+    var hasLead=leadCnt>=2;
+    var W=H.length+(hasLead?1:0);
+    function place(r){
+      var out=[]; for(var j=0;j<W;j++) out.push('');
+      rows[r].forEach(function(t,j){
+        var x=(G(r).b[j]+G(r).e[j])/2, c;
+        if(hasLead) c=x<lead?0:colOf(x)+1; else c=colOf(x);
+        out[c]=out[c]?out[c]+' '+t:t;
+      });
+      return out;
+    }
+    var nameCol=(hasLead?1:0);
+    function isData(cells){
+      var n=cells.filter(Boolean).length;
+      return n>=Math.max(2,Math.ceil(H.length/2)) && cells.some(function(c,j){ return j>nameCol&&pdfNum(c); });
+    }
+    /* 표 범위 판정 + 데이터 줄 모으기 */
+    var data=[], frags=[], run=0;
+    for(i=h+1;i<N;i++){
+      if(used[i]) continue;
+      var j0=rows[i].join(' ');
+      var hk=rows[i].length>=3&&!rows[i].some(pdfNum)&&headerKind(j0);
+      if(hk){
+        if(sqz(rows[i].join(''))===hdRaw){ used[i]=1; run=0; [i-1,i+1].forEach(function(r){ if(r>h&&r<N&&near(r,i,8)&&fragOK(r)) used[r]=1; }); continue; }
+        break;
+      }
+      if(/^■/.test(rows[i][0]||'')&&data.length) break;
+      var cells=place(i);
+      if(/^합\s*계|^총\s*계/.test(sqz(cells[nameCol])||sqz(rows[i][0]))){ used[i]=1; break; }
+      if(isData(cells)){ data.push({r:i,cells:cells}); used[i]=1; run=0; continue; }
+      frags.push({r:i,cells:cells}); run++;
+      if(run>12&&data.length) break;
+    }
+    if(!data.length) return false;
+    /* 조각 줄을 같은 쪽 · 가까운 데이터 줄에 붙이기 (위 조각은 앞, 아래 조각은 뒤) */
+    frags.forEach(function(f){
+      if(f.cells.filter(Boolean).length>3) return;
+      var best=null, bd=1e9;
+      data.forEach(function(d){ if(G(d.r).p!==G(f.r).p) return; var dy=Math.abs(G(d.r).y-G(f.r).y); if(dy<bd){ bd=dy; best=d; } });
+      if(!best||bd>13) return;
+      used[f.r]=1;
+      var above=G(f.r).y>G(best.r).y;
+      (above?(best.pre=best.pre||[]):(best.post=best.post||[])).push(f.cells);
+    });
+    data.forEach(function(d){
+      var parts=(d.pre||[]).concat([d.cells],d.post||[]);
+      d.out=d.cells.map(function(_,j){
+        var seg=parts.map(function(p){ return p[j]; }).filter(Boolean);
+        return j===nameCol?seg.join('').replace(/\]\s*\[/g,'] [').replace(/\s+/g,' ').trim():seg.join(' ');
+      });
+    });
+    if(hasLead){ var last=''; data.forEach(function(d){ if(d.out[0]) last=d.out[0]; else d.out[0]=last; }); }
+    var head=H.map(function(c){ return c.t; }); if(hasLead) head.unshift('분류');
+    var rest=[]; for(i=0;i<N;i++){ if(!used[i]) rest.push(rows[i]); }
+    sh.rows=[head].concat(data.map(function(d){ return d.out; }),rest);
+    sh.keep=sh.rows.map(function(_,r){ return r<=data.length; });
+    return true;
+  }
+  function initKeep(sh,isPdf){
+    if(isPdf&&sh.geo&&pdfTable(sh)) return;
+    var h=findHeaderRow(sh.rows);
+    sh.keep=sh.rows.map(function(r,i){ if(i<h) return false; if(i===h) return true; return r.filter(Boolean).length>=2; });
+  }
+  function keptRows(sh){ return sh?sh.rows.filter(function(_,i){ return sh.keep[i]; }):[]; }
+  function modeOfSheet(sh){ var rows=normRows(keptRows(sh)); return rows.length<2?'C':detectTableMode(rows[0],rows.slice(1)); }
 
   /* AI(클로드 · ChatGPT) 변환 프롬프트: 고객명·상품명 없는 중립 규격 */
   var AI_PROMPT = [
@@ -4079,63 +4406,203 @@ html.mode-present .handout-only{display:none}
     '- 마지막 장에 전화번호, 메신저 ID, 상담 신청 안내는 넣지 말고 핵심 정리 또는 Q & A로 마무리'
   ].join('\n');
 
-  var impEl=null;
+  var impEl=null, impFeed=null;
+  var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 비교표',D:'마크다운 · 텍스트'};
+  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['detail','영역별 표'],['caution','유의사항']],B:[['cover','표지'],['kpi','요약 KPI'],['detail','부족 항목 표']],C:[['cover','표지'],['detail','표']],D:[]};
+  var COMBO_SET=[['cover','표지'],['gap','보장 공백 요약'],['prop','제안 설계 보완'],['ba','Before / After 비교'],['caution','유의사항']];
+  /* 파일 검수 상태: 모달을 닫았다 열어도 유지, 슬라이드를 만들면 비움 */
+  var RV={srcs:[], busy:0, useCombo:true, combo:{}};
+  function setCards(src){ src.cards={}; (CARD_SET[src.mode]||[]).forEach(function(c){ src.cards[c[0]]=true; }); }
+  function makeSrc(name,title,kind,sheets,text,meta,scanned){
+    var src={name:name, title:title, kind:kind, sheets:sheets, cur:0, text:text||'', meta:meta||{}, scanned:!!scanned, modeManual:false};
+    sheets.forEach(function(sh){ initKeep(sh,kind==='pdf'); });
+    var pick=-1;
+    for(var i=0;i<sheets.length;i++){ if(modeOfSheet(sheets[i])!=='C'){ pick=i; break; } }
+    if(pick<0){ for(var j=0;j<sheets.length;j++){ if(keptRows(sheets[j]).length>=2){ pick=j; break; } } }
+    src.cur=Math.max(0,pick);
+    src.mode=sheets.length?modeOfSheet(sheets[src.cur]):'C';
+    setCards(src); return src;
+  }
+  function readSource(f){
+    var ext=((/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]||'').toLowerCase(), base=f.name.replace(/\.[^.]+$/,'');
+    if(ext==='md'||ext==='txt') return readFileAs(f,'text').then(function(t){
+      if(ext==='txt' && /\t/.test((t.split('\n')[0]||''))) return makeSrc(f.name,base,'text',[{name:'표',rows:tableRowsFromText(t)}],t,{},false);
+      var src={name:f.name, title:base, kind:'md', mode:'D', text:t, sheets:[], cur:0, meta:{}, cards:{}}; return src;
+    });
+    if(ext==='pdf') return readFileAs(f,'buf').then(extractPdfFile).then(function(r){
+      var meta=r.meta;
+      var src=makeSrc(f.name, meta.product||base, 'pdf', [{name:'PDF '+r.pages+'쪽', rows:r.rows, geo:r.geo}], r.fullText, meta, r.scanned);
+      if(src.mode==='B'){ delete meta.pay; delete meta.term; delete meta.premium; }
+      return src;
+    });
+    return readFileAs(f,'buf').then(function(buf){ return loadXlsx().then(function(X){
+      var sh=extractExcelFile(X, ext==='csv'?decodeCsv(buf):buf, ext==='csv');
+      var text=sh.map(function(s){ return s.rows.map(function(r){ return r.join('\t'); }).join('\n'); }).join('\n\n');
+      return makeSrc(f.name, base, 'sheet', sh, text, {}, false);
+    }); });
+  }
+  function srcRowsOf(s){ return keptRows(s.sheets[s.cur]); }
+  function buildFromReview(){
+    var srcs=RV.srcs, a=null, b=null, out=[], used=[];
+    srcs.forEach(function(s){ if(s.mode==='A'&&!a) a=s; if(s.mode==='B'&&!b) b=s; });
+    var title=(srcs[0]&&srcs[0].title)||CFG.display.title||'자료 정리';
+    if(a&&b&&RV.useCombo){
+      out=out.concat(comboSlides({rows:srcRowsOf(a),text:a.text},{rows:srcRowsOf(b),text:b.text},a.title||title,RV.combo));
+      used=[a,b];
+    }
+    srcs.forEach(function(s){
+      if(used.indexOf(s)>-1) return;
+      var list=s.mode==='D'?parseMarkdownToSlides(s.text):slidesFromRows(srcRowsOf(s),s.title||title,s.text,s.mode);
+      out=out.concat(list.filter(function(x){ return !x.kind||!s.cards||s.cards[x.kind]!==false; }));
+    });
+    var seen=false;
+    return out.filter(function(x){ if(!x.cover) return true; if(seen) return false; seen=true; return true; });
+  }
   function openImport(){
     if(impEl){ closeImport(); return; }
     impEl=document.createElement('div'); impEl.className='cm-back'; impEl.setAttribute('data-gen','');
     impEl.innerHTML='<div class="imp-m" role="dialog" aria-label="자료로 덱 만들기">'+
       '<header><h3>자료로 슬라이드 덱 자동 만들기</h3><button type="button" class="x" data-ix style="font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer">닫기 (Esc)</button></header>'+
-      '<p class="subp">AI가 정리한 결과나 엑셀 표를 붙여넣으면 슬라이드가 자동으로 만들어집니다. 지금 보고 있는 덱은 그대로 두고 필요한 장만 끼워 넣을 수 있습니다.</p>'+
-      '<div class="imp-tabs"><button type="button" data-it="md" class="on">AI 결과 붙여넣기</button><button type="button" data-it="tbl">엑셀 · 표 붙여넣기</button></div>'+
-      '<div class="imp-row"><div class="left" id="impBtns"></div></div>'+
+      '<p class="subp">PDF · 엑셀 · CSV 파일을 끌어다 놓으면 표를 읽어 슬라이드로 만듭니다. 지금 보고 있는 덱은 그대로 두고 필요한 장만 끼워 넣을 수 있습니다.</p>'+
+      '<div class="imp-tabs"><button type="button" data-it="file" class="on">파일 끌어넣기</button><button type="button" data-it="md">AI 결과 붙여넣기</button><button type="button" data-it="tbl">엑셀 · 표 붙여넣기</button></div>'+
+      '<div id="impFile"><label class="imp-drop" id="impDrop"><input type="file" id="impFi" multiple accept=".pdf,.xlsx,.xls,.csv,.md,.txt" hidden>'+
+        '<b>파일을 여기에 끌어다 놓거나 눌러서 고르십시오</b><span>PDF · 엑셀(.xlsx · .xls) · CSV · 마크다운(.md) · 텍스트(.txt), 여러 개를 한 번에 놓아도 됩니다</span></label>'+
+        '<p class="imp-priv">선택한 파일은 외부 서버로 전송되지 않고 현재 브라우저 안에서만 처리됩니다.</p><div id="impRv"></div></div>'+
+      '<div class="imp-row" id="impPaste"><div class="left" id="impBtns"></div></div>'+
       '<textarea id="impTa"></textarea>'+
-      '<div class="imp-pv" id="impPv">내용을 붙여넣으면 생성될 슬라이드 장 수와 구성이 여기에 표시됩니다.</div>'+
+      '<div class="imp-pv" id="impPv">파일을 놓거나 내용을 붙여넣으면 생성될 슬라이드 장 수와 구성이 여기에 표시됩니다.</div>'+
       '<div class="imp-row"><div class="opt"><label><input type="checkbox" id="impSkipCover" checked> 표지 제외하고 내용 장만 추가</label></div></div>'+
       '<div class="imp-acts"><button type="button" data-ix>취소</button><span class="sp"></span><button type="button" class="alt" data-igo="replace">전체 덱 새로 만들기 (교체)</button><button type="button" class="ok" data-igo="append">현재 슬라이드 뒤에 추가</button></div>'+
     '</div>';
     body.appendChild(impEl);
-    var tab='md', ta=impEl.querySelector('#impTa'), pv=impEl.querySelector('#impPv'), btns=impEl.querySelector('#impBtns');
+    var tab='file', ta=impEl.querySelector('#impTa'), pv=impEl.querySelector('#impPv'), btns=impEl.querySelector('#impBtns');
+    var fileBox=impEl.querySelector('#impFile'), pasteBox=impEl.querySelector('#impPaste'), drop=impEl.querySelector('#impDrop'), fi=impEl.querySelector('#impFi');
     var anchor=(typeof curSlide==='function'&&slides.length)?curSlide():null, anchorId=anchor?anchor.id:'';
 
     function paintTab(){
       [].forEach.call(impEl.querySelectorAll('[data-it]'),function(b){ b.classList.toggle('on',b.getAttribute('data-it')===tab); });
+      fileBox.style.display=tab==='file'?'':'none';
+      pasteBox.style.display=ta.style.display=tab==='file'?'none':'';
       if(tab==='md'){
         btns.innerHTML='<button type="button" class="smbtn big" data-ia="copy-ai">클로드 · ChatGPT 변환 프롬프트 복사</button>'+
           '<ol class="imp-guide"><li>AI에 PDF·메모를 올리고 복사한 프롬프트를 붙여넣어 결과를 받습니다.</li>'+
           '<li>받은 결과를 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다.</li></ol>';
         ta.placeholder='AI가 준 결과를 그대로 붙여넣으십시오.';
-      } else {
+      } else if(tab==='tbl'){
         btns.innerHTML='<ol class="imp-guide"><li>엑셀이나 가입안내서·보장분석 PDF에서 표를 머리글 줄까지 복사해 아래 칸에 붙여넣습니다.</li>'+
           '<li>담보명·가입금액·보험료 열이 있으면 담보별 요약과 유의사항 장까지 자동으로 나뉩니다.</li></ol>';
         ta.placeholder='엑셀이나 PDF에서 복사한 표를 그대로 붙여넣으십시오.';
       }
-      preview();
+      if(tab==='file') renderReview(); else preview();
     }
     function parseCurrent(){
+      if(tab==='file') return buildFromReview();
       return tab==='md' ? parseMarkdownToSlides(ta.value) : parseTableToSlides(ta.value, CFG.display.title);
     }
     function preview(){
       var list=parseCurrent();
-      if(!list.length){ pv.innerHTML='내용을 붙여넣으면 생성될 슬라이드 장 수와 구성이 여기에 표시됩니다.'; return; }
+      if(!list.length){ pv.innerHTML='파일을 놓거나 내용을 붙여넣으면 생성될 슬라이드 장 수와 구성이 여기에 표시됩니다.'; return; }
       pv.innerHTML='총 <b>'+list.length+'장</b>이 생성됩니다: '+list.map(function(s,i){ return (i+1)+'. '+esc(s.label); }).join(' · ');
     }
+    function cardsHTML(set,state,attr){
+      return '<div class="rv-cards"><span class="rv-k">만들 장</span>'+set.map(function(c){ return '<label><input type="checkbox" '+attr+'="'+c[0]+'"'+(state[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>'; }).join('')+'</div>';
+    }
+    function renderReview(){
+      var box=impEl&&impEl.querySelector('#impRv'); if(!box) return;
+      var keepScroll={}; [].forEach.call(box.querySelectorAll('.rv-tbl'),function(t){ keepScroll[t.getAttribute('data-si')]=t.scrollTop; });
+      var h='';
+      if(RV.busy) h+='<p class="rv-load">파일을 읽는 중입니다 ('+RV.busy+'개 남음)...</p>';
+      var hasA=RV.srcs.some(function(s){ return s.mode==='A'; }), hasB=RV.srcs.some(function(s){ return s.mode==='B'; });
+      if(hasA&&hasB){
+        h+='<div class="rv-combo"><label><input type="checkbox" data-rvcombo'+(RV.useCombo?' checked':'')+'> <b>가입안내서와 보장분석을 묶어 제안 흐름으로 만들기</b></label>'+
+          '<p class="rv-meta">보장 공백 요약 → 제안 설계 보완 → Before / After 비교 → 유의사항 순서로 만듭니다.</p>'+(RV.useCombo?cardsHTML(COMBO_SET,RV.combo,'data-cc'):'')+'</div>';
+      }
+      RV.srcs.forEach(function(s,si){
+        var opts=(s.kind==='md'?['D']:['A','B','C']).map(function(k){ return '<option value="'+k+'"'+(s.mode===k?' selected':'')+'>'+MODE_NAME[k]+'</option>'; }).join('');
+        h+='<div class="rv"><div class="rv-h"><b>'+esc(s.name)+'</b><select data-rvmode="'+si+'" aria-label="문서 종류">'+opts+'</select><button type="button" class="rv-x" data-rvx="'+si+'">빼기</button></div>';
+        var mk=[['product','상품명'],['insured','피보험자'],['pay','납기'],['term','만기'],['premium','합계 보험료'],['date','기준일']].filter(function(k){ return s.meta[k[0]]; });
+        if(mk.length) h+='<p class="rv-meta">자료에서 읽은 정보: '+mk.map(function(k){ return k[1]+' '+esc(s.meta[k[0]]); }).join(' · ')+'</p>';
+        if(s.scanned) h+='<div class="rv-warn">이미지 스캔본 PDF로 보입니다. 텍스트 추출이 어려우므로 아래 버튼으로 AI 변환 프롬프트를 복사해 정리한 뒤 붙여넣으십시오.</div>';
+        if(s.kind==='md'){ h+='<p class="rv-meta">마크다운 '+s.text.split('\n').length+'줄을 그대로 슬라이드로 바꿉니다.</p></div>'; return; }
+        if(s.sheets.length>1) h+='<div class="rv-sheets">'+s.sheets.map(function(sh,k){ return '<button type="button" data-rvsheet="'+si+':'+k+'"'+(k===s.cur?' class="on"':'')+'>'+esc(sh.name)+'</button>'; }).join('')+'</div>';
+        var sh=s.sheets[s.cur];
+        if(sh&&sh.rows.length){
+          var hd=sh.keep.indexOf(true);
+          h+='<div class="rv-tbl" data-si="'+si+'"><table>'+sh.rows.slice(0,300).map(function(r,ri){
+            return '<tr class="'+(sh.keep[ri]?(ri===hd?'hd':''):'off')+'"><td class="ck"><input type="checkbox" data-rk="'+si+':'+ri+'"'+(sh.keep[ri]?' checked':'')+' aria-label="'+(ri+1)+'행 포함"></td>'+r.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>';
+          }).join('')+'</table></div>';
+          h+='<p class="rv-meta">체크한 첫 줄이 머리글이 됩니다. 머리글 위 제목 줄, 꼬리말, 설명 줄은 체크를 풀어 주십시오.'+(sh.rows.length>300?' (앞 300행만 표시)':'')+'</p>';
+        } else h+='<p class="rv-meta">표로 읽을 수 있는 줄이 없습니다.</p>';
+        if(!(hasA&&hasB&&RV.useCombo&&(s.mode==='A'||s.mode==='B'))) h+=cardsHTML(CARD_SET[s.mode]||[],s.cards,'data-rc-'+si);
+        h+='</div>';
+      });
+      if(RV.srcs.length) h+='<div class="rv-tools"><button type="button" class="smbtn" data-ia="copy-raw">추출 원문 + AI 변환 프롬프트 함께 복사</button><button type="button" class="smbtn" data-rvclear>모두 지우기</button></div>';
+      box.innerHTML=h;
+      [].forEach.call(box.querySelectorAll('.rv-tbl'),function(t){ var v=keepScroll[t.getAttribute('data-si')]; if(v) t.scrollTop=v; });
+      preview();
+    }
+    function cdnFail(){
+      tab='tbl'; paintTab();
+      toast('PDF · 엑셀 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하거나, 표를 복사해 이 칸에 붙여넣어 주십시오.',4600);
+    }
+    function handleFiles(fl){
+      var arr=[].slice.call(fl||[]); if(!arr.length) return;
+      var ok=arr.filter(function(f){ return /\.(pdf|xlsx|xls|csv|md|txt)$/i.test(f.name); });
+      if(ok.length<arr.length) toast('PDF · 엑셀 · CSV · 마크다운 · 텍스트 파일만 읽을 수 있습니다.',2600);
+      if(!ok.length) return;
+      if(tab!=='file'){ tab='file'; paintTab(); }
+      RV.busy+=ok.length; renderReview();
+      var chain=Promise.resolve(), failedCdn=false;
+      ok.forEach(function(f){
+        chain=chain.then(function(){ return readSource(f); }).then(function(src){ if(src) RV.srcs.push(src); }, function(err){
+          if(err&&err.cdn) failedCdn=true; else toast('읽지 못한 파일이 있습니다: '+f.name,3000);
+        }).then(function(){ RV.busy=Math.max(0,RV.busy-1); if(impEl&&tab==='file') renderReview(); });
+      });
+      chain.then(function(){ if(failedCdn&&impEl) cdnFail(); });
+    }
+    function copyText(txt,okMsg){
+      if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast(okMsg,3200); },function(){ tab='md'; paintTab(); ta.value=txt; ta.select(); toast('입력창에 채웠습니다. 복사해서 사용하십시오.',2800); });
+      else { tab='md'; paintTab(); ta.value=txt; ta.select(); toast('입력창에 채웠습니다. 복사해서 사용하십시오.',2800); }
+    }
     ta.addEventListener('input',preview);
+    fi.addEventListener('change',function(){ handleFiles(fi.files); fi.value=''; });
+    function hasFiles(e){ var t=e.dataTransfer&&e.dataTransfer.types; return t&&[].indexOf.call(t,'Files')>-1; }
+    impEl.addEventListener('dragover',function(e){ if(!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); if(tab!=='file'){ tab='file'; paintTab(); } drop.classList.add('drag'); });
+    impEl.addEventListener('dragleave',function(e){ if(!impEl.contains(e.relatedTarget)) drop.classList.remove('drag'); });
+    impEl.addEventListener('drop',function(e){ if(!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); drop.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+    impFeed=handleFiles;
+    impEl.addEventListener('change',function(e){
+      var t=e.target, v, s;
+      if((v=t.getAttribute('data-rk'))){
+        var p=v.split(':'); s=RV.srcs[+p[0]]; var sh=s.sheets[s.cur]; sh.keep[+p[1]]=t.checked;
+        if(!s.modeManual){ var m=modeOfSheet(sh); if(m!==s.mode){ s.mode=m; setCards(s); } }
+        return renderReview();
+      }
+      if(t.hasAttribute('data-rvmode')){ s=RV.srcs[+t.getAttribute('data-rvmode')]; s.mode=t.value; s.modeManual=true; setCards(s); return renderReview(); }
+      if(t.hasAttribute('data-rvcombo')){ RV.useCombo=t.checked; return renderReview(); }
+      if((v=t.getAttribute('data-cc'))){ RV.combo[v]=t.checked; return preview(); }
+      for(var i=0;i<t.attributes.length;i++){ var an=t.attributes[i].name; if(an.indexOf('data-rc-')===0){ RV.srcs[+an.slice(8)].cards[t.attributes[i].value]=t.checked; return preview(); } }
+    });
     impEl.addEventListener('click',function(e){
       if(e.target===impEl||e.target.hasAttribute('data-ix')) return closeImport();
       var tb=e.target.closest('[data-it]'); if(tb){ tab=tb.getAttribute('data-it'); return paintTab(); }
+      var x=e.target.closest('[data-rvx]'); if(x){ RV.srcs.splice(+x.getAttribute('data-rvx'),1); return renderReview(); }
+      var shb=e.target.closest('[data-rvsheet]'); if(shb){ var q=shb.getAttribute('data-rvsheet').split(':'), s=RV.srcs[+q[0]]; s.cur=+q[1]; if(!s.modeManual){ s.mode=modeOfSheet(s.sheets[s.cur]); setCards(s); } return renderReview(); }
+      if(e.target.closest('[data-rvclear]')){ RV.srcs=[]; RV.combo={}; RV.useCombo=true; return renderReview(); }
       var ab=e.target.closest('[data-ia]');
       if(ab){
         var a=ab.getAttribute('data-ia');
-        if(a==='copy-ai'){
-          var txt=AI_PROMPT;
-          if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast('변환 프롬프트를 복사했습니다. AI에 자료와 함께 붙여넣으십시오.',3200); },function(){ ta.value=txt; ta.select(); toast('프롬프트를 입력창에 채웠습니다. 복사해서 사용하십시오.',2800); });
-          else { ta.value=txt; ta.select(); toast('프롬프트를 입력창에 채웠습니다. 복사해서 사용하십시오.',2800); }
+        if(a==='copy-ai') copyText(AI_PROMPT,'변환 프롬프트를 복사했습니다. AI에 자료와 함께 붙여넣으십시오.');
+        else if(a==='copy-raw'){
+          var raw=RV.srcs.map(function(s){ return '[자료: '+s.name+']\n'+s.text; }).join('\n\n');
+          if(raw.length>60000) raw=raw.slice(0,60000)+'\n(이하 생략: 자료가 길어 앞부분만 담았습니다)';
+          copyText(AI_PROMPT+'\n\n'+raw,'추출한 글자와 변환 프롬프트를 복사했습니다. AI에 붙여넣고 결과를 [AI 결과 붙여넣기] 탭에 넣으십시오.');
         }
         return;
       }
       if(e.target.hasAttribute('data-igo')){
         var list=parseCurrent();
-        if(!list.length){ toast('생성할 내용이 없습니다. 마크다운이나 표를 먼저 붙여넣으십시오.',2400); return; }
+        if(!list.length){ toast('생성할 내용이 없습니다. 파일을 끌어다 놓거나 내용을 먼저 붙여넣으십시오.',2600); return; }
         var mode=e.target.getAttribute('data-igo')==='replace'?'replace':'append';
         if(mode==='append' && impEl.querySelector('#impSkipCover').checked){
           list=list.filter(function(s){ return !s.cover; });
@@ -4159,7 +4626,11 @@ html.mode-present .handout-only{display:none}
           if(!firstId) firstId=id;
         });
         Array.prototype.splice.apply(CFG.slides,[at,0].concat(added));
-        if(mode==='replace' && list[0] && list[0].label!=='표지') CFG.display.title=list[0].label;
+        if(mode==='replace'){
+          if(tab==='file'&&RV.srcs[0]) CFG.display.title=RV.srcs[0].title;
+          else if(list[0] && list[0].label!=='표지') CFG.display.title=list[0].label;
+        }
+        if(tab==='file'){ RV.srcs=[]; RV.combo={}; RV.useCombo=true; }
         closeImport(); refresh();
         var first=document.getElementById(firstId);
         if(first){ first.classList.add('in'); first.scrollIntoView(); }
@@ -4169,9 +4640,31 @@ html.mode-present .handout-only{display:none}
       }
     });
     impEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeImport(); });
-    paintTab(); ta.focus();
+    paintTab();
   }
-  function closeImport(){ if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; }
+  function closeImport(){ if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; impFeed=null; }
+  var RE_DOC=/\.(pdf|xlsx|xls|csv|md|txt)$/i, gOver=null, gDepth=0;
+  function dragHasDoc(e){
+    var dt=e.dataTransfer; if(!dt||[].indexOf.call(dt.types||[],'Files')<0) return false;
+    var it=dt.items; if(!it||!it.length) return true;
+    return [].some.call(it,function(x){ return x.kind==='file'&&!/^image\//.test(x.type||''); });
+  }
+  function hideGlobalDrop(){ gDepth=0; if(gOver&&gOver.parentNode) gOver.parentNode.removeChild(gOver); gOver=null; }
+  window.addEventListener('dragenter',function(e){
+    if(impEl||!dragHasDoc(e)) return; gDepth++;
+    if(!gOver){ gOver=document.createElement('div'); gOver.className='g-drop'; gOver.setAttribute('data-gen',''); gOver.innerHTML='<p>여기에 파일을 놓으면 슬라이드 초안을 만듭니다<span>PDF · 엑셀 · CSV · 마크다운 · 텍스트</span></p>'; body.appendChild(gOver); }
+  },true);
+  window.addEventListener('dragleave',function(){ if(!gOver) return; gDepth--; if(gDepth<=0) hideGlobalDrop(); },true);
+  window.addEventListener('dragover',function(e){ if(gOver&&!impEl) e.preventDefault(); },true);
+  window.addEventListener('drop',function(e){
+    var had=!!gOver; hideGlobalDrop();
+    if(impEl) return;
+    var docs=[].filter.call((e.dataTransfer&&e.dataTransfer.files)||[],function(f){ return RE_DOC.test(f.name); });
+    if(!docs.length){ if(had) e.preventDefault(); return; }
+    e.preventDefault(); e.stopPropagation();
+    [].forEach.call(document.querySelectorAll('.stage.drop-in'),function(x){ x.classList.remove('drop-in'); });
+    openImport(); if(impFeed) impFeed(docs);
+  },true);
 
   /* ══ 상담 즉석 검산기 (적립 복리 · 보험료 차액) ══ */
   var calcEl=null;
