@@ -5029,7 +5029,23 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
   function loadPdfJs(){ return loadScriptOnce(LIBS.pdf).then(function(){ var L=window.pdfjsLib; if(!L){ var er=new Error('CDN'); er.cdn=true; throw er; } L.GlobalWorkerOptions.workerSrc=LIBS.pdfWorker; return L; }); }
   function loadXlsx(){ return loadScriptOnce(LIBS.xlsx).then(function(){ if(!window.XLSX){ var er=new Error('CDN'); er.cdn=true; throw er; } return window.XLSX; }); }
   function loadJsZip(){ return loadScriptOnce(LIBS.jszip).then(function(){ if(!window.JSZip){ var er=new Error('CDN'); er.cdn=true; throw er; } return window.JSZip; }); }
-  function readFileAs(f,how){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; if(how==='text') r.readAsText(f); else r.readAsArrayBuffer(f); }); }
+  function readFileAs(f,how){ return new Promise(function(res,rej){ var r=new FileReader(), done=false;
+    var tm=setTimeout(function(){ if(done) return; done=true; try{ r.abort(); }catch(_){ } rej(new Error('파일 내용을 받아 오지 못했어요. 파일 앱에서 \'내 iPad\'로 복사한 뒤 다시 골라 주세요')); },40000);
+    r.onload=function(){ if(done) return; done=true; clearTimeout(tm); res(r.result); };
+    r.onerror=function(){ if(done) return; done=true; clearTimeout(tm); rej(r.error||new Error('읽기 실패')); };
+    try{ if(how==='text') r.readAsText(f); else r.readAsArrayBuffer(f); }catch(err){ done=true; clearTimeout(tm); rej(err); } }); }
+  /* 확장자가 없거나 낯선 이름으로 온 파일: 앞 몇 바이트로 종류 알아내기 (%PDF, PK=엑셀·워드·PPT) */
+  function sniffDoc(f){
+    if(/\.(pdf|xlsx|xls|csv|docx|pptx|md|txt|doc|ppt)$/i.test(f.name||'')) return Promise.resolve(f);
+    return readFileAs(f.slice(0,4096),'buf').then(function(b){
+      var u=new Uint8Array(b), h=String.fromCharCode.apply(null,[].slice.call(u,0,5)), ex='';
+      if(h.indexOf('%PDF')===0) ex='pdf';
+      else if(u[0]===0x50&&u[1]===0x4b){ var t=String.fromCharCode.apply(null,[].slice.call(u)); ex=/xl\//.test(t)?'xlsx':/word\//.test(t)?'docx':/ppt\//.test(t)?'pptx':''; }
+      if(!ex) return f;
+      try{ return new File([f],(f.name||'자료')+'.'+ex,{type:f.type||''}); }catch(_){ return f; }
+    },function(){ return f; });
+  }
+  function fmtSize(n){ return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB'; }
   /* PDF 좌표 기반 행 · 열 복원: y가 tol(pt) 안이면 같은 행, 행 안에서 x 간격이 COLGAP보다 크면 열 분리 */
   var COLGAP=9;
   function groupPdfItems(items,tol){
@@ -5675,13 +5691,20 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
       toast('PDF · 엑셀 · 워드 · PPT 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인하거나, 내용을 복사해 붙여넣어 주세요.',4600);
     }
     function handleFiles(fl){
-      var arr=[].slice.call(fl||[]).map(fixDocName); if(!arr.length) return;
+      var raw=[].slice.call(fl||[]).map(fixDocName);
+      if(!raw.length) return toast('파일이 전달되지 않았어요. 파일 앱에서 그 파일을 \'내 iPad\'로 복사(또는 한 번 열어 내려받기)한 뒤 다시 골라 주세요.',6000);
+      var empty=raw.filter(function(f){ return !f.size; });
+      if(empty.length) toast('"'+empty[0].name+'" 내용이 비어 있어요(0바이트). 아이클라우드 · 카톡 등에서 아직 내려받지 않은 파일일 수 있어요. 파일 앱에서 \'내 iPad\'로 복사한 뒤 다시 골라 주세요.',6500);
+      raw=raw.filter(function(f){ return f.size; }); if(!raw.length) return;
+      Promise.all(raw.map(sniffDoc)).then(handleFiles2,function(err){ fileErr(err); });
+    }
+    function handleFiles2(arr){
       var legacy=arr.filter(function(f){ return /\.(doc|ppt)$/i.test(f.name); });
       var ok=arr.filter(function(f){ return /\.(pdf|xlsx|xls|csv|docx|pptx|md|txt)$/i.test(f.name); });
       if(legacy.length) toast('구버전 .doc · .ppt 파일은 직접 읽을 수 없어요. .docx · .pptx 또는 PDF로 저장해 올려 주세요.',3800);
-      else if(ok.length<arr.length) toast('PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운 · 텍스트 파일만 읽을 수 있어요.',2800);
-      if(!ok.length) return;
-      toast('파일을 읽는 중… ('+ok.length+'개)',6000);
+      else if(ok.length<arr.length&&ok.length) toast('PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운 · 텍스트 파일만 읽을 수 있어요.',2800);
+      if(!ok.length){ if(!legacy.length) toast('읽을 수 없는 형식이에요: "'+arr[0].name+'" · PDF · 엑셀 · CSV · 워드 · 파워포인트 · 텍스트만 됩니다.',5000); return; }
+      toast('파일을 읽는 중… '+(ok.length>1?ok.length+'개':'"'+ok[0].name+'" ('+fmtSize(ok[0].size)+')'),8000);
       if(tab!=='file'){ tab='file'; paintTab(); }
       RV.busy+=ok.length; renderReview();
       var chain=Promise.resolve(), failedCdn=false;
@@ -5697,7 +5720,13 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
       else { tab='md'; paintTab(); ta.value=txt; ta.select(); toast('입력창에 채웠어요. 복사해서 쓰세요.',2800); }
     }
     ta.addEventListener('input',preview);
-    fi.addEventListener('change',function(){ var fs=[].slice.call(fi.files||[]); try{ handleFiles(fs); }catch(err){ RV.busy=0; fileErr(err); } fi.value=''; });
+    var fiWait=0;
+    function fiArm(){ fiWait=Date.now(); }
+    fi.addEventListener('click',fiArm);
+    fi.addEventListener('cancel',function(){ fiWait=0; });
+    window.addEventListener('focus',function(){ if(!fiWait) return; var t=fiWait; setTimeout(function(){ if(fiWait===t&&impEl&&Date.now()-t>1500){ fiWait=0;
+      toast('파일이 들어오지 않았어요. 고른 파일이 아이클라우드 · 카톡 · 드라이브에만 있으면 아이패드가 넘겨주지 못할 때가 있어요. 파일 앱에서 \'내 iPad\'로 복사한 뒤 다시 골라 주세요.',7000); } },2500); });
+    fi.addEventListener('change',function(){ fiWait=0; var fs=[].slice.call(fi.files||[]); try{ handleFiles(fs); }catch(err){ RV.busy=0; fileErr(err); } fi.value=''; });
     function hasFiles(e){ var t=e.dataTransfer&&e.dataTransfer.types; return t&&[].indexOf.call(t,'Files')>-1; }
     impEl.addEventListener('dragover',function(e){ if(!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); if(tab!=='file'){ tab='file'; paintTab(); } drop.classList.add('drag'); });
     impEl.addEventListener('dragleave',function(e){ if(!impEl.contains(e.relatedTarget)) drop.classList.remove('drag'); });
