@@ -1733,13 +1733,43 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
     ['user','불러온 글꼴 파일',"'UserFont','GmarketSans',-apple-system,'Malgun Gothic',sans-serif"]
   ];
   function fontStack(k){ for(var i=0;i<FONTS.length;i++){ if(FONTS[i][0]===k) return FONTS[i][2]; } return FONTS[0][2]; }
+  /* ── 파일 고르기 (iPad · iPhone 대응) ──
+     iOS · iPadOS의 Safari · Chrome(WebKit)은 문서에 붙어 있지 않은 <input type=file>이면 [열기]를 눌러도 change가 오지 않음.
+     그래서 화면 밖(display:none 아님)에 붙여 두고, 파일을 받거나 취소된 뒤에만 뗌 */
+  var pickers=[];
+  function fileErr(err,pre){ try{ console.error(err); }catch(_){ } toast((pre||'파일을 열지 못했어요')+(err&&err.message?' · '+err.message:''),4600); }
+  function filePick(accept,multi,cb){
+    pickers.forEach(function(p){ if(p.parentNode) p.parentNode.removeChild(p); }); pickers=[];
+    var inp=document.createElement('input'); inp.type='file'; inp.accept=accept; if(multi) inp.multiple=true;
+    inp.setAttribute('data-gen',''); inp.setAttribute('aria-hidden','true'); inp.tabIndex=-1;
+    inp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    function rm(){ setTimeout(function(){ if(inp.parentNode) inp.parentNode.removeChild(inp); pickers=pickers.filter(function(p){ return p!==inp; }); },0); }
+    inp.addEventListener('change',function(){
+      var fs=[].slice.call(inp.files||[]); if(!fs.length) return rm();
+      toast('파일을 읽는 중…',8000);
+      try{ cb(fs); }catch(err){ fileErr(err); }
+      rm();
+    });
+    inp.addEventListener('cancel',rm);
+    document.body.appendChild(inp); pickers.push(inp);
+    try{ inp.click(); }catch(err){ fileErr(err); rm(); }
+  }
+  /* FileReader 공용: 실패하면 무반응 대신 오류 안내 */
+  function readAs(f,how,ok){
+    var rd=new FileReader();
+    rd.onload=function(){ try{ ok(rd.result); }catch(err){ fileErr(err); } };
+    rd.onerror=function(){ fileErr(rd.error||new Error('읽기 실패'),'"'+f.name+'"을 읽지 못했어요'); };
+    try{ if(how==='text') rd.readAsText(f); else rd.readAsDataURL(f); }catch(err){ fileErr(err); }
+  }
+  var ACC_FONT='.woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf,application/font-woff,application/x-font-ttf,application/x-font-otf,application/octet-stream';
+  var ACC_HTML='.html,.htm,text/html';
+  var ACC_IMG='image/*,.png,.jpg,.jpeg,.gif,.webp,.heic,.heif,.svg';
+  var ACC_DOC='.pdf,.xlsx,.xls,.csv,.docx,.pptx,.md,.txt,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/markdown,text/plain';
   function loadUserFont(cb){
-    var inp=document.createElement('input'); inp.type='file'; inp.accept='.woff2,.woff,.ttf,.otf';
-    inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var ext=(f.name.split('.').pop()||'').toLowerCase(), fmt={woff2:'woff2',woff:'woff',ttf:'truetype',otf:'opentype'}[ext]||'truetype';
+    filePick(ACC_FONT,false,function(fs){ var f=fs[0]; if(!f) return; var ext=(f.name.split('.').pop()||'').toLowerCase(), fmt={woff2:'woff2',woff:'woff',ttf:'truetype',otf:'opentype'}[ext]||'truetype';
       var rd=new FileReader(); rd.onload=function(){
         document.getElementById('userfont').textContent="@font-face{font-family:'UserFont';src:url("+rd.result+") format('"+fmt+"');font-weight:100 900;font-display:block}";
-        CFG.display.userFont=f.name; cb&&cb(); }; rd.readAsDataURL(f); };
-    inp.click();
+        CFG.display.userFont=f.name; cb&&cb(); }; rd.readAsDataURL(f); });
   }
 
   /* ── 표시 설정 적용 ── */
@@ -2650,6 +2680,7 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
   }
   function readImage(f,cb){
     if(!f||!/^image\//.test(f.type)) return; var rd=new FileReader();
+    rd.onerror=function(){ fileErr(rd.error||new Error('읽기 실패'),'사진을 읽지 못했어요'); };
     rd.onload=function(){ var im=new Image(); im.onload=function(){
         if(f.size<600*1024||/svg|gif/.test(f.type)) return cb(rd.result);
         var alpha=/png|webp/.test(f.type)&&hasAlpha(im);
@@ -2659,11 +2690,14 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
       }; im.onerror=function(){ cb(rd.result); }; im.src=rd.result; };
     rd.readAsDataURL(f);
   }
-  function imgFiles(list){ return [].filter.call(list||[],function(x){ return x&&/^image\//.test(x.type); }); }
+  var IMG_EXT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',svg:'image/svg+xml'};
+  function imgFiles(list){ return [].slice.call(list||[]).map(function(x){
+      if(x&&!x.type){ var ex=((/\.([a-z0-9]+)$/i.exec(x.name||'')||[])[1]||'').toLowerCase(); if(IMG_EXT[ex]){ try{ return new File([x],x.name,{type:IMG_EXT[ex]}); }catch(_){ } } }
+      return x; }).filter(function(x){ return x&&/^image\//.test(x.type); }); }
   function pickImage(cb,multi){
-    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; if(multi) inp.multiple=true;
-    inp.onchange=function(){ if(multi) cb(imgFiles(inp.files)); else readImage(inp.files[0],cb); };
-    inp.click();
+    filePick(ACC_IMG,multi,function(fs){ var ims=imgFiles(fs);
+      if(!ims.length) return toast('사진 파일(PNG · JPG · GIF · WebP)을 골라 주세요',2600);
+      if(multi) cb(ims); else readImage(ims[0],cb); });
   }
   function imgBlock(src){ return el('<figure class="blk-img r"><img alt="" src="'+src+'"></figure>'); }
   /* 빈 사진 자리(템플릿의 회색 그림) */
@@ -3509,9 +3543,7 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
       }).catch(function(e){ if(e&&e.name!=='AbortError') toast('파일을 열지 못했어요.'); });
       return;
     }
-    var inp=document.createElement('input'); inp.type='file'; inp.accept='.html,.htm,text/html';
-    inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ loadWorkText(rd.result,f.name); }; rd.readAsText(f); };
-    inp.click();
+    filePick(ACC_HTML,false,function(fs){ var f=fs[0]; if(!f) return; readAs(f,'text',function(t){ loadWorkText(t,f.name); }); });
   }
   /* ── 저장: final=true 완성본(도구 제거) / false 작업본(도구 유지) ── */
   var savedHI=0;
@@ -5550,7 +5582,7 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
       '<header><h3>자료로 슬라이드 덱 자동 만들기</h3><button type="button" class="x" data-ix style="font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer">닫기 (Esc)</button></header>'+
       '<p class="subp">PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) 파일을 끌어다 놓으면 슬라이드로 만듭니다. 지금 보고 있는 덱은 그대로 두고 필요한 장만 끼워 넣을 수 있습니다.</p>'+
       '<div class="imp-tabs"><button type="button" data-it="file" class="on">파일 끌어넣기</button><button type="button" data-it="md">AI 결과 붙여넣기</button><button type="button" data-it="tbl">엑셀 · 표 붙여넣기</button></div>'+
-      '<div id="impFile"><label class="imp-drop" id="impDrop"><input type="file" id="impFi" multiple accept=".pdf,.xlsx,.xls,.csv,.docx,.pptx,.md,.txt" hidden>'+
+      '<div id="impFile"><label class="imp-drop" id="impDrop"><input type="file" id="impFi" multiple accept="'+ACC_DOC+'" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1">'+
         '<b>파일을 여기에 끌어다 놓거나 눌러서 고르십시오</b><span>PDF · 엑셀(.xlsx · .xls) · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운(.md) · 텍스트(.txt), 여러 개를 한 번에 놓아도 됩니다</span></label>'+
         '<p class="imp-priv">선택한 파일은 외부 서버로 전송되지 않고 현재 브라우저 안에서만 처리됩니다.</p><div id="impRv"></div></div>'+
       '<div class="imp-row" id="impPaste"><div class="left" id="impBtns"></div></div>'+
@@ -5643,28 +5675,29 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
       toast('PDF · 엑셀 · 워드 · PPT 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인하거나, 내용을 복사해 붙여넣어 주세요.',4600);
     }
     function handleFiles(fl){
-      var arr=[].slice.call(fl||[]); if(!arr.length) return;
+      var arr=[].slice.call(fl||[]).map(fixDocName); if(!arr.length) return;
       var legacy=arr.filter(function(f){ return /\.(doc|ppt)$/i.test(f.name); });
       var ok=arr.filter(function(f){ return /\.(pdf|xlsx|xls|csv|docx|pptx|md|txt)$/i.test(f.name); });
       if(legacy.length) toast('구버전 .doc · .ppt 파일은 직접 읽을 수 없어요. .docx · .pptx 또는 PDF로 저장해 올려 주세요.',3800);
       else if(ok.length<arr.length) toast('PDF · 엑셀 · CSV · 워드(.docx) · 파워포인트(.pptx) · 마크다운 · 텍스트 파일만 읽을 수 있어요.',2800);
       if(!ok.length) return;
+      toast('파일을 읽는 중… ('+ok.length+'개)',6000);
       if(tab!=='file'){ tab='file'; paintTab(); }
       RV.busy+=ok.length; renderReview();
       var chain=Promise.resolve(), failedCdn=false;
       ok.forEach(function(f){
         chain=chain.then(function(){ return readSource(f); }).then(function(src){ if(src) RV.srcs.push(src); }, function(err){
-          if(err&&err.cdn) failedCdn=true; else toast('읽지 못한 파일이 있어요: '+f.name,3000);
+          if(err&&err.cdn) failedCdn=true; else { try{ console.error(err); }catch(_){ } toast('읽지 못한 파일이 있어요: '+f.name+(err&&err.message?' · '+err.message:''),4600); }
         }).then(function(){ RV.busy=Math.max(0,RV.busy-1); if(impEl&&tab==='file') renderReview(); });
       });
-      chain.then(function(){ if(failedCdn&&impEl) cdnFail(); });
+      chain.then(function(){ if(failedCdn&&impEl) cdnFail(); }).catch(function(err){ RV.busy=0; if(impEl){ try{ renderReview(); }catch(_){ } } fileErr(err,'자료를 정리하지 못했어요'); });
     }
     function copyText(txt,okMsg){
       if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast(okMsg,3200); },function(){ tab='md'; paintTab(); ta.value=txt; ta.select(); toast('입력창에 채웠어요. 복사해서 쓰세요.',2800); });
       else { tab='md'; paintTab(); ta.value=txt; ta.select(); toast('입력창에 채웠어요. 복사해서 쓰세요.',2800); }
     }
     ta.addEventListener('input',preview);
-    fi.addEventListener('change',function(){ handleFiles(fi.files); fi.value=''; });
+    fi.addEventListener('change',function(){ var fs=[].slice.call(fi.files||[]); try{ handleFiles(fs); }catch(err){ RV.busy=0; fileErr(err); } fi.value=''; });
     function hasFiles(e){ var t=e.dataTransfer&&e.dataTransfer.types; return t&&[].indexOf.call(t,'Files')>-1; }
     impEl.addEventListener('dragover',function(e){ if(!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); if(tab!=='file'){ tab='file'; paintTab(); } drop.classList.add('drag'); });
     impEl.addEventListener('dragleave',function(e){ if(!impEl.contains(e.relatedTarget)) drop.classList.remove('drag'); });
@@ -5701,7 +5734,7 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
         }
         return;
       }
-      if(e.target.hasAttribute('data-igo')){
+      if(e.target.hasAttribute('data-igo')){ try{
         var list=parseCurrent();
         if(!list.length){ toast('만들 내용이 없어요. 파일을 끌어다 놓거나 내용을 먼저 붙여넣어 주세요.',2600); return; }
         var mode=e.target.getAttribute('data-igo')==='replace'?'replace':'append';
@@ -5739,11 +5772,15 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
         if(root.classList.contains('sp-open')) buildPanel();
         commit();
         toast(mode==='replace'?('새 덱 '+list.length+'장으로 바꿨습니다. ⌘/Ctrl+Z로 되돌릴 수 있습니다.'):(list.length+'장을 현재 슬라이드 뒤에 넣었습니다. ⌘/Ctrl+Z로 되돌릴 수 있습니다.'),3000);
-      }
+      }catch(err){ fileErr(err,'슬라이드를 만들지 못했어요'); } }
     });
     impEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeImport(); });
     paintTab();
   }
+  var DOC_EXT={'application/pdf':'pdf','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','application/vnd.ms-excel':'xls','text/csv':'csv',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','application/vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','text/markdown':'md','text/plain':'txt'};
+  function fixDocName(f){ if(!f||/\.[a-z0-9]{2,5}$/i.test(f.name||'')) return f; var ex=DOC_EXT[f.type]; if(!ex) return f;
+    try{ return new File([f],(f.name||'자료')+'.'+ex,{type:f.type}); }catch(_){ return f; } }
   function closeImport(){ if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; impFeed=null; }
   var RE_DOC=/\.(pdf|xlsx|xls|csv|docx|pptx|md|txt)$/i, gOver=null, gDepth=0;
   function dragHasDoc(e){
