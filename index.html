@@ -1058,6 +1058,30 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
 .recov button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
 @media (max-width:1100px){ html.tool .ins{left:auto!important;right:auto;transform:none;position:fixed;top:auto;bottom:12px;left:50%!important;transform:translateX(-50%);height:auto;padding:4px 8px;background:#fff;border:1px solid var(--n200);border-radius:12px!important} }
 </style>
+<style id="photo-ui">
+/* 사진: 전체 보기(잘림 없음) / 프레임 채우기 */
+.blk-img.fit-contain img,.ph-fig.fit-contain img,.fx.blk-img.fit-contain[data-ih] img{object-fit:contain!important}
+/* 크기 조절 중 크기 배지 */
+.blk-frame .sz{display:none;position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);font-size:13px;font-weight:800;color:#fff;background:var(--n900);
+  padding:4px 10px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.blk-frame.sizing .sz{display:block}
+/* 끌어다 놓기 안내 */
+.stage.drop-in::before{content:'여기에 놓으면 사진 추가';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;font-size:22px;font-weight:800;
+  color:#fff;background:var(--orange);padding:12px 26px;border-radius:999px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
+.stage.drop-in[data-drop="replace"]::before{content:'여기에 놓으면 사진 교체';background:var(--n900)}
+.stage img.drop-img{outline:4px solid var(--orange);outline-offset:-4px}
+/* 레이아웃 안 사진 선택 */
+html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px}
+/* 오른쪽 편집 도구: 사진 크기 */
+.insp .isz{display:flex;align-items:center;gap:8px;margin-top:6px}
+.insp .isz input[type=range]{flex:1;min-width:0;accent-color:var(--orange)}
+.insp .isz input[type=number]{width:58px;text-align:center;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);border-radius:6px;padding:6px 4px}
+.insp .isz em{font-style:normal;font-size:11.5px;color:var(--n500)}
+.insp .ig.c3{grid-template-columns:1fr 1fr 1fr}
+.ins [data-u="photo"]{display:inline-flex;align-items:center;gap:5px}
+/* 좁은 화면(1360px 이하): 위쪽 줄이 겹치지 않게 제목 칸·배경 글자·버튼 여백을 줄임 */
+@media (max-width:1360px){html.tool .docbar .db-title{width:96px!important;min-width:0!important} html.tool .ins [data-bgp]{font-size:0!important} html.tool .ins>button{padding-left:8px!important;padding-right:8px!important}}
+</style>
 <style id="page-size">@page{size:13.333in 7.5in;margin:0}</style>
 </head>
 <body>
@@ -1568,7 +1592,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
 <template id="tpl-photo-text" data-group="사진" data-name="사진 + 글">
 <section class="slide" data-label="사진 + 글">
   <div class="split r" style="--i:0">
-    <figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E더블클릭해서 사진 넣기%3C/text%3E%3C/svg%3E"></figure>
+    <figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E눌러서 사진 넣기%3C/text%3E%3C/svg%3E"></figure>
     <div><p class="sub">작은 라벨</p><h2>사진 옆에 <span class="hl">한 문장</span></h2><p class="lead">사진이 보여주는 것을 두세 줄로 설명합니다.</p></div>
   </div>
 </section>
@@ -1577,7 +1601,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
 <section class="slide" data-label="큰 사진">
   <p class="sub r" style="--i:0">작은 라벨</p>
   <h2 class="r" style="--i:1">사진으로 보는 <span class="hl">현장</span></h2>
-  <figure class="blk-img wide r" style="--i:2"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E더블클릭해서 사진 넣기%3C/text%3E%3C/svg%3E"></figure>
+  <figure class="blk-img wide r" style="--i:2"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E눌러서 사진 넣기%3C/text%3E%3C/svg%3E"></figure>
 </section>
 </template>
 <template id="tpl-photo-two" data-group="사진" data-name="사진 2장 비교">
@@ -1585,8 +1609,8 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
   <p class="sub r" style="--i:0">작은 라벨</p>
   <h2 class="r" style="--i:1">기존 방식과 <span class="hl">개선 방식</span>의 차이</h2>
   <div class="rail c2 r" style="--i:2">
-    <div><figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E더블클릭해서 사진 넣기%3C/text%3E%3C/svg%3E"></figure><p class="cap"><b>이전</b>설명 한 줄</p></div>
-    <div><figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E더블클릭해서 사진 넣기%3C/text%3E%3C/svg%3E"></figure><p class="cap"><b>이후</b>설명 한 줄</p></div>
+    <div><figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E눌러서 사진 넣기%3C/text%3E%3C/svg%3E"></figure><p class="cap"><b>이전</b>설명 한 줄</p></div>
+    <div><figure class="ph-fig"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23EDF1F5'/%3E%3Cpath d='M520 330h160l20 30h60a20 20 0 0 1 20 20v170a20 20 0 0 1-20 20H460a20 20 0 0 1-20-20V380a20 20 0 0 1 20-20h40z' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ccircle cx='600' cy='465' r='55' fill='none' stroke='%23B6C2CF' stroke-width='14'/%3E%3Ctext x='600' y='660' font-family='sans-serif' font-size='40' font-weight='700' fill='%238A99AB' text-anchor='middle'%3E눌러서 사진 넣기%3C/text%3E%3C/svg%3E"></figure><p class="cap"><b>이후</b>설명 한 줄</p></div>
   </div>
 </section>
 </template>
@@ -2223,6 +2247,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     if(!b||b.hasAttribute('data-gen-slide')||b.hasAttribute('data-gen')||b.classList.contains('blk-tools')) return null; return b;
   }
   function selectBlk(b){
+    if(typeof selFig!=='undefined'&&selFig&&(!b||!b.contains(selFig))){ selFig.classList.remove('fig-sel'); selFig=null; }
     if(selBlk) selBlk.classList.remove('blk-sel'); selBlk=b||null; if(selBlk) selBlk.classList.add('blk-sel'); placeTools();
   }
   function isOver(st){
@@ -2318,7 +2343,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
         var cv=document.createElement('canvas'); cv.width=o.naturalHeight; cv.height=o.naturalWidth; var g=cv.getContext('2d');
         g.translate(cv.width/2,cv.height/2); g.rotate(Math.PI/2); g.drawImage(o,-o.naturalWidth/2,-o.naturalHeight/2);
         im.onload=function(){ im.onload=null; if(--left===0) placeTools(); };
-        im.src=/^data:image\/png/.test(im.src)?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.9); }; o.src=im.src; });
+        im.src=/^data:image\/(png|webp)/.test(im.src)?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.9); }; o.src=im.src; });
   }
   function startDrag(h,e){
     var b=selBlk; if(!b) return; e.preventDefault(); e.stopPropagation();
@@ -2345,10 +2370,51 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
         var nk=Math.max(.3,Math.min(4,k0*(right2-r0.x)/r0.w)); b.setAttribute('data-z',nk.toFixed(3));
       }
       applyPos(b); posFrame(); guides(st,gx,gy);
+      if(h!=='mv'){ var rr=vrect(b,st); showSz(rr.w,rr.h); }
     }
     function up(){ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); guides(st,null,null);
-      root.classList.remove('dragging'); if(tools) tools.style.visibility=''; placeTools(); }
+      root.classList.remove('dragging'); hideSz(); if(tools) tools.style.visibility=''; placeTools(); }
     addEventListener('pointermove',mv); addEventListener('pointerup',up);
+  }
+  function showSz(w,h){ if(!frame) return; var z=frame.querySelector('.sz'); if(!z) return; frame.classList.add('sizing');
+    z.textContent=Math.round(w)+' × '+Math.round(h)+'px · '+Math.round(w/SW*100)+'%'; }
+  function hideSz(){ if(frame) frame.classList.remove('sizing'); }
+  /* ── 사진 크기 (오른쪽 편집 도구): 비율 유지 · 폭 % · 정렬 · 전체 보기/채우기 ── */
+  var PADX=96;
+  function imgBox(b){
+    var st=b.parentNode; freeze(st); var im=b.querySelector('img');
+    if(!b.hasAttribute('data-ih')||b.hasAttribute('data-z')){ var r=vrect(b,st), ir=im?vrect(im,st):r;
+      b.removeAttribute('data-z'); b.setAttribute('data-x',Math.round(r.x)); b.setAttribute('data-y',Math.round(r.y)); b.setAttribute('data-w',Math.round(r.w)); b.setAttribute('data-ih',Math.round(ir.h)); applyPos(b); }
+    return {st:st,im:im,x:+b.getAttribute('data-x')||0,y:+b.getAttribute('data-y')||0,w:+b.getAttribute('data-w')||1,h:+b.getAttribute('data-ih')||1};
+  }
+  function natRatio(im){ return (im&&im.naturalWidth)?im.naturalHeight/im.naturalWidth:0; }
+  function setImgSize(b,w,o){
+    o=o||{}; var q=imgBox(b), ratio=o.ratio||(q.h/q.w), maxH=SH-48; w=Math.max(40,Math.min(SW,w));
+    if(w*ratio>maxH){ var w2=maxH/ratio; if(o.x!=null&&o.x===PADX&&w>=SW-2*PADX) o.x=(SW-w2)/2; w=w2; }
+    var h=Math.max(30,Math.round(w*ratio));
+    var x=o.x!=null?o.x:(q.x+q.w/2-w/2); x=Math.max(0,Math.min(SW-w,x)); var y=Math.max(0,Math.min(q.y,SH-h));
+    b.setAttribute('data-x',Math.round(x)); b.setAttribute('data-y',Math.round(y)); b.setAttribute('data-w',Math.round(w)); b.setAttribute('data-ih',h); applyPos(b);
+  }
+  function imgPct(b){ var st=b.parentNode; return Math.round(vrect(b,st).w/SW*100); }
+  function photoOp(act){
+    var b=selBlk; if(!b) return;
+    if(act==='contain'||act==='cover'){ b.classList.toggle('fit-contain',act==='contain'); toast(act==='contain'?'전체 보기 · 사진이 잘리지 않아요':'프레임 채우기 · 넘치는 부분은 잘려요',1600); return placeTools(); }
+    var q=imgBox(b), cw=SW-2*PADX;
+    if(act==='s'||act==='m'||act==='l') setImgSize(b,SW*{s:.3,m:.5,l:.75}[act]);
+    else if(act==='fit') setImgSize(b,cw,{x:PADX});
+    else if(act==='orig'){ var nr=natRatio(q.im); if(nr) setImgSize(b,q.w,{ratio:nr,x:q.x}); }
+    else if(act==='al-l') setImgSize(b,q.w,{x:PADX});
+    else if(act==='al-c') setImgSize(b,q.w,{x:(SW-q.w)/2});
+    else if(act==='al-r') setImgSize(b,q.w,{x:SW-PADX-q.w});
+    placeTools();
+  }
+  function figOp(act){
+    var f=(selFig&&selFig.isConnected)?selFig:(selBlk&&selBlk.querySelector('.ph-fig')); if(!f) return;
+    if(act==='contain'||act==='cover') f.classList.toggle('fit-contain',act==='contain');
+    else if(act==='h0') f.style.removeProperty('--img-h');
+    else if(act==='img') return pickImage(function(src){ f.querySelector('img').src=src; placeTools(); });
+    else if(act==='rot') return rotateImgs(f);
+    placeTools();
   }
   /* 사진 크기: 모서리 = 비율 그대로 키우기/줄이기, 위·아래·좌·우 = 그쪽으로만 늘리기(넘치는 부분은 잘림) */
   function imgResize(h,e){
@@ -2366,9 +2432,10 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
       nw=Math.max(MIN,nw); nh=Math.max(MIN,nh);
       var nx=W?x0+(w0-nw):x0, ny=N?y0+(h0-nh):y0;
       b.setAttribute('data-x',Math.round(nx)); b.setAttribute('data-y',Math.round(ny)); b.setAttribute('data-w',Math.round(nw)); b.setAttribute('data-ih',Math.round(nh));
-      applyPos(b); posFrame();
+      applyPos(b); posFrame(); showSz(nw,nh);
     }
-    function up(){ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); root.classList.remove('dragging'); if(tools) tools.style.visibility=''; placeTools(); }
+    showSz(w0,h0);
+    function up(){ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); root.classList.remove('dragging'); hideSz(); if(tools) tools.style.visibility=''; placeTools(); }
     addEventListener('pointermove',mv); addEventListener('pointerup',up);
   }
   /* 칸(블록) 아무 곳이나 눌러 끌면 이동. 그냥 누르면 지금처럼 글자 고치기.
@@ -2421,7 +2488,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     var st=b.parentNode; st.appendChild(tools);
     if(!frame){ frame=document.createElement('div'); frame.className='blk-frame'; frame.setAttribute('data-gen',''); frame.setAttribute('contenteditable','false');
       frame.innerHTML='<span class="stem"></span><span class="h rot" data-h="rot" title="끌어서 회전 (15°씩 · Alt: 자유롭게)">'+ic('rot')+'</span><span class="deg"></span>'+
-        '<span class="h mv" data-h="mv" title="끌어서 이동 (Alt: 자석 끄기)">'+ic('move')+'</span><span class="h e" data-h="e" title="끌어서 폭 조절"></span><span class="h se" data-h="se" title="끌어서 크기 조절"></span>'+
+        '<span class="sz"></span><span class="h mv" data-h="mv" title="끌어서 이동 (Alt: 자석 끄기)">'+ic('move')+'</span><span class="h e" data-h="e" title="끌어서 폭 조절"></span><span class="h se" data-h="se" title="끌어서 크기 조절"></span>'+
         ['nw','n','ne','e2','se2','s','sw','w'].map(function(q){ return '<span class="h q '+q+'" data-h="'+q+'" title="'+(q.length===2&&q!=='e2'||q==='se2'?'끌어서 크기 조절 (비율 유지 · Shift: 자유롭게)':'끌어서 늘리기 · 넘치는 부분은 잘려요')+'"></span>'; }).join(''); }
     frame.classList.toggle('img',isI);
     st.appendChild(frame); posFrame();
@@ -2438,7 +2505,8 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     check:'<path d="M3 8.5l3 3 7-7"/>',
     dot:'<circle cx="8" cy="8" r="3" fill="currentColor"/>',
     warn:'<path d="M8 2.25l6 10.5H2z"/><path d="M8 6.5v3"/><path d="M8 11.25v.01"/>',
-    sync:'<path d="M13 8a5 5 0 0 1-8.9 3.1M3 8a5 5 0 0 1 8.9-3.1"/><path d="M12 1.9v3.1H8.9M4 14.1V11h3.1"/>'};
+    sync:'<path d="M13 8a5 5 0 0 1-8.9 3.1M3 8a5 5 0 0 1 8.9-3.1"/><path d="M12 1.9v3.1H8.9M4 14.1V11h3.1"/>',
+    img:'<rect x="2" y="2.75" width="12" height="10.5" rx="1.5"/><circle cx="5.75" cy="6.25" r="1.25"/><path d="M14 10.25l-3.25-3.25L3.5 13.25"/>'};
   function ic(n,c){ return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 16 16" aria-hidden="true">'+(ICP[n]||'')+'</svg>'; }
   function onTool(e){
     e.stopPropagation();
@@ -2498,8 +2566,8 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     if(act==='hero'&&row.parentNode===body) row.classList.toggle('hero');
     [].forEach.call(tb.querySelectorAll('th[style]'),function(th){ th.style.width=''; });
   }
-  function placeBlock(node){
-    var st=(selBlk&&selBlk.isConnected)?selBlk.parentNode:((slides[docIndex()]||slides[0]).querySelector('.stage'));
+  function placeBlock(node,st0){
+    var st=st0||((selBlk&&selBlk.isConnected)?selBlk.parentNode:((slides[docIndex()]||slides[0]).querySelector('.stage')));
     var ref=(selBlk&&selBlk.parentNode===st)?selBlk.nextSibling:st.querySelector(':scope > .brandfoot');
     var prev=(selBlk&&selBlk.parentNode===st)?vrect(selBlk,st):null;
     st.insertBefore(node,ref||null); node.closest('.slide').classList.add('in');
@@ -2510,48 +2578,103 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     if(k==='image') return pickImage(function(src){ placeBlock(imgBlock(src)); });
     for(var i=0;i<BLK.length;i++){ if(BLK[i][0]===k){ var h=BLK[i][2]; placeBlock(el(typeof h==='function'?h():h)); return; } }
   }
-  /* 사진 파일 읽기: 600KB 넘으면 긴 변 1600px JPEG로 줄여서 파일 안에 넣음 */
+  /* 사진 파일 읽기: 600KB 넘으면 긴 변 1600px로 줄여서 파일 안에 넣음.
+     투명한 부분이 있는 PNG · WebP(로고 · 도표)는 흰 배경 JPEG로 바꾸지 않고 PNG로 투명도 유지 */
+  function hasAlpha(im){
+    try{ var n=128, c=document.createElement('canvas'); c.width=n; c.height=n; var g=c.getContext('2d'); g.drawImage(im,0,0,n,n);
+      var d=g.getImageData(0,0,n,n).data; for(var i=3;i<d.length;i+=4){ if(d[i]<250) return true; } }catch(_){ }
+    return false;
+  }
   function readImage(f,cb){
     if(!f||!/^image\//.test(f.type)) return; var rd=new FileReader();
     rd.onload=function(){ var im=new Image(); im.onload=function(){
         if(f.size<600*1024||/svg|gif/.test(f.type)) return cb(rd.result);
+        var alpha=/png|webp/.test(f.type)&&hasAlpha(im);
         var k=Math.min(1,1600/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k);
-        var g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height); cb(cv.toDataURL('image/jpeg',.86));
-      }; im.src=rd.result; };
+        var g=cv.getContext('2d'); if(!alpha){ g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); } g.drawImage(im,0,0,cv.width,cv.height);
+        cb(alpha?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.86));
+      }; im.onerror=function(){ cb(rd.result); }; im.src=rd.result; };
     rd.readAsDataURL(f);
   }
-  function pickImage(cb){
-    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-    inp.onchange=function(){ readImage(inp.files[0],cb); };
+  function imgFiles(list){ return [].filter.call(list||[],function(x){ return x&&/^image\//.test(x.type); }); }
+  function pickImage(cb,multi){
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; if(multi) inp.multiple=true;
+    inp.onchange=function(){ if(multi) cb(imgFiles(inp.files)); else readImage(inp.files[0],cb); };
     inp.click();
   }
   function imgBlock(src){ return el('<figure class="blk-img r"><img alt="" src="'+src+'"></figure>'); }
+  /* 빈 사진 자리(템플릿의 회색 그림) */
+  function isPh(im){ var s0=(im&&im.getAttribute('src'))||''; return /^data:image\/svg\+xml/.test(s0)&&/사진(%20|\s)*넣기|%EC%82%AC%EC%A7%84/.test(s0); }
+  /* 레이아웃 안 사진(.ph-fig) 선택 */
+  var selFig=null;
+  function setFig(f){ if(f===selFig) return; if(selFig) selFig.classList.remove('fig-sel'); selFig=f||null; if(selFig) selFig.classList.add('fig-sel'); inspMode0=''; schedInsp(); }
+  /* 붙여넣기 · [사진] 버튼 · 끌어다 놓기가 같이 씀: 바꿀 사진이 있으면 첫 장은 그 사진을 바꾸고, 나머지는 순서대로 새 사진 블록 */
+  function imgTarget(){
+    if(selFig&&selFig.isConnected) return selFig.querySelector('img');
+    if(selBlk&&selBlk.isConnected&&selBlk.classList.contains('blk-img')) return selBlk.querySelector('img');
+    return null;
+  }
+  function putImgs(files,im,o){
+    files=imgFiles(files); if(!files.length) return false; o=o||{};
+    if(!edit) toggleEdit(true);
+    var st=o.st||null; if(!st&&!im&&selBlk&&selBlk.isConnected&&selBlk.closest('.slide')!==curSlide()) selectBlk(null);
+    if(st&&selBlk&&selBlk.parentNode!==st) selectBlk(null);
+    var i=0, added=0, replaced=0;
+    (function next(){
+      if(i>=files.length){ commit(); toast(replaced&&!added?'사진을 바꿨어요':(replaced?'사진을 바꾸고 '+added+'장 더 넣었어요':(added>1?'사진 '+added+'장을 넣었어요':'사진을 넣었어요')),1600); return; }
+      var f=files[i++];
+      readImage(f,function(src){
+        if(im&&!replaced){ im.src=src; replaced=1; placeTools(); return next(); }
+        var node=imgBlock(src); placeBlock(node,st);
+        var s2=node.parentNode;
+        if(s2.classList.contains('free')&&o.dx!=null){ node.setAttribute('data-x',Math.round(Math.max(0,Math.min(SW-400,o.dx-200+added*24)))); node.setAttribute('data-y',Math.round(Math.max(0,o.dy-120+added*24))); node.setAttribute('data-w',400); applyPos(node); placeTools(); }
+        added++; next();
+      });
+    })();
+    return true;
+  }
+  function photoBtn(){ if(!edit) toggleEdit(true); pickImage(function(fs){ putImgs(fs,null); },true); }
   /* 차트 더블클릭 = 데이터 편집 */
   deck.addEventListener('dblclick',function(e){
     if(!edit) return; var c=e.target.closest&&e.target.closest('[data-block="chart"]'); if(!c||!deck.contains(c)) return;
     e.preventDefault(); e.stopPropagation(); if(selBlk!==c) selectBlk(c); chartEditor(c);
   });
-  /* 사진 더블클릭 = 바꾸기 */
+  /* 사진 더블클릭 = 바꾸기 (빈 사진 자리는 한 번 클릭으로) */
   deck.addEventListener('dblclick',function(e){
-    if(!edit) return; var im=e.target.closest&&e.target.closest('img'); if(!im||!deck.contains(im)) return;
+    if(!edit) return; var im=e.target.closest&&e.target.closest('img'); if(!im||!deck.contains(im)||isPh(im)) return;
     e.preventDefault(); pickImage(function(src){ im.src=src; placeTools(); });
   });
-  /* 사진 파일을 슬라이드로 끌어다 놓기 (편집이 꺼져 있으면 켜짐) */
+  var downAt=null;
+  deck.addEventListener('pointerdown',function(e){ downAt=[e.clientX,e.clientY]; },true);
+  deck.addEventListener('click',function(e){
+    if(!edit) return; var im=e.target.closest&&e.target.closest('img'); if(!im||!deck.contains(im)||!isPh(im)) return;
+    if(downAt&&Math.abs(e.clientX-downAt[0])+Math.abs(e.clientY-downAt[1])>5) return;
+    pickImage(function(src){ im.src=src; placeTools(); toast('사진을 넣었어요',1400); });
+  });
+  /* 사진 파일을 슬라이드로 끌어다 놓기 (편집이 꺼져 있으면 켜짐) · 놓을 곳에 '추가 / 교체' 안내 */
   function hasFile(e){ var t=e.dataTransfer&&e.dataTransfer.types; return t&&[].indexOf.call(t,'Files')>-1; }
+  function clearDrop(keep){
+    [].forEach.call(deck.querySelectorAll('.stage.drop-in'),function(x){ if(x!==keep){ x.classList.remove('drop-in'); x.removeAttribute('data-drop'); } });
+    [].forEach.call(deck.querySelectorAll('img.drop-img'),function(x){ x.classList.remove('drop-img'); });
+  }
   deck.addEventListener('dragover',function(e){ if(!hasFile(e)) return; e.preventDefault(); var st=e.target.closest&&e.target.closest('.stage');
-    [].forEach.call(deck.querySelectorAll('.stage.drop-in'),function(x){ if(x!==st) x.classList.remove('drop-in'); }); if(st) st.classList.add('drop-in'); });
-  deck.addEventListener('dragleave',function(e){ var st=e.target.closest&&e.target.closest('.stage'); if(st&&!st.contains(e.relatedTarget)) st.classList.remove('drop-in'); });
+    clearDrop(st); if(!st) return; var im=e.target.closest('img'); if(im&&!st.contains(im)) im=null;
+    st.classList.add('drop-in'); st.setAttribute('data-drop',im?'replace':'add'); if(im) im.classList.add('drop-img'); });
+  deck.addEventListener('dragleave',function(e){ var st=e.target.closest&&e.target.closest('.stage'); if(st&&!st.contains(e.relatedTarget)){ st.classList.remove('drop-in'); st.removeAttribute('data-drop'); [].forEach.call(st.querySelectorAll('img.drop-img'),function(x){ x.classList.remove('drop-img'); }); } });
   deck.addEventListener('drop',function(e){
     if(!hasFile(e)) return; e.preventDefault();
-    var st=e.target.closest&&e.target.closest('.stage'); [].forEach.call(deck.querySelectorAll('.stage.drop-in'),function(x){ x.classList.remove('drop-in'); });
-    var f=[].filter.call(e.dataTransfer.files,function(x){ return /^image\//.test(x.type); })[0]; if(!f||!st) return;
-    if(!edit) toggleEdit(true);
-    var im=e.target.closest('img'); if(im&&st.contains(im)) return readImage(f,function(src){ im.src=src; });
-    var s0=scaleOf(st), q=st.getBoundingClientRect(), dx=(e.clientX-q.left)/s0, dy=(e.clientY-q.top)/s0;
-    readImage(f,function(src){
-      var node=imgBlock(src); selectBlk(null); placeBlock(node);
-      if(st.classList.contains('free')){ node.setAttribute('data-x',Math.round(dx-200)); node.setAttribute('data-y',Math.round(dy-120)); node.setAttribute('data-w',400); applyPos(node); placeTools(); }
-    });
+    var st=e.target.closest&&e.target.closest('.stage'); clearDrop(null);
+    var fs=imgFiles(e.dataTransfer.files); if(!fs.length||!st) return;
+    var im=e.target.closest('img'); if(im&&!st.contains(im)) im=null;
+    var s0=scaleOf(st), q=st.getBoundingClientRect();
+    putImgs(fs,im,{st:st,dx:(e.clientX-q.left)/s0,dy:(e.clientY-q.top)/s0});
+  });
+  /* 편집 중 ⌘/Ctrl+V: 슬라이드 안에 커서가 없어도 복사한 사진·스크린샷을 지금 보고 있는 장에 넣음 */
+  document.addEventListener('paste',function(e){
+    if(!TOOL||!edit||e.defaultPrevented) return; var t=e.target;
+    if(t&&t.closest&&(deck.contains(t)||t.closest('input,textarea,select,[contenteditable="true"],.cm-back,.cm,.sp'))) return;
+    var cd=e.clipboardData||window.clipboardData, fs=imgFiles(cd&&cd.files); if(!fs.length) return;
+    e.preventDefault(); putImgs(fs,imgTarget());
   });
   /* ── 차트 편집 창: 엑셀 같은 표에 바로 입력 · 그림으로 종류 선택 · ★로 강조 · 붙여넣기 한 번에 ── */
   var CT=[['bar','막대','<rect x="3" y="10" width="4" height="8"/><rect x="10" y="6" width="4" height="12"/><rect x="17" y="3" width="4" height="15"/>'],
@@ -2709,12 +2832,13 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     ins=document.createElement('div'); ins.className='ins'; ins.setAttribute('data-gen','');
     ins.innerHTML='<button type="button" data-u="undo" title="되돌리기 (⌘/Ctrl+Z)" aria-label="되돌리기">'+ic('undo')+'</button><button type="button" data-u="redo" title="다시 실행 (⌘/Ctrl+Shift+Z)" aria-label="다시 실행">'+ic('redo')+'</button>'+
       '<span class="sep"></span><button type="button" data-pop="page" aria-expanded="false">+ 장 추가</button><button type="button" data-pop="blk" aria-expanded="false" title="블록 삽입">+ 블록</button>'+
+      '<button type="button" data-u="photo" title="사진 넣기 · 여러 장도 한 번에 (⌘/Ctrl+V로 붙여넣기도 돼요)">'+ic('img')+'사진</button>'+
       '<span class="sep"></span><button type="button" data-bgp title="지금 보고 있는 장의 배경색"><span class="bgdot"></span>배경</button>';
     gal=document.createElement('div'); gal.className='gal-pop'; gal.setAttribute('data-gen',''); gal.innerHTML='<p class="pop-t">장 추가 · 마우스를 올리면 미리보기</p>'+galleryHTML();
     blkPop=document.createElement('div'); blkPop.className='gal-pop'; blkPop.setAttribute('data-gen','');
     blkPop.innerHTML='<p class="pop-t">블록 삽입 · 선택한 블록 아래(없으면 지금 장 맨 아래)에 들어갑니다</p>'+blockMenuHTML();
     [ins,gal,blkPop].forEach(function(n){ n.addEventListener('mousedown',function(e){ if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); }); });
-    ins.addEventListener('click',function(e){ var u=e.target.closest('[data-u]'); if(u){ closePops(); return u.getAttribute('data-u')==='undo'?undo():redo(); }
+    ins.addEventListener('click',function(e){ var u=e.target.closest('[data-u]'); if(u){ closePops(); var uu=u.getAttribute('data-u'); if(uu==='photo') return photoBtn(); return uu==='undo'?undo():redo(); }
       var bgb=e.target.closest('[data-bgp]'); if(bgb){ closePops(); return openBgPop(bgb); }
       var b=e.target.closest('[data-pop]'); if(!b) return; if(b.getAttribute('data-pop')==='page') refreshGal(); togglePop(b.getAttribute('data-pop')==='page'?gal:blkPop,b); });
     gal.addEventListener('click',function(e){ var b=e.target.closest('[data-add]'); if(b) addFromTpl(b.getAttribute('data-add')); });
@@ -2726,13 +2850,14 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     if(!edit||e.target.closest('.blk-tools')) return;
     var c=e.target.closest('td,th'); if(c) lastCell=c;
     var b=blockOf(e.target); if(b!==selBlk) selectBlk(b);
+    var fg=e.target.closest&&e.target.closest('.ph-fig'); setFig(fg&&deck.contains(fg)?fg:null);
     closePops();
   });
   /* 붙여넣기: 서식 없이 글자만. 표 칸에 엑셀 여러 칸을 붙이면 그 칸부터 채움 */
   deck.addEventListener('paste',function(e){
     if(!edit) return; var cd=e.clipboardData||window.clipboardData; if(!cd) return;
-    var pf=[].filter.call(cd.files||[],function(x){ return /^image\//.test(x.type); })[0];
-    if(pf){ e.preventDefault(); var pim=e.target.closest&&e.target.closest('img'); return readImage(pf,function(src){ if(pim) pim.src=src; else placeBlock(imgBlock(src)); }); }
+    var pfs=imgFiles(cd.files);
+    if(pfs.length){ e.preventDefault(); var pim=e.target.closest&&e.target.closest('img'); return putImgs(pfs,pim||imgTarget()); }
     var txt=cd.getData('text/plain'); e.preventDefault();
     var cell=e.target.closest&&e.target.closest('td,th'), tb=cell&&cell.closest('table');
     if(tb&&/\t|\n/.test(txt.trim())){
@@ -3312,7 +3437,9 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     [].forEach.call(cl.querySelectorAll('.stage'),function(st){ var s=st.parentNode; while(st.firstChild) s.insertBefore(st.firstChild,st); s.removeChild(st); });
     [].forEach.call(cl.querySelectorAll('[contenteditable],[spellcheck],[title]'),function(n){ n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); if(n.hasAttribute('data-k')) n.removeAttribute('title'); });
     [].forEach.call(cl.querySelectorAll('.slide'),function(s){ s.classList.remove('in','cur','edcur'); s.removeAttribute('hidden'); });
-    [].forEach.call(cl.querySelectorAll('.blk-sel,.stage.over,.csel'),function(n){ n.classList.remove('blk-sel','over','csel'); });
+    [].forEach.call(cl.querySelectorAll('.blk-sel,.stage.over,.csel,.fig-sel,.drop-in,.drop-img,[data-drop]'),function(n){ n.classList.remove('blk-sel','over','csel','fig-sel','drop-in','drop-img'); n.removeAttribute('data-drop'); });
+    /* 완성본: 빈 사진 자리의 '눌러서 사진 넣기' 안내 글자는 지움 (회색 자리만 남김) */
+    if(final) [].forEach.call(cl.querySelectorAll('img'),function(im){ if(isPh(im)) im.setAttribute('src',im.getAttribute('src').replace(/%3Ctext[\s\S]*?%3C\/text%3E/g,'')); });
     cl.querySelector('.navdots').innerHTML=''; var spc=cl.querySelector('#sp'); if(spc) spc.innerHTML='';
     cl.removeAttribute('class'); cl.removeAttribute('style');
     [].forEach.call(cl.querySelectorAll('.toolbar [aria-pressed]'),function(b){ b.setAttribute('aria-pressed','false'); });
@@ -3465,7 +3592,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     var c=sec.cloneNode(true); c.removeAttribute('id'); c.classList.add('in'); c.classList.remove('cur','edcur'); c.removeAttribute('hidden');
     [].forEach.call(c.querySelectorAll('.blk-tools,.blk-frame,.guide,[data-gen]'),function(x){ x.parentNode.removeChild(x); });
     [].forEach.call(c.querySelectorAll('[id],[contenteditable],[spellcheck]'),function(x){ x.removeAttribute('id'); x.removeAttribute('contenteditable'); x.removeAttribute('spellcheck'); });
-    [].forEach.call(c.querySelectorAll('.blk-sel,.csel,.over'),function(x){ x.classList.remove('blk-sel','csel','over'); });
+    [].forEach.call(c.querySelectorAll('.blk-sel,.csel,.over,.fig-sel,.drop-in,.drop-img,[data-drop]'),function(x){ x.classList.remove('blk-sel','csel','over','fig-sel','drop-in','drop-img'); x.removeAttribute('data-drop'); });
     return c;
   }
   function plainSlide(sec){ /* 저장 · 보관용: 스테이지 껍데기와 자동 생성 요소 제거 */
@@ -3673,7 +3800,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
   }
   function B2(a,l,cls,tt){ return '<button type="button" data-i="'+a+'"'+(cls?' class="'+cls+'"':'')+(tt?' title="'+tt+'"':'')+'>'+l+'</button>'; }
   function paintInsp(){
-    if(!insp||!edit) return; var m=curMode(), sec=curSlide(), key=m+':'+(sec?sec.id:'')+':'+(selBlk&&selBlk.isConnected?blocksOf(selBlk.parentNode).indexOf(selBlk):'')+':'+csCells.length;
+    if(!insp||!edit) return; var m=curMode(), sec=curSlide(), key=m+':'+(sec?sec.id:'')+':'+(selBlk&&selBlk.isConnected?blocksOf(selBlk.parentNode).indexOf(selBlk):'')+':'+csCells.length+':'+(selFig&&selBlk&&selBlk.contains(selFig)?[].indexOf.call(selBlk.querySelectorAll('.ph-fig'),selFig):'');
     if(insp.contains(document.activeElement)&&key===inspMode0) return; inspMode0=key;
     var h='';
     if(m==='text'){ var cs=curStyle(), k=cs?fontKeyOf(cs.fontFamily):'';
@@ -3691,7 +3818,19 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
       if(isC){ var sp0={}; try{ sp0=JSON.parse(b.getAttribute('data-spec')); }catch(_){}
         h+=B2('a:data','데이터 편집','hl wide')+'<p class="il">차트 종류</p><div class="ity">'+CT.map(function(t){ return '<button type="button" data-cty="'+t[0]+'" class="'+(sp0.type===t[0]?'on':'')+'" title="'+t[1]+'"><svg viewBox="0 0 24 21" fill="currentColor">'+t[2]+'</svg></button>'; }).join('')+'</div>'; }
       if(isT) h+='<p class="il">표</p><div class="ig">'+B2('a:r+','+ 행')+B2('a:r-','− 행')+B2('a:c+','+ 열')+B2('a:c-','− 열')+B2('a:tstyle','표 모양')+B2('a:pbar','% 막대')+B2('a:tcolor','색')+B2('a:hero','행 강조')+'</div><p class="ih">칸을 끌어 선택하면 칸 서식을, 경계선을 끌면 칸 크기를 바꿔요</p>';
-      if(isI||hasImg) h+='<p class="il">사진</p><div class="ig">'+(isI?B2('a:img','사진 바꾸기')+B2('a:imgs','크기'):'')+B2('a:rot90','90° 회전')+(+b.getAttribute('data-r')?B2('a:rot0','회전 초기화'):'')+'</div>';
+      if(isI){ var pc=imgPct(b), ct=b.classList.contains('fit-contain');
+        h+='<p class="il">사진 크기 <em>슬라이드 폭 대비</em></p><div class="isz"><input type="range" min="10" max="100" step="1" data-ii="ipct" value="'+pc+'" aria-label="사진 크기"><input type="number" min="10" max="100" data-ii="ipct" value="'+pc+'" aria-label="사진 크기 %"><em>%</em></div>'+
+          '<div class="ig c3">'+B2('p:s','작게')+B2('p:m','보통')+B2('p:l','크게')+'</div><div class="ig" style="margin-top:6px">'+B2('p:fit','폭 맞춤','','양옆 여백까지 꽉 채워요')+B2('p:orig','원본 비율','','잘린 부분 없이 사진 원래 비율로')+'</div>'+
+          '<p class="il">표시 방식</p><div class="ig">'+B2('p:contain','전체 보기',ct?'on':'','잘림 없이 사진 전체를 보여줘요 (차트 · 표 캡처)')+B2('p:cover','프레임 채우기',ct?'':'on','틀을 꽉 채우고 넘치는 부분은 잘려요')+'</div>'+
+          '<p class="il">가로 정렬</p><div class="ig c3">'+B2('p:al-l','왼쪽')+B2('p:al-c','가운데')+B2('p:al-r','오른쪽')+'</div>'+
+          '<p class="il">사진</p><div class="ig">'+B2('a:img','사진 바꾸기')+B2('a:rot90','90° 회전')+(+b.getAttribute('data-r')?B2('a:rot0','회전 초기화'):'')+'</div>'+
+          '<p class="ih">모서리 손잡이: 비율 그대로 · Shift: 자유롭게 · 변 손잡이: 잘라서 틀 조절</p>'; }
+      else if(b.querySelector('.ph-fig')){ var fg=(selFig&&b.contains(selFig))?selFig:b.querySelector('.ph-fig'), fim=fg.querySelector('img'), fh=Math.round(fim?vrect(fim,b.parentNode).h:300), fct=fg.classList.contains('fit-contain');
+        h+='<p class="il">사진'+(b.querySelectorAll('.ph-fig').length>1?' <em>'+(selFig&&b.contains(selFig)?'고른 사진':'첫 사진 · 사진을 눌러 고르세요')+'</em>':'')+'</p>'+
+          '<p class="il">높이</p><div class="isz"><input type="range" min="120" max="560" step="10" data-ii="fh" value="'+fh+'" aria-label="사진 높이"><input type="number" min="120" max="560" step="10" data-ii="fh" value="'+fh+'" aria-label="사진 높이 px"><em>px</em></div>'+
+          '<p class="il">표시 방식</p><div class="ig">'+B2('f:contain','전체 보기',fct?'on':'','잘림 없이 사진 전체를 보여줘요')+B2('f:cover','프레임 채우기',fct?'':'on','틀을 꽉 채우고 넘치는 부분은 잘려요')+'</div>'+
+          '<div class="ig" style="margin-top:6px">'+B2('f:img','사진 바꾸기')+B2('f:rot','90° 회전')+B2('f:h0','높이 초기화')+'</div>'; }
+      else if(hasImg) h+='<p class="il">사진</p><div class="ig">'+B2('a:rot90','90° 회전')+(+b.getAttribute('data-r')?B2('a:rot0','회전 초기화'):'')+'</div>';
       h+='<p class="il">배치</p><div class="ig">'+B2('a:up','위로')+B2('a:down','아래로')+B2('a:dup','복제')+B2('a:del','삭제','del')+(b.parentNode.classList.contains('free')?B2('a:flow','정렬 초기화'):'')+'</div>'+
         '<p class="il">글꼴</p><button type="button" class="ifont" data-i="bfont"><span>'+esc(b.getAttribute('data-font')?fontName(b.getAttribute('data-font')):'기본')+'</span> ▾</button>'+
         '<p class="ih">이동 · 크기 · 회전은 블록 둘레의 손잡이로</p>';
@@ -3716,6 +3855,8 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     if(b.hasAttribute('data-cty')&&selBlk){ var sp=JSON.parse(selBlk.getAttribute('data-spec')); sp.type=b.getAttribute('data-cty'); if(sp.type==='progress'&&!sp.max) sp.max=100;
       selBlk.setAttribute('data-spec',JSON.stringify(sp)); renderBlocks(selBlk.parentNode); placeTools(); inspMode0=''; return paintInsp(); }
     if(a.indexOf('a:')===0){ tb(a.slice(2),b); inspMode0=''; return schedInsp(); }
+    if(a.indexOf('p:')===0){ photoOp(a.slice(2)); inspMode0=''; return schedInsp(); }
+    if(a.indexOf('f:')===0){ figOp(a.slice(2)); inspMode0=''; return schedInsp(); }
     if(a.indexOf('t:')===0){ var x=tPop&&tPop.querySelector('[data-t="'+a.slice(2)+'"]'); if(x) x.click(); inspMode0=''; return schedInsp(); }
     if(a==='font'){ var cs=curStyle(); return fontPop(b,fontKeyOf(cs&&cs.fontFamily),function(k){ styleSel('font-family',k?fontStack(k):''); inspMode0=''; paintInsp(); },true); }
     if(a==='bfont'){ var tbn=tools&&tools.querySelector('[data-a="font"]'); return fontPop(b,selBlk.getAttribute('data-font')||'',function(k){ var b2=selBlk;
@@ -3734,6 +3875,10 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     var t=e.target, k=t.getAttribute('data-ii'), sec=curSlide(); if(!k) return;
     if(k==='color') return styleSel('color',t.value);
     if(k==='sz'){ var v=+t.value; if(v>=6) styleSel('font-size',ptPx(v)); return; }
+    if(k==='ipct'&&selBlk&&selBlk.classList.contains('blk-img')){ var pv=+t.value; if(!(pv>=10)) return; pv=Math.min(100,pv);
+      setImgSize(selBlk,SW*pv/100); posFrame(); [].forEach.call(insp.querySelectorAll('[data-ii="ipct"]'),function(x){ if(x!==t) x.value=pv; }); clearTimeout(typingT); typingT=setTimeout(function(){ placeTools(); },500); return; }
+    if(k==='fh'&&selBlk){ var fv=+t.value, f2=(selFig&&selBlk.contains(selFig))?selFig:selBlk.querySelector('.ph-fig'); if(!f2||!(fv>=60)) return; fv=Math.min(800,fv);
+      f2.style.setProperty('--img-h',fv+'px'); posFrame(); checkOver(); [].forEach.call(insp.querySelectorAll('[data-ii="fh"]'),function(x){ if(x!==t) x.value=fv; }); clearTimeout(typingT); typingT=setTimeout(function(){ placeTools(); },500); return; }
     var idx=-1; for(var q=0;q<CFG.slides.length;q++){ if(CFG.slides[q].id===(sec||{}).id){ idx=q; break; } } if(idx<0) return;
     if(k==='step'){ CFG.slides[idx].step=t.value; clearTimeout(thumbT); var ae=document.activeElement; refresh(); if(ae&&ae.isConnected) ae.focus(); return; }
     if(k==='notes'){ CFG.slides[idx].notes=t.value; clearTimeout(typingT); typingT=setTimeout(commit,600); }
@@ -3808,11 +3953,12 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
       '<details><summary>장 배경색</summary><ul><li>[편집] → 위쪽 바의 <b>[배경]</b>: 지금 보고 있는 장의 배경색을 골라요. 견본 · [직접] · [기본으로].</li>'+
       '<li>[모든 장에 적용]에 체크하면 모든 장이 한꺼번에 바뀌어요. 어두운 색을 고르면 글자가 자동으로 흰색이 돼요.</li></ul></details>'+
       '<details><summary>사진 넣기</summary><ul><li>사진 파일을 슬라이드 위로 <b>끌어다 놓으면</b> 바로 들어가요. 편집이 꺼져 있으면 자동으로 켜져요.</li>'+
-      '<li>복사한 사진은 편집 중에 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd>로 붙여넣어요.</li>'+
-      '<li>[+ 블록 > 사진]으로 파일을 골라도 돼요.</li>'+
-      '<li>사진을 <b>더블클릭</b>하면 다른 사진으로 바꿔요. 사진 위에 파일을 놓아도 바뀌어요.</li>'+
+      '<li>복사한 사진·스크린샷은 편집 중에 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd>만 누르면 지금 보고 있는 장에 들어가요. 사진을 골라 둔 상태면 그 사진이 바뀌어요.</li>'+
+      '<li>위쪽 [사진] 버튼으로 파일을 골라요. 여러 장을 고르면 순서대로 들어가요.</li>'+
+      '<li>빈 사진 자리는 <b>한 번</b> 눌러서, 넣은 사진은 <b>더블클릭</b>해서 바꿔요. 사진 위에 파일을 놓아도 바뀌어요.</li>'+
+      '<li>크기: 모서리 손잡이는 비율 그대로(Shift: 자유롭게), 변 손잡이는 잘라서 틀을 조절해요. 오른쪽 편집 도구에서 크기(%) · 전체 보기/프레임 채우기 · 가로 정렬을 바꿔요.</li>'+
       '<li>[+ 장 추가 > 사진]에 사진 + 글, 큰 사진, 사진 2장 비교 레이아웃이 있어요.</li>'+
-      '<li>큰 사진은 자동으로 줄여서 넣어요(긴 변 1600px). 그래도 많이 넣으면 파일이 커져요.</li></ul></details>'+
+      '<li>큰 사진은 자동으로 줄여서 넣어요(긴 변 1600px). 투명 배경 PNG(로고 · 도표)는 투명한 그대로 넣어요. 그래도 많이 넣으면 파일이 커져요.</li></ul></details>'+
       '<details><summary>글꼴</summary><ul><li>[설정 > 표시]에서 제목 글꼴과 본문 글꼴을 따로 골라요.</li>'+
       '<li>글꼴은 이름 대신 <b>견본 글자</b>를 보고 골라요. 흐리게 보이는 글꼴은 이 PC에 없는 글꼴이에요.</li>'+
       '<li>블록 하나만 바꾸려면 블록을 누르고 도구 막대의 [글꼴: 기본]을, 글자 몇 개만 바꾸려면 드래그해서 서식 막대의 글꼴을 쓰세요.</li>'+
@@ -3889,7 +4035,7 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
     var c=deck.cloneNode(true);
     [].forEach.call(c.querySelectorAll('[data-gen],[data-gen-slide]'),function(n){ n.parentNode.removeChild(n); });
     [].forEach.call(c.querySelectorAll('[contenteditable],[spellcheck]'),function(n){ n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
-    [].forEach.call(c.querySelectorAll('.blk-sel,.over,.drop-in,.in,.cur,.csel,.edcur'),function(n){ n.classList.remove('blk-sel','over','drop-in','in','cur','csel','edcur'); });
+    [].forEach.call(c.querySelectorAll('.blk-sel,.over,.drop-in,.in,.cur,.csel,.edcur,.fig-sel,.drop-img,[data-drop]'),function(n){ n.classList.remove('blk-sel','over','drop-in','in','cur','csel','edcur','fig-sel','drop-img'); n.removeAttribute('data-drop'); });
     [].forEach.call(c.querySelectorAll('[data-k][title],[hidden],[data-step]'),function(n){ n.removeAttribute('title'); n.removeAttribute('hidden'); n.removeAttribute('data-step'); });
     return c.innerHTML+'\u0000'+JSON.stringify(CFG)+'\u0000'+document.getElementById('userfont').textContent.length;
   }
