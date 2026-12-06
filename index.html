@@ -1187,6 +1187,18 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
   html.edit.ip-ov .ip-grip::before{content:'›'!important}
 }
 </style>
+<style id="v34-md">
+/* 한글 제목: 조사 · 단위가 다음 줄로 찢어지지 않게 */
+h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+.contact .tel:empty{display:none}
+.contact .who span[data-k]{display:block}
+/* PDF: 장마다 정확히 한 쪽 (헤더 여백 · 넘친 바닥글이 다음 쪽으로 밀리지 않게) */
+@media print{
+  html,body,html.tool body,html.tool:not(.pm) body{padding:0!important;margin:0!important;height:auto!important}
+  .slide,html.tool:not(.pm) .slide{height:var(--sh)!important;min-height:0!important;max-height:var(--sh)!important;overflow:hidden!important;
+    break-inside:avoid;page-break-inside:avoid;margin:0!important;box-sizing:border-box}
+}
+</style>
 <style id="page-size">@page{size:13.333in 7.5in;margin:0}</style>
 </head>
 <body>
@@ -2429,9 +2441,18 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
     return rows.map(function(r){ return r.join('\t'); }).join('\n');
   }
   /* 45%, 1.2억처럼 단위를 붙여 적으면 숫자는 계산에, 적은 글자는 그대로 표시에 씀 */
+  /* 차트 첫 줄이 '변동지출 230'처럼 데이터면 true (항목 · 구분 같은 머리말이나 연도 머리줄이면 false) */
+  function firstIsData(r){
+    if(!r||r.length<2) return false; var a=String(r[0]||'').trim(), b=String(r[1]||'').trim();
+    if(!a||/^(항목|구분|분류|이름|라벨|내용|연도|년도|기간|label|name|item|category|year)$/i.test(a)) return false;
+    if(r.length>2&&r.slice(1).every(function(x){ return /^(19|20)\d{2}(년)?$/.test(String(x).trim()); })) return false;
+    return /^[+\-−]?[₩￦$]?\s*[\d,]*\.?\d+\s*[^\d\s]{0,4}$/.test(b);
+  }
   function tsvData(txt){
     var lines=txt.split(/\r?\n/).filter(function(l){ return l.trim(); }); if(!lines.length) return {labels:[],series:[]};
-    var sep=lines[0].indexOf('\t')>-1?'\t':',', rows=lines.map(function(l){ return l.split(sep).map(function(c){ return c.trim(); }); }), head=rows.shift();
+    var sep=lines[0].indexOf('\t')>-1?'\t':',', rows=lines.map(function(l){ return l.split(sep).map(function(c){ return c.trim(); }); }), head;
+    if(firstIsData(rows[0])) head=['항목'].concat(rows[0].slice(1).map(function(_,k){ return rows[0].length>2?'계열 '+(k+1):'값'; }));
+    else head=rows.shift();
     if(head.length<2) head=['항목','값'];
     return {labels:rows.map(function(r){ return r[0]; }), series:head.slice(1).map(function(nm,k){
       var raw=[], has=false, vals=rows.map(function(r){ var s=String(r[k+1]||''); var x=parseFloat(s.replace(/[^0-9.\-]/g,''))||0;
@@ -4452,6 +4473,9 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
     s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
     return s;
   }
+  /* 제목 안 **강조** → 오렌지 포인트 (표지 · 간지 h1은 .o, 본문 h2는 .hl) */
+  function mdTitle(s,cls){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<span class="'+cls+'">$1</span>').replace(/\s*(?:\\n|&lt;br&gt;)\s*/g,'<br>'); }
+  var CONTACT_HTML='<div class="contact r"><p class="who"><span data-k="branch"></span><b data-k="planner"></b></p><p class="tel" data-k="phone"></p></div>';
   function isNumCell(s){
     return /^[\s+\-₩￦]*[\d,]+(?:\.\d+)?\s*(?:원|만원|억원|%|건|년|세|회|배)?\s*$/.test(String(s||''));
   }
@@ -4476,7 +4500,7 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
 
     var out=[];
     chunks.forEach(function(blk, idx){
-      var title='', sub='', step='', notes=[], isCover=false, isDark=false, bodyParts=[], i=0;
+      var title='', sub='', step='', notes=[], isCover=false, isDark=false, bodyParts=[], i=0, wantContact=/연락처/.test(blk.join('\n'));
       while(i<blk.length){
         var ln=blk[i], tr=ln.trim();
         if(!tr){ i++; continue; }
@@ -4503,15 +4527,21 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
           i++; var clines=[];
           while(i<blk.length && !/^```/.test(blk[i].trim())){ clines.push(blk[i]); i++; }
           i++;
-          var ctype='bar', dataLines=[];
+          var ctype='bar', dataLines=[], chi=-1;
           clines.forEach(function(cl){
-            var mt=/^type\s*:\s*(bar|hbar|line|area|donut|pie|progress|stack)/i.exec(cl.trim());
+            var mt=/^type\s*:\s*(bar|hbar|line|area|donut|pie|progress|stack)/i.exec(cl.trim()), mh=/^hi\s*:\s*(\d+)\s*$/i.exec(cl.trim());
             if(mt) ctype=mt[1].toLowerCase();
+            else if(mh) chi=+mh[1];
             else if(cl.trim()) dataLines.push(cl);
           });
           var d=tsvData(dataLines.join('\n'));
           if(d.labels.length){
-            var sp={type:ctype,hi:1,h:250,labels:d.labels,series:d.series};
+            if(chi<0){
+              if(/^(bar|hbar|donut|pie)$/.test(ctype)&&d.series[0]){ var vv=d.series[0].values, mi=0; vv.forEach(function(v,k){ if(v>vv[mi]) mi=k; });
+                var allSame=vv.every(function(v){ return v===vv[0]; }); chi=(allSame?vv.length-1:mi)+1; }
+              else chi=1;
+            }
+            var sp={type:ctype,hi:chi,h:250,labels:d.labels,series:d.series};
             bodyParts.push('<div class="blk-chart r" data-block="chart" data-spec="'+esc(JSON.stringify(sp))+'"></div>');
           }
           continue;
@@ -4523,10 +4553,25 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
           i++;
           var cards=nl.slice(0,5).map(function(l,k){ var p=l.split('|').map(function(x){ return x.trim(); }), v=p[1]||'', m=/^([+\-−]?[\d,]+(?:\.\d+)?)\s*(.*)$/.exec(v);
             var val=m?esc(m[1])+(m[2]?'<span class="u">'+esc(m[2])+'</span>':''):mdInline(v);
-            return '<div><p class="stat'+(k===0&&nl.length<=3?' big':'')+'">'+val+'</p><p class="cap"><b>'+mdInline(p[0]||'')+'</b>'+(p[2]?mdInline(p[2]):'')+'</p></div>'; });
+            var n3=Math.min(nl.length,5), cls=(k===0&&n3<=3?' big':'')+(n3>=3&&k===n3-1?' accent':'');
+            return '<div><p class="stat'+cls+'">'+val+'</p><p class="cap"><b>'+mdInline(p[0]||'')+'</b>'+(p[2]?mdInline(p[2]):'')+'</p></div>'; });
           if(cards.length) bodyParts.push('<div class="rail nums'+(cards.length<=3?' lead-left':'')+' r">'+cards.join('')+'</div>');
           continue;
         }
+        // 2단 비교: ```비교 (한 줄에 라벨 | 제목 | 설명, 첫 줄 = 왼쪽 기존 · 둘째 줄 = 오른쪽 제안)
+        if(/^```\s*(비교|compare|vs)\s*$/i.test(tr)){
+          i++; var vl=[];
+          while(i<blk.length && !/^```/.test(blk[i].trim())){ if(blk[i].trim()) vl.push(blk[i].trim()); i++; }
+          i++;
+          var col=function(l,hot){ var p=l.replace(/^\||\|$/g,'').split('|').map(function(x){ return x.trim(); });
+            if(p.length===1) p=['',p[0],'']; if(p.length===2) p=[p[0],p[1],''];
+            return '<div class="col'+(hot?' hot':'')+'">'+(p[0]?'<p class="label">'+mdInline(p[0])+'</p>':'')+'<h3>'+mdInline(p[1]||'')+'</h3>'+(p[2]?'<p class="v">'+mdInline(p.slice(2).join(' · ')).replace(/<b>/g,'<strong>').replace(/<\/b>/g,'</strong>')+'</p>':'')+'</div>'; };
+          if(vl.length>=2) bodyParts.push('<div class="sign r">'+col(vl[0],false)+'<div class="mid" aria-hidden="true">vs</div>'+col(vl[1],true)+'</div>');
+          else if(vl.length===1) bodyParts.push('<p class="lead r">'+mdInline(vl[0])+'</p>');
+          continue;
+        }
+        // 마무리 장의 '연락처' 한 줄은 담당자 카드로 바뀌므로 본문에서 뺌
+        if(/^연락처\s*[:：]?\s*$/.test(tr)&&/마무리/.test(step+' '+title)){ wantContact=true; i++; continue; }
         // Markdown table
         if(tr.charAt(0)==='|' && tr.indexOf('|',1)>0){
           var tlines=[];
@@ -4595,17 +4640,29 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
         i++;
       }
       if(!title && !bodyParts.length) return;
-      var label=(title||'슬라이드 '+(idx+1)).replace(/<[^>]+>/g,'').slice(0,18);
+      var label=(title||'슬라이드 '+(idx+1)).replace(/<[^>]+>/g,'').replace(/\*\*/g,'').slice(0,18);
       var inner='';
+      var isClosing=/^마무리$/.test(step.trim())||/^마무리(\s|$)/.test(title.replace(/\*\*/g,'').trim());
+      var isLast=idx===chunks.length-1;
+      var addContact=isClosing&&(wantContact||(isLast&&isDark));
       if(isCover){
-        inner+='<h1 class="r" style="--i:1">'+mdInline(title)+'</h1>';
+        // 표지: 가입설계 표지와 같은 짜임 (위 날짜 · 스터디 이름 / 제목 **강조**는 오렌지 / 아래 소속 · 담당자)
+        inner+='<p class="eyebrow r" style="--i:0"><span data-k="date"></span> · <span data-k="studyLabel"></span></p>';
+        inner+='<h1 class="r" style="--i:1">'+mdTitle(title,'o')+'</h1>';
         if(sub) inner+='<p class="lead r" style="--i:2">'+mdInline(sub)+'</p>';
         if(bodyParts.length) inner+=bodyParts.join('');
+        inner+='<p class="lead r" style="--i:3"><span data-k="branch"></span> <span data-k="planner"></span></p>';
+      } else if(isDark){
+        // 간지 · 마무리(# 제목): 큰 제목 + **강조** 오렌지
+        if(sub) inner+='<p class="eyebrow r" style="--i:0">'+mdInline(sub)+'</p>';
+        inner+='<h1 class="r" style="--i:1">'+mdTitle(title,'o')+'</h1>';
+        inner+=bodyParts.join('');
       } else {
         if(sub) inner+='<p class="sub r" style="--i:0">'+mdInline(sub)+'</p>';
-        if(title) inner+='<h2 class="r" style="--i:1">'+mdInline(title)+'</h2>';
+        if(title) inner+='<h2 class="r" style="--i:1">'+mdTitle(title,'hl')+'</h2>';
         inner+=bodyParts.join('');
       }
+      if(addContact){ inner+=CONTACT_HTML; isDark=true; }
       out.push({dark:isDark, cover:isCover, label:label, step:step, notes:notes.join('\n'), html:inner});
     });
     return out;
@@ -5630,6 +5687,8 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
     '',
     '[구조]',
     '- 첫 장은 # 표지 제목 한 줄, 필요하면 다음 줄에 ### 부제',
+    '- 제목에서 가장 중요한 한 구절은 **강조** 로 감싸기 (오렌지 포인트, 제목마다 한 곳만)',
+    '- 마지막 장은 # 마무리 제목 + 연락처 한 줄 (담당자 카드가 자동으로 들어감)',
     '- 장과 장 사이는 --- 한 줄로 구분',
     '- 본문 각 장의 제목은 ## 로 시작하고, 그 장의 결론을 한 문장으로 적기',
     '- 장마다 진행 단계 이름이 있으면 단계: 이름 한 줄 (같은 단계는 같은 이름)',
@@ -5643,7 +5702,8 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
     '- 비용, 원금 손실 가능성, 해지·갱신·면책 조건 등 유의사항은 > ! 문장 (여러 줄 가능)',
     '- 출처·기준일 각주는 * 로 시작하는 한 줄',
     '- 차트가 꼭 필요하면 ```chart 블록 (첫 줄 type: bar, 이후 항목<탭>값)',
-    '- 핵심 숫자 2~5개는 ```숫자 블록 (한 줄에 라벨 | 값 | 짧은 설명, 예: 총급여 | 5,200만원 | 연간)',
+    '- 핵심 숫자 2~5개는 ```숫자 블록 (한 줄에 라벨 | 값 | 짧은 설명, 예: 총급여 | 5,200만원 | 연간). 3개면 마지막이 핵심 숫자',
+    '- 두 안 비교는 ```비교 블록 두 줄 (라벨 | 제목 | 설명, 첫 줄 = 기존 · 둘째 줄 = 제안)',
     '',
     '[한 장 한도 (깨짐 방지)]',
     '- 표는 최대 5열 × 7행, 권장 4열 × 5행. 넘으면 두 장으로 나누거나 상위 항목 + 기타로 줄이기',
@@ -5788,7 +5848,8 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
       if(tab==='md'){
         btns.innerHTML='<button type="button" class="smbtn big" data-ia="copy-ai">클로드 · ChatGPT 변환 프롬프트 복사</button> <button type="button" class="smbtn big" data-ia="copy-consult-only">상담 방향까지 잡는 프롬프트 복사</button>'+
           '<ol class="imp-guide"><li>AI에 PDF·메모를 올리고 복사한 프롬프트를 붙여넣어 결과를 받습니다.</li>'+
-          '<li>받은 결과를 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다.</li></ol>';
+          '<li>받은 결과를 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다.</li>'+
+          '<li>직접 쓸 때: 제목 안 <b>**오렌지 강조**</b>, 좌우 비교는 <b>```비교</b> 블록에 <b>라벨 | 제목 | 설명</b> 두 줄(왼쪽 기존 · 오른쪽 제안), 마무리 장에 <b>연락처</b> 한 줄이면 담당자 카드.</li></ol>';
         ta.placeholder='AI가 준 결과를 그대로 붙여넣으십시오.';
       } else if(tab==='tbl'){
         btns.innerHTML='<ol class="imp-guide"><li>엑셀이나 가입안내서·보장분석 PDF에서 표를 머리글 줄까지 복사해 아래 칸에 붙여넣습니다.</li>'+
