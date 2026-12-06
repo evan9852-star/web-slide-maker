@@ -1107,6 +1107,7 @@ html.edit .ph-fig.fig-sel img{outline:3px solid var(--orange);outline-offset:3px
 </style>
 <style id="v31-ui">
 /* ── 2. 어두운 장: 진행 단계 트랙 대비 ── */
+.dark .track{display:none!important}
 .dark .track li{color:rgba(255,255,255,.48)}
 .dark .track .t-n{color:rgba(255,255,255,.34)}
 .dark .track li[aria-current]{color:#FFFFFF}
@@ -1944,7 +1945,7 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
       pn.textContent=(i<9?'0':'')+(i+1);
       st.appendChild(pn);
       var step=+s.getAttribute('data-step');
-      if(step){
+      if(step && !s.classList.contains('dark')){
         var nv=document.createElement('nav'); nv.className='track'; nv.setAttribute('data-gen-slide',''); nv.setAttribute('aria-label','진행 단계');
         nv.innerHTML='<ol>'+steps.map(function(t,k){
           return '<li'+(k+1===step?' aria-current="step"':'')+'><span class="t-n">0'+(k+1)+'</span><span>'+esc(t)+'</span></li>';
@@ -4664,7 +4665,14 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
       } else if(isDark){
         // 파트 시작 장 · 마무리(# 제목): 위 오렌지 라벨(PART 01 · 단계 이름) / 큰 제목 **강조** 오렌지 / 또렷한 보조 문장
         if(!isClosing) partNo++;
-        var ey=partLabel||(isClosing?'':('PART '+(partNo<10?'0':'')+partNo+(step?' · '+step:'')));
+        var reP=/^(PART|파트)\s*0?\d+/i, ey;
+        if(partLabel) ey=partLabel;
+        else if(isClosing) ey='';
+        else if(step&&reP.test(step)){ ey=step; step=''; }  // 단계: PART 03 은 라벨로만 쓰고 진행 트랙 이름에는 넣지 않음
+        else ey='PART '+(partNo<10?'0':'')+partNo+(step?' · '+step:'');
+        // 'PART 02 · PART 02' · 'PART 02 · 현황 · 현황' 같은 겹침 정리
+        ey=ey.split(/\s*·\s*/).filter(function(x,k,a){ return x&&a.findIndex(function(y){ return y.replace(/\s+/g,'').toUpperCase()===x.replace(/\s+/g,'').toUpperCase(); })===k; }).join(' · ');
+        var mN=reP.exec(ey); if(mN){ var n=+(/\d+/.exec(mN[0])[0]); if(n) partNo=n; }
         if(ey) inner+='<p class="eyebrow part-ey r" style="--i:0">'+mdInline(ey)+'</p>';
         inner+='<h1 class="part-h r" style="--i:1">'+mdTitle(title,'o')+'</h1>';
         if(sub) inner+='<p class="lead part-sub r" style="--i:2">'+mdInline(sub)+'</p>';
