@@ -1167,24 +1167,21 @@ html.th-off .th-grip::before{margin-left:0;opacity:1} html.ip-off .ip-grip::befo
   html.ip-off .ip-grip::before{width:24px;height:64px;margin:-32px 0 0 0;left:auto;right:0;font-size:18px;opacity:1;background:#fff}
 }
 </style>
-<style id="v33-overlay">
-/* 좁은 화면(1100px 이하 · 아이패드 세로): 가장자리 탭을 누르면 목록 · 편집 도구가 슬라이드 위에 겹쳐 열림 */
+<style id="v35-grips">
+/* 목록 · 편집 도구: 버튼 없이 경계를 끌어서만 조절. 최대 폭은 제한, 끝까지 밀면 사라지고 가장자리 막대를 끌어 다시 꺼냄 */
+html.th-off .th-grip::before,html.ip-off .ip-grip::before{content:''!important;width:5px!important;height:44px!important;margin:-22px 0 0 0!important;top:50%!important;
+  background:var(--n400)!important;border:none!important;border-radius:4px!important;box-shadow:none!important;opacity:.8!important}
+html.th-off .th-grip::before{left:4px!important;right:auto!important} html.ip-off .ip-grip::before{left:auto!important;right:4px!important}
+html.th-off .th-grip,html.ip-off .ip-grip{cursor:ew-resize}
+@media (hover:none) and (pointer:coarse){ html.th-off .th-grip::before,html.ip-off .ip-grip::before{width:6px!important;height:56px!important;margin-top:-28px!important} }
+/* 좁은 화면(1100px 이하): 같은 방식으로 끌어 쓰되, 패널은 슬라이드 위에 겹쳐 나옴 */
 @media (max-width:1100px){
-  html.edit .th-grip{display:block!important;left:0!important;width:28px!important;top:calc(50% - 40px)!important;bottom:auto!important;height:80px;cursor:pointer}
-  html.edit:not(.sp-open) .ip-grip{display:block!important;right:0!important;width:28px!important;top:calc(50% - 40px)!important;bottom:auto!important;height:80px;cursor:pointer}
-  html.edit .th-grip::after,html.edit .ip-grip::after{display:none}
-  html.edit .th-grip::before,html.edit .ip-grip::before{content:'›'!important;position:absolute;top:8px!important;width:24px!important;height:64px!important;margin:0!important;background:#fff!important;opacity:1!important;
-    border:1px solid var(--n300);font-size:18px;font-weight:800;color:var(--n600);display:flex;align-items:center;justify-content:center}
-  html.edit .th-grip::before{left:0!important;right:auto!important;border-left:none;border-radius:0 8px 8px 0;box-shadow:1px 1px 6px rgba(12,26,46,.16)}
-  html.edit .ip-grip::before{content:'‹'!important;left:auto!important;right:0!important;border-right:none;border-radius:8px 0 0 8px;box-shadow:-1px 1px 6px rgba(12,26,46,.16)}
-  html.edit:not(.th-ov) .thumbs,html.edit:not(.ip-ov) .insp{display:none!important}
   html.edit body{margin-left:0!important;margin-right:0!important}
-  html.edit.th-ov .thumbs{display:flex!important;width:min(240px,70vw)!important;z-index:84;box-shadow:12px 0 32px rgba(12,26,46,.22)}
-  html.edit.th-ov .th-grip{left:min(240px,70vw)!important;z-index:85}
-  html.edit.th-ov .th-grip::before{content:'‹'!important}
-  html.edit.ip-ov:not(.sp-open) .insp{display:flex!important;width:min(300px,82vw)!important;z-index:84;box-shadow:-12px 0 32px rgba(12,26,46,.22)}
-  html.edit.ip-ov:not(.sp-open) .ip-grip{right:min(300px,82vw)!important;z-index:85}
-  html.edit.ip-ov .ip-grip::before{content:'›'!important}
+  html.edit .th-grip{display:block!important}
+  html.edit:not(.sp-open) .ip-grip{display:block!important}
+  html.edit:not(.th-off) .thumbs{display:flex!important;z-index:84;box-shadow:12px 0 32px rgba(12,26,46,.18)}
+  html.edit:not(.ip-off):not(.sp-open) .insp{display:flex!important;z-index:84;box-shadow:-12px 0 32px rgba(12,26,46,.18)}
+  html.edit .th-grip,html.edit .ip-grip{z-index:85}
 }
 </style>
 <style id="v34-md">
@@ -3963,28 +3960,18 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
   function setThw(w){ var mx=Math.min(360,Math.round(innerWidth*.3)); var off=w<90; thW=off?thW:Math.max(150,Math.min(mx,Math.round(w)));
     root.classList.toggle('th-off',off); root.style.setProperty('--thw',(off?0:thW)+'px'); root.style.setProperty('--tsc',((thW-34)/SW).toFixed(4)); return off?0:thW; }
   function saveThw(){ try{ localStorage.setItem('wsm-th-w',root.classList.contains('th-off')?'0':String(thW)); }catch(_){} }
-  function narrowUI(){ return innerWidth<=1100; }
-  /* 겹쳐 연 패널: 바깥을 누르거나 화면이 넓어지면 닫기 */
-  document.addEventListener('pointerdown',function(e){
-    if(!root.classList.contains('th-ov')&&!root.classList.contains('ip-ov')) return;
-    var t=e.target; if(t.closest&&t.closest('.thumbs,.insp,.th-grip,.ip-grip,.cm-back,.exmenu,.deck-menu,.gal-pop,.bgpop,.fpop,.tpop,.cm,.toast,.peek')) return;
-    root.classList.remove('th-ov','ip-ov');
-  },true);
-  addEventListener('resize',function(){ if(!narrowUI()) root.classList.remove('th-ov','ip-ov'); });
   function buildThGrip(){
     if(thGrip) return; thGrip=document.createElement('div'); thGrip.className='th-grip'; thGrip.setAttribute('data-gen',''); thGrip.title='끌어서 목록 폭 조절 · 끝까지 밀면 숨김 · 두 번 누르면 기본 크기'; body.appendChild(thGrip);
     var w0=196; try{ var v=localStorage.getItem('wsm-th-w'); if(v!==null) w0=+v; }catch(_){} if(w0===0){ setThw(196); setThw(0); } else setThw(w0||196);
     var thTap=0;
     thGrip.addEventListener('pointerdown',function(e){
-      if(narrowUI()){ e.preventDefault(); root.classList.remove('ip-ov'); root.classList.toggle('th-ov'); return; }
       e.preventDefault(); var g=thGrip, x0=e.clientX, wasOff=root.classList.contains('th-off');
       try{ g.setPointerCapture(e.pointerId); }catch(_){ }
-      if(wasOff){ setThw(thW||196); fitDoc(); }
       root.classList.add('th-drag'); var moved=false;
       function mv(ev){ if(!moved&&Math.abs(ev.clientX-x0)<4) return; moved=true; setThw(ev.clientX); fitDoc(); }
       function up(ev){ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); root.classList.remove('th-drag');
         if(!moved&&!wasOff&&ev.pointerType!=='mouse'){ var now=Date.now(); if(now-thTap<350){ setThw(196); thTap=0; } else thTap=now; }
-        saveThw(); fitDoc(); if(moved||wasOff) toast(root.classList.contains('th-off')?'목록을 숨겼어요 · 왼쪽 가장자리 › 를 누르거나 끌면 다시 열려요':'목록 폭 '+thW+'px',1600); }
+        saveThw(); fitDoc(); if(moved) toast(root.classList.contains('th-off')?'목록을 숨겼어요 · 왼쪽 가장자리 막대를 끌면 다시 나와요':'목록 폭 '+thW+'px',1600); }
       g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
     });
     thGrip.addEventListener('dblclick',function(){ setThw(196); saveThw(); fitDoc(); });
@@ -4000,15 +3987,13 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
     var w0=260; try{ var v=localStorage.getItem('wsm-ip-w'); if(v!==null) w0=+v; }catch(_){} if(w0===0){ setIpw(260); setIpw(0); } else setIpw(w0||260);
     var ipTap=0;
     ipGrip.addEventListener('pointerdown',function(e){
-      if(narrowUI()){ e.preventDefault(); root.classList.remove('th-ov'); root.classList.toggle('ip-ov'); if(root.classList.contains('ip-ov')) try{ schedInsp(); }catch(_){ } return; }
       e.preventDefault(); var g=ipGrip, x0=e.clientX, wasOff=root.classList.contains('ip-off');
       try{ g.setPointerCapture(e.pointerId); }catch(_){ }
-      if(wasOff){ setIpw(ipW||260); fitDoc(); }
       root.classList.add('ip-drag'); var moved=false;
       function mv(ev){ if(!moved&&Math.abs(ev.clientX-x0)<4) return; moved=true; setIpw(innerWidth-ev.clientX); fitDoc(); }
       function up(ev){ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); root.classList.remove('ip-drag');
         if(!moved&&!wasOff&&ev.pointerType!=='mouse'){ var now=Date.now(); if(now-ipTap<350){ setIpw(260); ipTap=0; } else ipTap=now; }
-        saveIpw(); fitDoc(); if(moved||wasOff) toast(root.classList.contains('ip-off')?'편집 도구를 숨겼어요 · 오른쪽 가장자리 ‹ 를 누르거나 끌면 다시 열려요':'편집 도구 폭 '+ipW+'px',1600); }
+        saveIpw(); fitDoc(); if(moved) toast(root.classList.contains('ip-off')?'편집 도구를 숨겼어요 · 오른쪽 가장자리 막대를 끌면 다시 나와요':'편집 도구 폭 '+ipW+'px',1600); }
       g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
     });
     ipGrip.addEventListener('dblclick',function(){ setIpw(260); saveIpw(); fitDoc(); });
