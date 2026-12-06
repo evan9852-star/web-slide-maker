@@ -1209,6 +1209,16 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
 .lead.part-sub b,.lead.part-sub b.hl{color:var(--d-accent)}
 </style>
 <style id="page-size">@page{size:13.333in 7.5in;margin:0}</style>
+<style id="v37-print">
+/* PDF·인쇄: 좌우 패널 폭 손잡이(막대·가상요소)는 어떤 화면 폭·상태에서도 찍히지 않게 */
+@media print{
+  html .th-grip,html .ip-grip,html .sp-grip,html.edit .th-grip,html.edit .ip-grip,html.edit:not(.sp-open) .ip-grip,
+  html.th-off .th-grip,html.ip-off .ip-grip,html.sp-open .sp-grip,html.th-drag .th-grip,html.ip-drag .ip-grip{display:none!important}
+  html .th-grip::before,html .th-grip::after,html .ip-grip::before,html .ip-grip::after,html .sp-grip::before,html .sp-grip::after,
+  html.th-off .th-grip::before,html.ip-off .ip-grip::before,html.edit .th-grip::before,html.edit .ip-grip::before,
+  html.edit .th-grip::after,html.edit .ip-grip::after,html .sp-grip i,html .sp-grip i::before{display:none!important;content:none!important}
+}
+</style>
 </head>
 <body>
 
