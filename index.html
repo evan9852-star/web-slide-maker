@@ -4489,13 +4489,18 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
   }
   function parseMarkdownToSlides(text){
     var raw=String(text||'').replace(/\r\n?/g,'\n').trim();
+    // AI가 원고 전체를 ```` 코드블록 하나에 담아 준 경우 바깥 울타리만 벗김
+    var mFence=/^(`{3,}|~{3,})[^\n]*\n([\s\S]*?)\n\1\s*$/.exec(raw);
+    if(mFence&&mFence[1].length>=4) raw=mFence[2].trim();
+    else if(mFence&&/^(`{3}|~{3})\s*(markdown|md)?\s*$/i.test(raw.split('\n')[0])) raw=mFence[2].trim();
     if(!raw) return [];
+    var roundNo='';
     // Split slides by horizontal rule (---) or level-1/2 headings (# or ##)
     var lines=raw.split('\n'), chunks=[], cur=[], inCode=false;
     for(var i=0;i<lines.length;i++){
       var ln=lines[i];
       if(/^```/.test(ln.trim())) inCode=!inCode;
-      if(!inCode && (/^\s*---+\s*$/.test(ln) || (/^#{1,2}\s+/.test(ln) && cur.some(function(x){ var t=x.trim(); return t&&!/^(?:단계|step|노트|발표자\s*노트|note)\s*:|^(?:PART|파트)\s*0?\d+|^<!--/i.test(t); })))){
+      if(!inCode && (/^\s*---+\s*$/.test(ln) || (/^#{1,2}\s+/.test(ln) && cur.some(function(x){ var t=x.trim(); return t&&!/^(?:단계|step|노트|발표자\s*노트|note|회차|차시)\s*:|^(?:PART|파트)\s*0?\d+|^<!--/i.test(t); })))){
         if(/^\s*---+\s*$/.test(ln)){
           if(cur.some(function(x){ return x.trim(); })) chunks.push(cur);
           cur=[]; continue;
@@ -4515,6 +4520,8 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
         // Metadata lines: step:, note:, dark:
         var mPart=/^(PART|파트)\s*0?\d+.*$/i.exec(tr);
         if(mPart&&!/^#/.test(tr)){ partLabel=tr; i++; continue; }
+        var mRound=/^(?:회차|차시)\s*:\s*(\d+)\s*(?:차|회)?\s*$/.exec(tr);
+        if(mRound){ roundNo=mRound[1]; i++; continue; }
         var mStep=/^(?:단계|step)\s*:\s*(.+)$/i.exec(tr);
         if(mStep){ step=mStep[1].trim(); i++; continue; }
         var mNote=/^(?:노트|발표자\s*노트|note)\s*:\s*(.+)$/i.exec(tr);
@@ -4657,7 +4664,7 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
       var addContact=isClosing&&(wantContact||(isLast&&isDark));
       if(isCover){
         // 표지: 가입설계 표지와 같은 짜임 (위 날짜 · 스터디 이름 / 제목 **강조**는 오렌지 / 아래 소속 · 담당자)
-        inner+='<p class="eyebrow r" style="--i:0"><span data-k="date"></span> · <span data-k="studyLabel"></span></p>';
+        inner+='<p class="eyebrow r" style="--i:0"><span data-k="date"></span> · <span data-k="studyLabel"></span>'+(roundNo?' '+(+roundNo)+'차':'')+'</p>';
         inner+='<h1 class="r" style="--i:1">'+mdTitle(title,'o')+'</h1>';
         if(sub) inner+='<p class="lead r" style="--i:2">'+mdInline(sub)+'</p>';
         if(bodyParts.length) inner+=bodyParts.join('');
@@ -4683,7 +4690,7 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
         inner+=bodyParts.join('');
       }
       if(addContact){ inner+=CONTACT_HTML; isDark=true; }
-      out.push({dark:isDark, cover:isCover, label:label, step:step, notes:notes.join('\n'), html:inner});
+      out.push({dark:isDark, cover:isCover, label:label, step:(isDark||isCover)?'':step, notes:notes.join('\n'), html:inner});
     });
     return out;
   }
@@ -5703,16 +5710,24 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
 
   /* AI(클로드 · ChatGPT) 변환 프롬프트: 고객명·상품명 없는 중립 규격 */
   var AI_PROMPT = [
-    '첨부한 자료(PDF, 메모, 표 등)를 아래 규칙에 맞는 발표용 슬라이드 마크다운으로 바꿔 줘. 설명 없이 마크다운 결과만 출력해 줘.',
+    '첨부한 자료(PDF, 메모, 표 등)를 아래 규칙에 맞는 발표용 슬라이드 마크다운으로 바꿔 줘. 설명 없이 전체 원고를 백틱 4개(````) 코드블록 하나에 담아 출력해 줘.',
     '',
     '[구조]',
-    '- 첫 장은 # 표지 제목 한 줄, 필요하면 다음 줄에 ### 부제',
+    '[표지]',
+    '- 첫 장 # 표지 제목은 첨부 자료 전체를 아우르는 대주제를 짧은 명사형으로 (차시별 제목 고정 금지, 감성 문구 · 과장 표현 · 숫자 나열 금지)',
+    '  예: 재테크 스터디 오리엔테이션 / 투자와 세금 / 현황 파악 및 자산 관리 컨설팅 / 보장 현황 점검 및 설계 / 은퇴 · 연금 자산 설계',
+    '- 표지 다음 줄 ### 부제에는 첨부한 세부 자료의 키워드를 한 줄로 요약',
+    '- 회차(1차, 2차 등)는 요청에 회차가 명시된 경우에만 표지에 회차: N 한 줄 추가 (상단 라벨이 날짜 · 재테크 스터디 N차로 표시됨). 명시가 없으면 넣지 않기',
+    '',
+    '[구조]',
     '- 제목에서 가장 중요한 한 구절은 **강조** 로 감싸기 (오렌지 포인트, 제목마다 한 곳만). 목록 · 표 · > 문장 안 핵심 수치도 **강조** 가능',
     '- 큰 파트가 바뀌는 곳은 # 핵심 메시지 한 줄 간지 (위에 PART 01 같은 라벨 한 줄, 아래 ### 보조 문장 한 줄)',
     '- 마지막 장은 # 마무리 제목 + 연락처 한 줄 (담당자 카드가 자동으로 들어감)',
     '- 장과 장 사이는 --- 한 줄로 구분',
     '- 본문 각 장의 제목은 ## 로 시작하고, 그 장의 결론을 한 문장으로 적기',
-    '- 장마다 진행 단계 이름이 있으면 단계: 이름 한 줄 (같은 단계는 같은 이름)',
+    '- 본문 장마다 진행 단계 이름은 단계: 이름 한 줄 (같은 단계는 같은 이름). 단계는 전체 4~5개로 묶어 위쪽 진행 트랙이 한 줄을 넘지 않게',
+    '- 표지 · # 간지 · 마무리 장에는 단계: 를 넣지 않기',
+    '- 두 줄 제목은 # 첫 줄<br>**강조 둘째 줄** 형식, **강조** 는 핵심어에만',
     '- 발표자가 말할 내용은 노트: 한 줄로 (화면에는 표시되지 않음)',
     '',
     '[본문 요소]',
@@ -5727,6 +5742,7 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
     '- 두 안 비교는 ```비교 블록 두 줄 (라벨 | 제목 | 설명, 첫 줄 = 기존 · 둘째 줄 = 제안)',
     '',
     '[한 장 한도 (깨짐 방지)]',
+    '- 1장 1블록: 한 장에 시각 블록(```숫자 최대 3개 · ```chart · 표 · ```비교 · 목록)은 하나만',
     '- 표는 최대 5열 × 7행, 권장 4열 × 5행. 넘으면 두 장으로 나누거나 상위 항목 + 기타로 줄이기',
     '- 한 장에 표는 하나만 (A4 서식처럼 표 2~3개를 한 장에 넣지 않기)',
     '- 병합 칸 대신 구분 열이나 소제목 행으로 평탄화',
@@ -5742,11 +5758,15 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
     '- 자료에 있는 숫자만 그대로 사용하고, 없는 숫자는 만들지 말고 [확인 필요]로 표시',
     '- 이모지와 줄표(긴 대시) 사용 금지, 구분은 쉼표·콜론·가운뎃점·괄호 사용',
     '- 확정 수익, 지금 가입해야 이득 같은 단정·권유 문구 금지',
-    '- 마지막 장에 전화번호, 메신저 ID, 상담 신청 안내는 넣지 말고 핵심 정리 또는 Q & A로 마무리'
+    '- 마지막 장에 전화번호, 메신저 ID, 상담 신청 안내는 넣지 말고 핵심 정리 또는 Q & A로 마무리',
+    '',
+    '[출력 형식]',
+    '- 복사 버튼 한 번으로 붙여넣을 수 있게 전체 원고를 백틱 4개(````) 코드블록 하나에 담기. 원고 안의 ```숫자 · ```chart · ```비교 블록은 백틱 3개 그대로',
+    '- 코드블록 앞뒤에 설명 문장을 붙이지 않기'
   ].join('\n');
   /* 상담 방향까지 AI에 맡기는 프롬프트: 상황 → 눈여겨볼 점 → 방향 → 제안 → 확인할 것 */
   var CONSULT_PROMPT = [
-    '첨부한 자료를 모두 읽고 이번 상담의 방향을 먼저 잡은 뒤, 그 방향에 맞춘 발표용 슬라이드 마크다운을 만들어 줘. 설명 없이 마크다운 결과만 출력해 줘.',
+    '첨부한 자료를 모두 읽고 이번 상담의 방향을 먼저 잡은 뒤, 그 방향에 맞춘 발표용 슬라이드 마크다운을 만들어 줘. 설명 없이 전체 원고를 백틱 4개(````) 코드블록 하나에 담아 출력해 줘.',
     '',
     '[상담 방향 잡기]',
     '- 자료 전체에서 고객의 현재 상황(소득, 지출, 자산, 보장, 세금 등)을 파악하고, 이번 상담에서 답할 핵심 질문을 하나 정해 그 질문에 답하는 순서로 장을 구성',
@@ -5869,7 +5889,9 @@ h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;lett
       if(tab==='md'){
         btns.innerHTML='<button type="button" class="smbtn big" data-ia="copy-ai">클로드 · ChatGPT 변환 프롬프트 복사</button> <button type="button" class="smbtn big" data-ia="copy-consult-only">상담 방향까지 잡는 프롬프트 복사</button>'+
           '<ol class="imp-guide"><li>AI에 PDF·메모를 올리고 복사한 프롬프트를 붙여넣어 결과를 받습니다.</li>'+
-          '<li>받은 결과를 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다.</li>'+
+          '<li>AI 답의 코드블록 [복사] 버튼으로 원고 전체를 복사해 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다. (```` 울타리째 붙여넣어도 됩니다)</li>'+
+          '<li>표지: <b># 자료 전체를 아우르는 짧은 대주제</b>(예: 투자와 세금, 보장 현황 점검 및 설계), 아래 <b>### 자료 키워드 한 줄</b>. 회차는 필요할 때만 <b>회차: 2</b> 한 줄을 넣으면 위 라벨이 날짜 · 재테크 스터디 2차로 나옵니다.</li>'+
+          '<li>깨짐 방지: 한 장에 시각 블록(숫자 3개 이하 · 차트 · 표 5열×7행 이하 · 비교 · 목록) 하나만, 단계: 는 본문 장에만 4~5개, 두 줄 제목은 <b># 첫 줄&lt;br&gt;**둘째 줄**</b>.</li>'+
           '<li>직접 쓸 때: 제목 · 목록 · 표 · &gt; 강조 박스 안 <b>**오렌지 강조**</b>, 파트 시작 장은 <b># 큰 메시지</b>(위에 <b>PART 01</b> 한 줄이나 단계: 이름, 아래 ### 보조 문장), 좌우 비교는 <b>```비교</b> 블록에 <b>라벨 | 제목 | 설명</b> 두 줄(왼쪽 기존 · 오른쪽 제안), 마무리 장에 <b>연락처</b> 한 줄이면 담당자 카드.</li></ol>';
         ta.placeholder='AI가 준 결과를 그대로 붙여넣으십시오.';
       } else if(tab==='tbl'){
