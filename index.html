@@ -1196,6 +1196,18 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
     break-inside:avoid;page-break-inside:avoid;margin:0!important;box-sizing:border-box}
 }
 </style>
+<style id="v36-md">
+/* 마크다운 **강조**: 밝은 장 = 오렌지 잉크, 어두운 장 = 밝은 오렌지 */
+b.hl,strong.hl{font-weight:800;color:var(--orange-ink)}
+.dark b.hl,.dark strong.hl,.dark .key b.hl{color:var(--d-accent)}
+.key b.hl{color:var(--orange-ink)}
+.list b.hl,.ftbl td b.hl{color:var(--orange-ink)}
+/* 파트 시작 장(어두운 간지): 위 라벨 · 큰 제목 · 또렷한 보조 문장 */
+.eyebrow.part-ey{font-size:calc(21px*var(--fs,1));font-weight:800;letter-spacing:.1em;color:var(--d-accent);margin-bottom:22px}
+h1.part-h{font-size:calc(70px*var(--fs,1));font-weight:800;line-height:1.12;letter-spacing:-.035em;color:#fff}
+.lead.part-sub{font-size:calc(27px*var(--fs,1));font-weight:400;line-height:1.5;color:rgba(255,255,255,.86);margin-top:26px;max-width:40ch}
+.lead.part-sub b,.lead.part-sub b.hl{color:var(--d-accent)}
+</style>
 <style id="page-size">@page{size:13.333in 7.5in;margin:0}</style>
 </head>
 <body>
@@ -4455,7 +4467,7 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
   /* ══ 범용 자료 → 슬라이드 자동 변환기 (Markdown · 엑셀/TSV · 가입안내서/보장분석 표) ══ */
   function mdInline(s){
     s=esc(s);
-    s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+    s=s.replace(/\*\*(.+?)\*\*/g,'<b class="hl">$1</b>');
     return s;
   }
   /* 제목 안 **강조** → 오렌지 포인트 (표지 · 간지 h1은 .o, 본문 h2는 .hl) */
@@ -4472,7 +4484,7 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
     for(var i=0;i<lines.length;i++){
       var ln=lines[i];
       if(/^```/.test(ln.trim())) inCode=!inCode;
-      if(!inCode && (/^\s*---+\s*$/.test(ln) || (/^#{1,2}\s+/.test(ln) && cur.some(function(x){ return x.trim(); })))){
+      if(!inCode && (/^\s*---+\s*$/.test(ln) || (/^#{1,2}\s+/.test(ln) && cur.some(function(x){ var t=x.trim(); return t&&!/^(?:단계|step|노트|발표자\s*노트|note)\s*:|^(?:PART|파트)\s*0?\d+|^<!--/i.test(t); })))){
         if(/^\s*---+\s*$/.test(ln)){
           if(cur.some(function(x){ return x.trim(); })) chunks.push(cur);
           cur=[]; continue;
@@ -4483,13 +4495,15 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
     }
     if(cur.some(function(x){ return x.trim(); })) chunks.push(cur);
 
-    var out=[];
+    var out=[], partNo=0;
     chunks.forEach(function(blk, idx){
-      var title='', sub='', step='', notes=[], isCover=false, isDark=false, bodyParts=[], i=0, wantContact=/연락처/.test(blk.join('\n'));
+      var partLabel='', title='', sub='', step='', notes=[], isCover=false, isDark=false, bodyParts=[], i=0, wantContact=/연락처/.test(blk.join('\n'));
       while(i<blk.length){
         var ln=blk[i], tr=ln.trim();
         if(!tr){ i++; continue; }
         // Metadata lines: step:, note:, dark:
+        var mPart=/^(PART|파트)\s*0?\d+.*$/i.exec(tr);
+        if(mPart&&!/^#/.test(tr)){ partLabel=tr; i++; continue; }
         var mStep=/^(?:단계|step)\s*:\s*(.+)$/i.exec(tr);
         if(mStep){ step=mStep[1].trim(); i++; continue; }
         var mNote=/^(?:노트|발표자\s*노트|note)\s*:\s*(.+)$/i.exec(tr);
@@ -4568,7 +4582,7 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
             var numCols=head.map(function(_,ci){ return bRows.length>0 && bRows.filter(function(r){ return isNumCell(r[ci]); }).length >= Math.ceil(bRows.length*0.6); });
             var th='<thead><tr>'+head.map(function(c,ci){ return '<th'+(numCols[ci]?' class="num"':'')+'>'+mdInline(c)+'</th>'; }).join('')+'</tr></thead>';
             var tb='<tbody>'+bRows.map(function(r){
-              var hero=/합계|총계|추천|핵심|결론/.test(r[0]||'');
+              var hero=/합계|총계|추천|핵심|결론/.test(r[0]||'')||/\*\*.+?\*\*/.test(r.join(' '));
               return '<tr'+(hero?' class="hero"':'')+'>'+head.map(function(_,ci){
                 var val=r[ci]||'';
                 var cls=numCols[ci]?'num':'';
@@ -4594,7 +4608,7 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
         if(/^>\s*/.test(tr)){
           var qLines=[];
           while(i<blk.length && /^>/.test(blk[i].trim())){ qLines.push(blk[i].trim().replace(/^>\s*/,'')); i++; }
-          bodyParts.push('<div class="key r">'+mdInline(qLines.join('<br>'))+'</div>');
+          bodyParts.push('<div class="key r">'+qLines.map(mdInline).join('<br>')+'</div>');
           continue;
         }
         // Footnote (* ...) — 목록보다 먼저 (AI 규칙상 * 는 각주)
@@ -4638,10 +4652,13 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
         if(bodyParts.length) inner+=bodyParts.join('');
         inner+='<p class="lead r" style="--i:3"><span data-k="branch"></span> <span data-k="planner"></span></p>';
       } else if(isDark){
-        // 간지 · 마무리(# 제목): 큰 제목 + **강조** 오렌지
-        if(sub) inner+='<p class="eyebrow r" style="--i:0">'+mdInline(sub)+'</p>';
-        inner+='<h1 class="r" style="--i:1">'+mdTitle(title,'o')+'</h1>';
-        inner+=bodyParts.join('');
+        // 파트 시작 장 · 마무리(# 제목): 위 오렌지 라벨(PART 01 · 단계 이름) / 큰 제목 **강조** 오렌지 / 또렷한 보조 문장
+        if(!isClosing) partNo++;
+        var ey=partLabel||(isClosing?'':('PART '+(partNo<10?'0':'')+partNo+(step?' · '+step:'')));
+        if(ey) inner+='<p class="eyebrow part-ey r" style="--i:0">'+mdInline(ey)+'</p>';
+        inner+='<h1 class="part-h r" style="--i:1">'+mdTitle(title,'o')+'</h1>';
+        if(sub) inner+='<p class="lead part-sub r" style="--i:2">'+mdInline(sub)+'</p>';
+        inner+=bodyParts.map(function(h){ return h.replace(/^<p class="lead r">/,'<p class="lead part-sub r">'); }).join('');
       } else {
         if(sub) inner+='<p class="sub r" style="--i:0">'+mdInline(sub)+'</p>';
         if(title) inner+='<h2 class="r" style="--i:1">'+mdTitle(title,'hl')+'</h2>';
@@ -5672,7 +5689,8 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
     '',
     '[구조]',
     '- 첫 장은 # 표지 제목 한 줄, 필요하면 다음 줄에 ### 부제',
-    '- 제목에서 가장 중요한 한 구절은 **강조** 로 감싸기 (오렌지 포인트, 제목마다 한 곳만)',
+    '- 제목에서 가장 중요한 한 구절은 **강조** 로 감싸기 (오렌지 포인트, 제목마다 한 곳만). 목록 · 표 · > 문장 안 핵심 수치도 **강조** 가능',
+    '- 큰 파트가 바뀌는 곳은 # 핵심 메시지 한 줄 간지 (위에 PART 01 같은 라벨 한 줄, 아래 ### 보조 문장 한 줄)',
     '- 마지막 장은 # 마무리 제목 + 연락처 한 줄 (담당자 카드가 자동으로 들어감)',
     '- 장과 장 사이는 --- 한 줄로 구분',
     '- 본문 각 장의 제목은 ## 로 시작하고, 그 장의 결론을 한 문장으로 적기',
@@ -5834,7 +5852,7 @@ h1,h2,.stage h1,.stage h2{word-break:keep-all;overflow-wrap:break-word;text-wrap
         btns.innerHTML='<button type="button" class="smbtn big" data-ia="copy-ai">클로드 · ChatGPT 변환 프롬프트 복사</button> <button type="button" class="smbtn big" data-ia="copy-consult-only">상담 방향까지 잡는 프롬프트 복사</button>'+
           '<ol class="imp-guide"><li>AI에 PDF·메모를 올리고 복사한 프롬프트를 붙여넣어 결과를 받습니다.</li>'+
           '<li>받은 결과를 아래 칸에 붙여넣고 [현재 슬라이드 뒤에 추가] 또는 [전체 덱 새로 만들기]를 누릅니다.</li>'+
-          '<li>직접 쓸 때: 제목 안 <b>**오렌지 강조**</b>, 좌우 비교는 <b>```비교</b> 블록에 <b>라벨 | 제목 | 설명</b> 두 줄(왼쪽 기존 · 오른쪽 제안), 마무리 장에 <b>연락처</b> 한 줄이면 담당자 카드.</li></ol>';
+          '<li>직접 쓸 때: 제목 · 목록 · 표 · &gt; 강조 박스 안 <b>**오렌지 강조**</b>, 파트 시작 장은 <b># 큰 메시지</b>(위에 <b>PART 01</b> 한 줄이나 단계: 이름, 아래 ### 보조 문장), 좌우 비교는 <b>```비교</b> 블록에 <b>라벨 | 제목 | 설명</b> 두 줄(왼쪽 기존 · 오른쪽 제안), 마무리 장에 <b>연락처</b> 한 줄이면 담당자 카드.</li></ol>';
         ta.placeholder='AI가 준 결과를 그대로 붙여넣으십시오.';
       } else if(tab==='tbl'){
         btns.innerHTML='<ol class="imp-guide"><li>엑셀이나 가입안내서·보장분석 PDF에서 표를 머리글 줄까지 복사해 아래 칸에 붙여넣습니다.</li>'+
