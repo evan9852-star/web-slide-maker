@@ -1348,6 +1348,8 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
 .ba-hd span:nth-child(3){color:var(--orange-ink,#B85A0C)!important}
 .ba-aft,.ba-aft>span{color:var(--orange-ink,#B85A0C)!important}
 .ba-aft small{color:var(--n500)!important;opacity:1!important;font-weight:600!important}
+.ba-wrap{max-width:900px!important;margin-top:22px!important}
+.ba-hd,.ba-row{grid-template-columns:1.6fr 1fr 1fr!important;gap:28px!important}
 </style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
@@ -8559,6 +8561,11 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         '</div>';
       }
       var hasA=RV.srcs.some(function(s){ return s.mode==='A'; }), hasB=RV.srcs.some(function(s){ return s.mode==='B'; });
+      if(hasA&&hasB){ /* 보장분석 → 가입설계서 순서 고정 (다른 자료 자리는 그대로) */
+        var abIdx=[], abB=[], abA=[];
+        RV.srcs.forEach(function(s,i){ if(s.mode==='B'){ abIdx.push(i); abB.push(s); } else if(s.mode==='A'){ abIdx.push(i); abA.push(s); } });
+        abB.concat(abA).forEach(function(s,k){ RV.srcs[abIdx[k]]=s; });
+      }
       if(hasA&&hasB){
         var bSrc=RV.srcs.filter(function(x){ return x.mode==='B'; })[0];
         if(typeof RV.combo.pension==='undefined') RV.combo.pension=!(bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0);
@@ -8592,7 +8599,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         }
         var mk=[['customer','고객'],['product','상품명'],['insured','피보험자'],['contracts','보유계약'],['silson','실손'],['diag','진단 결과'],['pay','납기'],['term','만기'],['premium','월 보험료'],['date','기준일']].filter(function(k){ return s.meta[k[0]]; });
         if(mk.length) h+='<p class="rv-meta">자료에서 읽은 정보: '+mk.map(function(k){ return k[1]+' '+esc(s.meta[k[0]]); }).join(' · ')+'</p>';
-        if(s.mode==='B'&&s.lr){
+        if(s.mode==='B'&&s.lr&&!(hasA&&RV.useCombo)){
           var estOn=s.cards.mcare_est!==false, penOn=s.cards.pension!==false, optOn=s.cards.opt_detail===true;
           var hasPen=s.lr.pensions&&s.lr.pensions.length>0;
           var optCnt=s.lr.items.filter(function(it){ return it.st==='부족'&&LR_CORE_CATS.indexOf(it.cat)<0; }).length;
