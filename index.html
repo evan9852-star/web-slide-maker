@@ -1345,6 +1345,9 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
 .ba-bef{text-align:right!important;padding:0!important;font-size:calc(var(--t-body)*1.08)!important}
 .ba-aft{text-align:right!important;font-size:calc(var(--t-body)*1.22)!important;font-weight:900!important}
 .ba-aft .ok{display:none!important}
+.ba-hd span:nth-child(3){color:var(--orange-ink,#B85A0C)!important}
+.ba-aft,.ba-aft>span{color:var(--orange-ink,#B85A0C)!important}
+.ba-aft small{color:var(--n500)!important;opacity:1!important;font-weight:600!important}
 </style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
@@ -1465,7 +1468,6 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 .imp-card .cwarn{font-size:11px;font-weight:700;color:var(--orange-ink)}
 @media (max-width:640px){.imp-pv-grid{grid-template-columns:1fr}}
 .imp-card[data-pvi]{cursor:pointer}
-.imp-card[data-pvi]:hover{border-color:var(--navy)}
 .imp-card .imp-big{align-self:flex-start;font:inherit;font-size:11.5px;font-weight:800;color:var(--navy);background:#fff;border:1px solid var(--n200);border-radius:4px;padding:4px 8px;cursor:pointer}
 .imp-card .imp-big:hover{border-color:var(--navy)}
 .ime-back{position:fixed;inset:0;z-index:105;background:rgba(12,26,46,.55);display:flex;align-items:center;justify-content:center;padding:12px}
@@ -2380,10 +2382,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   }
   if(matchMedia('(hover:hover)').matches){
     document.addEventListener('mouseover',function(e){
-      var t=e.target.closest&&e.target.closest('.navdots a,[data-add],[data-lib],[data-lay],.imp-card[data-pvi]');
+      var t=e.target.closest&&e.target.closest('.navdots a,[data-add],[data-lib],[data-lay],.imp-card [data-pved]');
       if(!t){ if(peekKey) hidePeek(); return; }
       if(t.hasAttribute('data-lay')) return;
-      if(t.hasAttribute('data-pvi')){ if(impHover) impHover(t); else if(peekKey) hidePeek(); return; }
+      if(t.hasAttribute('data-pved')){ if(impHover) impHover(t); else if(peekKey) hidePeek(); return; }
       if(t.hasAttribute('data-lib')){ var ls=libSlide(t.getAttribute('data-lib')); if(!ls) return; var br2=t.getBoundingClientRect(), bx2=t.closest('.gal-pop,.sp'), cr2=bx2?bx2.getBoundingClientRect():br2;
         return showPeek(ls,t.textContent,'',{left:cr2.left,right:cr2.right,top:br2.top,height:br2.height},'l:'+t.getAttribute('data-lib')); }
       if(t.hasAttribute('data-add')){
@@ -8397,9 +8399,9 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
     function effItem(i){ var s=lastList[i]; if(!s) return null; return pvState.html[i]!=null?Object.assign({},s,{html:pvState.html[i]}):s; }
     function mkSec(it){ var sec=document.createElement('section'); sec.className='slide'+(it.dark?' dark':''); sec.innerHTML=it.html; return sec; }
-    impHover=function(card){
+    impHover=function(btn){
       if(edEl) return;
-      var i=+card.getAttribute('data-pvi'), it=effItem(i); if(!it) return;
+      var card=btn.closest('.imp-card')||btn, i=+btn.getAttribute('data-pved'), it=effItem(i); if(!it) return;
       var W=Math.round(Math.min(640,Math.max(580,innerWidth*.46),innerWidth-24));
       peekW=W; showPeek(mkSec(it),slideTitleOf(it),(i+1)+' / '+lastList.length,card.getBoundingClientRect(),'imp:'+i+':'+edVer); peekW=0;
     };
@@ -8507,6 +8509,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     }
     function preview(resetEdits){
       if(resetEdits){ pvState={off:{}, titles:{}, html:{}}; }
+      var g0=pv.querySelector('.imp-pv-grid'), gTop=g0?g0.scrollTop:0, mBox=impEl.querySelector('.imp-m'), mTop=mBox?mBox.scrollTop:0;
       var list=parseCurrent(); lastList=list;
       if(!list.length){ pv.innerHTML='파일을 놓거나 내용을 붙여넣으면 생성될 슬라이드 카드 미리보기가 여기에 표시됩니다.'; return; }
       var activeCnt=0, stepSet={};
@@ -8523,12 +8526,13 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           '<input type="text" class="ctit" data-pvtit="'+i+'" value="'+esc(tit)+'" aria-label="'+(i+1)+'번 슬라이드 제목">'+
           '<p class="csnip">'+esc(slideSnippet(s))+'</p>'+
           (liN>3?'<span class="cwarn">목록 '+liN+'개 (권장 3개 이하)</span>':'')+
-          '<button type="button" class="imp-big" data-pved="'+i+'">크게 보기 · 수정</button>'+
+          '<button type="button" class="imp-big" data-pved="'+i+'" title="올리면 큰 미리보기 · 누르면 크게 열어 수정">열기</button>'+
         '</div>';
       }).join('');
       pv.innerHTML='<div class="imp-pv-head"><span>선택 <b>'+activeCnt+'장</b> / 전체 '+list.length+'장'+(stepN>5?' · <b style="color:var(--orange-ink)">단계 '+stepN+'개(권장 4~5개)</b>':'')+'</span>'+
         '<span class="pv-acts"><button type="button" data-pvall="1">전체 선택</button><button type="button" data-pvall="0">표지 외 전체</button></span></div>'+
         '<div class="imp-pv-grid">'+cards+'</div>';
+      if(!resetEdits){ var g1=pv.querySelector('.imp-pv-grid'); if(g1) g1.scrollTop=gTop; if(mBox) mBox.scrollTop=mTop; }
     }
     function cardsHTML(set,state,attr){
       if(!set||!set.length) return '';
