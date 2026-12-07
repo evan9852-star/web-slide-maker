@@ -4961,12 +4961,13 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     var t=String(text||''), out=[], rn=renewItems||[];
     if(/해약환급금이\s*없는|무해지/.test(t)) out.push({key:'norefund',html:'<b>해약환급금이 없는 유형:</b> 납입기간 중 해지하면 해약환급금이 없습니다(0원). 납입 완료 후 환급 수준은 가입안내서와 약관으로 확인하십시오.'});
     if(/갱신형|년\s*갱신/.test(t)){
-      var lst=rn.slice(0,4).map(function(x){ return esc(x.nm)+(x.prem?' '+comma(x.prem)+'원':''); }).join(', ');
-      out.push({key:'renew',html:'<b>갱신형 담보'+(rn.length?' '+rn.length+'건':'')+':</b> '+(lst?lst+(rn.length>4?' 외 '+(rn.length-4)+'건':'')+'. ':'')+'갱신 시점의 연령과 위험률에 따라 보험료가 오를 수 있습니다.'});
+      var lst=rn.slice(0,3).map(function(x){ var sn=shortName(x.nm).replace(/\s*최초계약.*$/,''); return esc(sn.length>18?sn.slice(0,17)+'…':sn); }).join(', ');
+      out.push({key:'renew',html:'<b>갱신형 담보'+(rn.length?' '+rn.length+'건':'')+':</b> '+(lst?lst+(rn.length>3?' 외 '+(rn.length-3)+'건':'')+'. ':'')+'갱신 시 연령·위험률에 따라 보험료가 오를 수 있으며 갱신 계약은 납입면제가 제외됩니다.'});
     }
     if(/면책|감액/.test(t)){
-      out.push({key:'exempt',html:'<b>면책 · 감액:</b> 보장 개시 전 면책기간과 가입 초기 감액 조건(예: 암 90일 면책, 1년 미만 감액)을 약관에서 확인하십시오.'});
+      out.push({key:'exempt',html:'<b>면책 · 감액:</b> 암 90일 면책 및 가입 1년 미만 50% 감액 등 세부 지급 조건을 약관에서 확인하십시오.'});
     }
+    if(/특약유형\s*W|사망시\s*계약자적립액\s*미지급|\[W\]/.test(t)) out.push({key:'typew',html:'<b>특약유형 W (사망시 적립액 미지급):</b> 보험기간 중 사망 시 선택특약 적립액이 지급되지 않는 대신 보험료가 낮게 책정됩니다.'});
     if(/원금\s*손실|변액|실적배당/.test(t)) out.push({key:'invest',html:'<b>투자 실적 연동:</b> 변액 · 실적배당형은 운용 실적에 따라 적립금이 달라지며 원금 손실이 발생할 수 있습니다.'});
     return out;
   }
@@ -5459,16 +5460,20 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     return slidesFromRows(tableRowsFromText(text), deckTitle, riskText==null?text:riskText);
   }
 
-  /* 가입안내서 + 보장분석 동시 드롭: 공백 요약 → 제안 보완 → Before/After → 유의사항 */
+  /* 가입안내서(M-케어 등) + 보장분석 동시 드롭 매칭 규칙 (제외 괄호 오탐 방지 · 1~5종 수술 분리) */
   var BA_RULES=[
-    [/^재해사망/,/재해사망|상해사망/],[/^(일반|질병)사망/,/질병사망|일반사망/],
+    [/^재해사망/,/재해사망|상해사망/],[/^(일반|질병)사망/,/질병사망|일반사망|정기사망/],
     [/질병.*후유장해/,/질병.*장해/],[/(재해|상해).*후유장해/,/(재해|상해).*장해/],
-    [/고액암/,/고액암/],[/이차암/,/이차암|재진단암/],[/소액암/,/유사암진단|소액암|제자리암|경계성종양/],[/일반암|^암진단/,/일반암진단|암\(유사암제외\)진단|^암진단/],
-    [/표적항암/,/표적항암/],[/방사선/,/방사선/],
-    [/뇌혈관질환진단/,/뇌혈관질환진단|뇌질환진단/],[/뇌졸중/,/뇌졸중/],[/뇌출혈/,/뇌출혈/],
-    [/허혈성심장질환진단/,/허혈성심장질환진단/],[/급성심근경색/,/급성심근경색/],
-    [/뇌혈관질환수술/,/뇌혈관질환수술/],[/허혈성심장질환수술/,/허혈성심장질환수술/],[/^암수술/,/암수술/],
-    [/^질병수술/,/질병수술|\d종수술/],[/^(재해|상해)수술/,/재해수술|상해수술/],
+    [/고액암/,/고액암진단/],[/이차암/,/이차암|재진단암|전이암진단|통합암\(전이포함\)/],
+    [/소액암/,/^유사암진단|소액암진단|제자리암진단|경계성종양진단/],
+    [/일반암|^암진단/,/일반암진단|^암진단/],
+    [/표적항암/,/표적항암/],[/방사선/,/^항암방사선치료|^(?!.*(?:세기조절|양성자|정위|중입자)).*항암방사선/],
+    [/뇌혈관질환진단/,/^뇌혈관질환진단/],[/뇌졸중/,/^뇌졸중진단/],[/뇌출혈/,/^뇌출혈진단/],
+    [/허혈성심장질환진단/,/^허혈성심장질환진단/],[/급성심근경색/,/^급성심근경색증?진단/],
+    [/뇌혈관질환수술/,/^뇌혈관질환.*수술/],[/허혈성심장질환수술/,/^허혈성심장질환.*수술/],
+    [/^암수술/,/^(신)?암수술|다빈치로봇수술/],
+    [/^질병수술/,/질병수술|1[-~]5종수술|1[-~]7종수술|\d종수술|15대질환수술|4대기관질병수술/],
+    [/^(재해|상해)수술/,/재해수술|상해수술/],
     [/^질병입원일당/,/질병입원일당/],[/^(재해|상해)입원일당/,/(재해|상해)입원일당/],
     [/암통원/,/암.*통원/],[/응급실/,/응급실/],[/경증치매/,/경증치매|경도치매/],[/중증치매/,/중증치매/],
     [/장기요양/,/장기요양/],[/간병인/,/간병인/],[/질병입원의료비/,/실손.*질병|질병.*실손/],[/질병통원의료비/,/실손.*질병|질병.*실손/],
@@ -5476,9 +5481,48 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     [/골절/,/골절/],[/임플란트/,/임플란트/],[/크라운/,/크라운/]
   ];
   function baMatch(g,p){
-    g=String(g||'').replace(/\s+/g,''); p=String(p||'').replace(/\s+/g,'');
-    for(var i=0;i<BA_RULES.length;i++){ if(BA_RULES[i][0].test(g)) return BA_RULES[i][1].test(p); }
-    return g.length>=2&&p.indexOf(g)>-1;
+    g=String(g||'').replace(/\s+/g,'');
+    var pClean=String(p||'').replace(/\s+/g,'').replace(/\([^)]*제외[^)]*\)/g,'');
+    for(var i=0;i<BA_RULES.length;i++){ if(BA_RULES[i][0].test(g)) return BA_RULES[i][1].test(pClean); }
+    return g.length>=2&&pClean.indexOf(g)>-1;
+  }
+  /* 가입안내서 금액 문자열 → 만원 단위 숫자 환산 */
+  function propAmtMan(amtStr, amtHeadWon){
+    var s=String(amtStr||'').replace(/\s+/g,'').trim();
+    if(!s||s==='-') return 0;
+    var mEok=/([\d,.]+)억(?:([\d,.]+)만)?/.exec(s);
+    if(mEok) return Math.round((parseFloat(mEok[1].replace(/,/g,''))||0)*10000 + (mEok[2]?parseFloat(mEok[2].replace(/,/g,''))||0:0));
+    var mMan=/([\d,.]+)만/.exec(s);
+    if(mMan) return Math.round(parseFloat(mMan[1].replace(/,/g,''))||0);
+    var mCheon=/([\d,.]+)천/.exec(s);
+    if(mCheon) return Math.round((parseFloat(mCheon[1].replace(/,/g,''))||0)/10);
+    var n=numOf(s); if(!n) return 0;
+    if(amtHeadWon) return Math.round(n);
+    if(/원$/.test(s)||n>=100000) return Math.round(n/10000);
+    return Math.round(n);
+  }
+  /* 실손 가입일·만기일 → 실손 세대 및 5세대 전환(재가입) 시점 판별 */
+  function buildSilsonInfo(startIso, endIso, insurer, product){
+    var sm=/(19\d{2}|20\d{2})[.\-](\d{1,2})/.exec(String(startIso||''));
+    if(!sm) return null;
+    var sy=parseInt(sm[1],10), smon=parseInt(sm[2],10), ym=sy*100+smon;
+    var gen='', cycle=0;
+    if(ym<=200909){ gen='1세대 구실손'; cycle=0; }
+    else if(ym<=201303){ gen='2세대 초기 실손'; cycle=0; }
+    else if(ym<=201703){ gen='2세대 후기 실손'; cycle=15; }
+    else if(ym<=202106){ gen='3세대 실손'; cycle=15; }
+    else { gen='4세대 실손'; cycle=5; }
+    var startFmt=sy+'.'+('0'+smon).slice(-2);
+    var em=/(19\d{2}|20\d{2})[.\-](\d{1,2})/.exec(String(endIso||''));
+    var endFmt=em?(em[1]+'.'+('0'+parseInt(em[2],10)).slice(-2)):'';
+    var rejoinDate='';
+    if(cycle>0){
+      var ry=sy+cycle;
+      var ey=em?parseInt(em[1],10):0;
+      if(ey>=sy+3&&ey<=ry+1) rejoinDate=endFmt;
+      else rejoinDate=ry+'.'+('0'+smon).slice(-2);
+    }
+    return {gen:gen, cycle:cycle, startDate:startFmt, endDate:endFmt, rejoinDate:rejoinDate, insurer:lrCleanInsurer(insurer||''), product:lrShortProd(product||'')};
   }
   function beforeAfterSlides(rowsA,rowsB){
     var ra=normRows(rowsA), rb=normRows(rowsB); if(ra.length<2||rb.length<2) return [];
@@ -5589,7 +5633,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       customer:'', age:0, gender:'', birth:'', insured:'', date:'', ageChangeDate:'',
       counts:{ok:0,mid:0,low:0}, pcts:{ok:0,mid:0,low:0},
       monthlyPrem:0, oursPrem:0, othersPrem:0, contractCnt:0, oursCnt:0, othersCnt:0,
-      contracts:[], pensions:[], items:[], ageCols:[], ageRows:[],
+      contracts:[], pensions:[], silson:null, items:[], ageCols:[], ageRows:[],
       lapsed:{count:0, prem:0}, risks:[]
     };
 
@@ -5815,6 +5859,45 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         });
       }
     }
+
+    // 4-B. 실손의료비 세대 및 재가입(5세대 전환) 시점 추출 (Page 2 실손 계약 + 진단/분석 담보별 현황)
+    (function(){
+      var best=null;
+      lr.contracts.forEach(function(c){
+        if(!best&&/실손/.test(c.productRaw)&&c.date){
+          var endIso='';
+          var mYr=/(\d{1,2})년/.exec(c.insPeriod||'');
+          var mSt=/(19\d{2}|20\d{2})-(\d{2})/.exec(c.date);
+          if(mYr&&mSt) endIso=(parseInt(mSt[1],10)+parseInt(mYr[1],10))+'-'+mSt[2];
+          best=buildSilsonInfo(c.date, endIso, c.insurerRaw, c.productRaw);
+        }
+      });
+      if(!best){
+        var inSil=false;
+        pKeys.forEach(function(pk){
+          if(best) return;
+          var pr=byPage[pk]||[];
+          var top=sqz(pr.slice(0,3).map(function(r){ return r.cells.join(' '); }).join(' '));
+          if(!/담보별현황/.test(top)) return;
+          pr.forEach(function(r){
+            if(best) return;
+            var ln=r.cells.join(' ');
+            if(/질병입원의료비|상해입원의료비|질병통원의료비/.test(ln)) inSil=true;
+            else if(/^(?:일반사망|재해사망|일반암|뇌혈관|허혈성|질병수술|경증치매|재해골절|임플란트)/.test(r.cells[0]||'')) inSil=false;
+            if(inSil||/실손|의료비/.test(ln)){
+              var dts=ln.match(/(?:19|20)\d{2}[.\-]\d{2}[.\-]\d{2}/g);
+              if(dts&&dts.length>=2){
+                var stD=dts[0], enD=dts[1];
+                var ins='', prod='';
+                lr.contracts.forEach(function(c){ if(!ins&&c.date===stD.replace(/\./g,'-')){ ins=c.insurerRaw; prod=c.productRaw; } });
+                best=buildSilsonInfo(stD, enD, ins, prod);
+              }
+            }
+          });
+        });
+      }
+      lr.silson=best;
+    })();
 
     // 5. Lapsed / Cancelled contract summary
     if(pLapsed){
@@ -6165,12 +6248,19 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           }).join('');
           return '<tr><td>'+esc(r.nm)+'</td>'+tds+'</tr>';
         }).join('');
+        var silLine='';
+        if(lr.silson){
+          silLine=lr.silson.rejoinDate
+            ?('<div class="keyline r" style="--i:3"><b>보유 실손 전환 시점:</b> '+esc(lr.silson.gen)+' ('+esc(lr.silson.startDate)+' 가입 · <b>'+esc(lr.silson.rejoinDate)+' 재가입</b>) · 5세대 전환 시 비급여 축소에 대비해 <b>1~5종 수술 특약</b> 보완이 핵심입니다</div>')
+            :('<div class="keyline r" style="--i:3"><b>보유 실손 현황:</b> '+esc(lr.silson.gen)+' ('+esc(lr.silson.startDate)+' 가입'+(lr.silson.endDate?' · 만기 '+esc(lr.silson.endDate):'')+') · 갱신 부담·전환 가능성 대비 정액 수술 특약을 함께 점검합니다</div>');
+        }
         out.push({dark:false, kind:'age', label:'연령별 만기 현황', step:'만기 · 정리',
-          notes:'현재 보유 중인 핵심 담보가 연령대별로 언제까지 유지되는지 확인합니다. 붉게 표시된 0 구간이 보장 종료 시점입니다.',
+          notes:'현재 보유 중인 핵심 담보가 연령대별로 언제까지 유지되는지 확인합니다.'+(lr.silson?' 보유 실손은 '+lr.silson.gen+'('+lr.silson.startDate+' 가입'+(lr.silson.rejoinDate?', '+lr.silson.rejoinDate+' 재가입 예정':'')+')입니다. 5세대 전환 시 비중증 비급여 자기부담 확대에 대비해 1~5종 수술 특약의 필요성을 설명합니다.':''),
           html:'<p class="sub r" style="--i:0">연령별 보장 유지 기간 · 단위 만원</p>'+
                '<h2 class="r" style="--i:1">'+ageH2+'</h2>'+
                '<table class="ftbl t-zebra r" style="--i:2"><thead><tr>'+ths+'</tr></thead><tbody>'+trs+'</tbody></table>'+
-               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 단위 만원 · 갱신·재가입형 담보는 증권으로 실제 만기를 확인하십시오.</p>'});
+               silLine+
+               '<p class="fineprint r" style="--i:4">* '+srcFoot+' · 단위 만원 · 갱신·재가입형 담보는 증권으로 실제 만기를 확인하십시오.</p>'});
       }
     }
 
@@ -6244,21 +6334,305 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     return out;
   }
 
-  function comboSlides(A,B,title,cards){
-    cards=cards||{}; var on=function(k){ return cards[k]!==false; };
-    var gap=B.lr?lifeReportSlides(B.lr,B.rows,B.name||title):slidesFromRows(B.rows,title,'','B');
-    var prop=slidesFromRows(A.rows,title,A.text,'A'), out=[];
-    if(on('cover')) out.push(planCover(A.name,A.text,'보장 점검 · 제안'));
-    if(on('gap')) gap.forEach(function(s){
-      if(s.kind==='kpi'||s.kind==='catmix'||s.kind==='good'||s.kind==='gap_top'||(!B.lr&&s.kind==='detail')){
-        s.step=s.kind==='good'?'잘된 보장':'보장 공백';
-        out.push(s);
-      }
+  /* M-케어 등 대량 특약(46~57개)을 치료비·수술 특화 보강 표용으로 깔끔하게 그룹핑 */
+  function groupSpecialItems(items, amtWon, cmn){
+    var defs=[
+      {key:'surg15', hero:true, label:'1~5종 수술 특약 (1~5종)', unit:'', re:/1[-~]5종수술|1[-~]7종수술/},
+      {key:'waiver', hero:true, label:'납입면제특약W (80%장해·3대질병)', unit:'waiver', re:/납입면제/},
+      {key:'radhi', hero:true, label:'첨단 항암방사선 (세기조절·양성자·정위·중입자)', unit:'', re:/세기조절|양성자|정위방사선|중입자/},
+      {key:'chemo', hero:false, label:'면역·항암약물·호르몬 치료', unit:'', re:/특정면역항암|항암약물치료|항암호르몬/},
+      {key:'ccare', hero:false, label:'암통합케어 (유전자·검사·재활·통증·부작용)', unit:'', re:/암통합케어/},
+      {key:'breast', hero:false, label:'통합여성유방암 진단·치료', unit:'', re:/여성유방암|유방제자리암/},
+      {key:'cbext', hero:false, label:'뇌·심장 확장 (20대뇌·순환계·혈전용해)', unit:'', re:/20대뇌질환|특정순환계|혈전용해|혈전제거|산정특례/},
+      {key:'majtx', hero:true, label:'주요치료비·복합치료 보강', unit:'', re:/주요치료|복합치료|다빈치|로봇수술/},
+      {key:'dement', hero:false, label:'통합치매진단 (치매·알츠하이머·파킨슨 등)', unit:'', re:/통합치매|치매진단/},
+      {key:'care', hero:false, label:'간병인·간호간병 입원', unit:'day', re:/간병인사용|간호간병통합/},
+      {key:'room', hero:false, label:'상급종합병원 1~5인실 입원', unit:'day', re:/(?:1인실|2[-~]3인실|4[-~]5인실)입원/},
+      {key:'etc', hero:false, label:'암통원·골절·깁스 보강', unit:'', re:/암직접치료통원|깁스치료|재해골절/}
+    ];
+    var buckets={}, rest=[];
+    items.forEach(function(x){
+      var hit=null;
+      for(var i=0;i<defs.length;i++){ if(defs[i].re.test(x.nm)){ hit=defs[i]; break; } }
+      if(hit){ (buckets[hit.key]=buckets[hit.key]||[]).push(x); }
+      else rest.push(x);
     });
-    if(on('prop')) prop.forEach(function(s){ if(s.kind==='kpi'||s.kind==='mix'||s.kind==='detail'){ s.step='제안 설계'; out.push(s); } });
-    if(on('ba')) out=out.concat(beforeAfterSlides(A.rows,B.rows));
-    if(on('pension')&&B.lr) gap.forEach(function(s){ if(s.kind==='pension') out.push(s); });
-    if(on('caution')) prop.forEach(function(s){ if(s.kind==='caution') out.push(s); });
+    var fmtRange=function(arr, unit){
+      if(unit==='waiver') return '납입면제';
+      var vals=arr.map(function(x){ return propAmtMan(x.amt, amtWon); }).filter(function(v){ return v>0; });
+      if(!vals.length) return '-';
+      var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals);
+      var pfx=(unit==='day'?'일 ':'');
+      if(mn===mx) return (arr.length>1&&unit!=='day'?'각 ':'')+pfx+lrFmtMan(mx);
+      return pfx+lrFmtMan(mn)+'~'+lrFmtMan(mx);
+    };
+    var fmtTerm=function(arr){
+      var hasRen=arr.some(function(x){ return x.renew; });
+      var hasNon=arr.some(function(x){ return !x.renew; });
+      if(hasRen&&hasNon) return '갱신 · 종신';
+      if(hasRen) return '갱신형 (100세)';
+      var pM=modeOf(arr.map(function(x){ return perShort(x.per); }));
+      var payM=modeOf(arr.map(function(x){ return x.pay; }));
+      return (pM.v||'-')+(payM.v?' / '+payM.v:'');
+    };
+    var out=[];
+    defs.forEach(function(d){
+      var arr=buckets[d.key]; if(!arr||!arr.length) return;
+      var premSum=arr.reduce(function(a,x){ return a+(x.prem||0); },0);
+      var nm=d.label;
+      if(arr.length===1&&d.key!=='waiver'){
+        nm=shortName(cleanName(arr[0].nm,cmn));
+      } else if(d.key!=='surg15'&&d.key!=='waiver'&&arr.length>1){
+        nm=d.label+' ('+arr.length+'종)';
+      }
+      out.push({
+        nm:nm, amtTxt:fmtRange(arr,d.unit), termTxt:fmtTerm(arr), prem:premSum,
+        hero:d.hero, count:arr.length,
+        raws:arr.map(function(x){ return x.raw; })
+      });
+    });
+    rest.forEach(function(x){
+      var v=String(x.amt||'').trim(), n=numOf(v);
+      var amtT=(!v||v==='-'||(/^[\d,]+$/.test(v)&&!n))?'-':(/^[\d,.]+$/.test(v)?(amtWon?lrFmtMan(n):(n>=10000?fmtWon(n):v)):v);
+      out.push({
+        nm:shortName(cleanName(x.nm,cmn)), amtTxt:amtT,
+        termTxt:perShort(x.per)+' / '+x.pay, prem:x.prem||0,
+        hero:/주요치료|납입면제|수술/.test(x.nm), count:1, raws:[x.raw]
+      });
+    });
+    return out;
+  }
+
+  /* 통합 제안 덱 (보장분석 리포트 + 가입설계서 M-케어 등 동시 드롭, v50) */
+  function comboSlides(A,B,title,cards){
+    cards=cards||{};
+    var on=function(k,def){ return cards[k]===undefined?(def!==false):cards[k]!==false; };
+    var lr=B.lr||null;
+    var gap=lr?lifeReportSlides(lr,B.rows,B.name||title):slidesFromRows(B.rows,title,'','B');
+    var prop=slidesFromRows(A.rows,title,A.text,'A',A.name);
+    var ra=normRows(A.rows), rb=normRows(B.rows);
+    var P=ra.length>=2?proposalItems(ra[0],ra.slice(1)):{items:[],amtHead:'가입금액'};
+    var pItems=P.items||[], amtWon=/만원/.test(P.amtHead||'');
+    var cmn=commonParen(pItems);
+    var propPrem=pItems.reduce(function(a,x){ return a+(x.prem||0); },0);
+    var metaA=extractMeta(A.text||'');
+    var prodName=metaA.product||'보완 설계안';
+    var prodShort=prodName.length>22?prodName.replace(/\(무배당\)|무배당/g,'').replace(/\s+/g,' ').trim():prodName;
+    var perM=modeOf(pItems.map(function(x){ return x.per; })), payM=modeOf(pItems.map(function(x){ return x.pay; }));
+
+    // 보장분석 항목(만원 기준) 확보
+    var bItems=[];
+    if(lr&&rb.length>=2){
+      var bHd=rb[0], bDt=rb.slice(1);
+      var iCat=colIdx(bHd,/영역|분류/,-1), iNm=colIdx(bHd,/보장항목|항목|담보/,iCat===0?1:0),
+          iNeed=colIdx(bHd,/필요|권장/,2), iHave=colIdx(bHd,/가입|현재/,3), iSt=colIdx(bHd,/상태|판정/,4);
+      bDt.forEach(function(r){
+        var nm=String(r[iNm]||'').trim(); if(!nm) return;
+        var need=numOf(r[iNeed]), have=numOf(r[iHave]);
+        var st=(iSt>=0&&/충분|보통|부족/.test(r[iSt]||''))?String(r[iSt]).trim():lrCalcStat(need,have);
+        var cat=(iCat>=0&&r[iCat])?lrNormCat(r[iCat]):lrCatOfItem(nm);
+        bItems.push({cat:cat, nm:nm, need:need, have:have, st:st});
+      });
+    } else if(rb.length>=2){
+      var G0=gapItems(rb[0],rb.slice(1));
+      bItems=G0.items.map(function(g){
+        var cat=lrCatOfItem(g.nm), need=numOf(g.need), have=numOf(g.have);
+        return {cat:cat, nm:g.nm, need:need, have:have, st:g.st||(g.lack?'부족':'충분')};
+      });
+    }
+
+    // 핵심 3대(암·뇌심·수술) Before/After 매칭 (실손 점검 강요 금지 · 비핵심 간병/치매 합산 왜곡 방지)
+    var matchedProp={}, baRows=[], filledCount=0, reachedCount=0;
+    bItems.forEach(function(g){
+      var isCoreNonSil=(g.cat==='암진단/치료'||g.cat==='뇌/심장진단'||g.cat==='수술');
+      if(lr&&!isCoreNonSil) return;
+      var addList=[];
+      pItems.forEach(function(x,xi){
+        if(baMatch(g.nm, x.nm)){ addList.push(x); matchedProp[xi]=true; }
+      });
+      if(!addList.length && g.st!=='부족') return;
+      // 1~5종 수술 특약(1종~5종)은 동시 합산 불가(가장 높은 1종만 지급) → 범위(min~max) 표기
+      var isTierSurg=addList.length>1 && addList.every(function(x){ return /1[-~]5종|1[-~]7종|\d종수술/.test(x.nm); });
+      var addSum=0, minAmt=0, maxAmt=0;
+      if(isTierSurg){
+        var vs=addList.map(function(x){ return propAmtMan(x.amt, amtWon); }).filter(function(v){ return v>0; });
+        minAmt=vs.length?Math.min.apply(null,vs):0;
+        maxAmt=vs.length?Math.max.apply(null,vs):0;
+        addSum=maxAmt;
+      } else {
+        addSum=addList.reduce(function(a,x){ return a+propAmtMan(x.amt, amtWon); },0);
+      }
+      var after=g.have+addSum;
+      var filled=addList.length>0;
+      var reached=g.need>0?after>=g.need:(after>0);
+      if(filled&&g.st==='부족') filledCount++;
+      if(filled&&reached&&g.st==='부족') reachedCount++;
+      baRows.push({g:g, add:addList, addSum:addSum, minAmt:minAmt, maxAmt:maxAmt, isTierSurg:isTierSurg, after:after, filled:filled, reached:reached});
+    });
+    baRows.sort(function(a,b){
+      var sa=(a.filled&&a.g.st==='부족'?3:(a.filled?2:1)), sb=(b.filled&&b.g.st==='부족'?3:(b.filled?2:1));
+      if(sa!==sb) return sb-sa;
+      return b.addSum-a.addSum;
+    });
+
+    // 표준 40개 항목 외 치료비 · 1~5종 수술 · 납입면제 등 특화 담보 분리 후 가족별 스마트 그룹핑
+    var hasSurgery15=pItems.some(function(x){ return /1[-~]5종|1[-~]7종|\d종수술|질병수술/.test(x.nm); });
+    var rawSpecial=pItems.filter(function(x,xi){
+      if(/^(주계약|주보험)/.test(x.nm)) return false;
+      if(/납입면제|주요치료|복합치료|산정특례|혈전용해|혈전제거|다빈치|로봇수술|1[-~]5종|1[-~]7종/.test(x.nm)) return true;
+      return !matchedProp[xi];
+    });
+    var specialGroups=groupSpecialItems(rawSpecial, amtWon, cmn);
+
+    var who=(lr&&lr.customer)?(lr.customer+'님'):(custName(String(A.name||'').replace(/\.[a-z0-9]{2,5}$/i,''),A.text)?custName(String(A.name||'').replace(/\.[a-z0-9]{2,5}$/i,''),A.text)+'님':'고객님');
+    var existPrem=lr?(lr.monthlyPrem||0):0;
+    var totalPremAll=existPrem+propPrem;
+    var okN=bItems.filter(function(x){ return x.st==='충분'; }).length;
+    var srcFoot='출처: 종합보장분석 리포트'+(lr&&lr.date?' ('+esc(lr.date)+')':'')+' · '+esc(prodShort)+' 가입설계서';
+    var out=[];
+
+    // 1. 표지 (dark)
+    if(on('cover')){
+      var cov=coverSlide(who+'의 미래를 위한 보장 점검 및 보완 설계', prodShort+' 보완 제안', esc(who+'의 미래를 위한')+'<br><span class="o">보장 점검 및 보완 설계</span>');
+      cov.html+='<p class="lead r" style="--i:2">'+(lr&&lr.insured?esc(lr.insured)+' 기준 · ':'')+'<span data-k="branch"></span> <span data-k="planner"></span></p>';
+      cov.notes=who+' 기존 보장분석 결과에서 잘 준비된 보장은 유지하고, 부족한 핵심 공백을 '+prodShort+'(월 '+comma(propPrem)+'원)으로 채우는 통합 제안 덱입니다.';
+      out.push(cov);
+    }
+
+    // 2. [현황 진단] 요약 + (선택) 보유계약 + 충족률 + 잘된 보장(유지)
+    if(on('gap')){
+      gap.forEach(function(s){
+        if(s.kind==='kpi'||s.kind==='catmix'||s.kind==='good'){
+          var c=Object.assign({},s); c.step='현황 진단'; out.push(c);
+        }
+      });
+    }
+    if(on('contracts',false)){
+      gap.forEach(function(s){ if(s.kind==='contracts'){ var c=Object.assign({},s); c.step='현황 진단'; out.push(c); } });
+    }
+
+    // 3. [보완 설계] PART 02 간지 + 보완 요약 KPI + 핵심 Before/After 표
+    if(on('ba')){
+      out.push({dark:true, kind:'part', label:'PART 02 보완 설계', step:'',
+        notes:'잘 준비된 기존 보장은 유지하면서 부족한 핵심 영역을 '+prodShort+'으로 보완하는 제안 흐름으로 전환합니다.',
+        html:'<p class="eyebrow part-ey r" style="--i:0">PART 02 · 보완 설계</p>'+
+             '<h1 class="part-h r" style="--i:1">부족한 핵심 공백을<br><span class="o">'+esc(prodShort)+'</span>으로 채웁니다</h1>'+
+             '<p class="lead part-sub r" style="--i:2">기존 강점 <b>'+okN+'건 유지</b> · 보완 설계 <b>월 '+comma(propPrem)+'원</b>'+(payM.v?' ('+esc(payM.v)+(perM.v?' · '+esc(perM.v):'')+')':'')+'</p>'});
+
+      var kpiCards=
+        '<div><p class="stat big accent">'+comma(propPrem)+'<span class="u">원</span></p><p class="cap"><b>보완 설계 월 보험료</b>'+(payM.v?esc(payM.v)+(perM.v?' · '+esc(perM.v):''):'담보 '+pItems.length+'개')+'</p></div>'+
+        '<div><p class="stat">'+comma(totalPremAll)+'<span class="u">원</span></p><p class="cap"><b>보완 후 월 총 보험료</b>'+(existPrem>0?'기존 '+comma(existPrem)+'원 + 추가 '+comma(propPrem)+'원':'기존 합산 0원 + 추가 '+comma(propPrem)+'원')+'</p></div>'+
+        '<div><p class="stat">'+filledCount+'<span class="u">건</span></p><p class="cap"><b>핵심 부족 직접 보완</b>'+(rawSpecial.length?'치료·수술 특화 '+rawSpecial.length+'개 특약 포함':'권장 기준 달성 '+reachedCount+'건')+'</p></div>';
+      var silSummary=(lr&&lr.silson)?(' · 보유 실손: <b>'+esc(lr.silson.gen)+'</b>'+(lr.silson.rejoinDate?' ('+esc(lr.silson.rejoinDate)+' 전환 예정)':'')):'';
+      out.push({dark:false, kind:'prop_kpi', label:'보완 설계 요약', step:'보완 설계',
+        notes:'제안 설계 월 보험료('+comma(propPrem)+'원)와 기존 계약 합산 총 월 보험료('+comma(totalPremAll)+'원), 핵심 공백 해소 건수를 먼저 요약합니다.',
+        html:'<p class="sub r" style="--i:0">보완 설계 요약 · '+esc(prodShort)+'</p>'+
+             '<h2 class="r" style="--i:1">월 <span class="hl">'+comma(propPrem)+'원</span>으로 핵심 공백을 보강합니다</h2>'+
+             '<div class="rail lead-left r" style="--i:2">'+kpiCards+'</div>'+
+             '<div class="keyline r" style="--i:3">보완 후 총 월 보험료 <b>'+comma(totalPremAll)+'원</b> · 핵심 '+filledCount+'건 보완'+(reachedCount?' (권장 충족 '+reachedCount+'건)':'')+silSummary+'</div>'+
+             '<p class="fineprint r" style="--i:4">* '+srcFoot+'</p>'});
+
+      if(baRows.length){
+        var bPages=packPages(baRows,function(l){ return l.g.nm.length>14?1.35:1.15; });
+        bPages.forEach(function(bp,bi){
+          var tg=bPages.length>1?' ('+(bi+1)+'/'+bPages.length+')':'';
+          var trs=bp.map(function(l){
+            var befTxt=l.g.have===0?'미가입':lrFmtMan(l.g.have);
+            var addTxt, aftTxt;
+            if(l.isTierSurg){
+              addTxt=lrFmtMan(l.minAmt)+'~'+lrFmtMan(l.maxAmt)+' (1~5종)';
+              aftTxt=(l.g.have>0?'기존 + 1~5종':lrFmtMan(l.minAmt)+'~'+lrFmtMan(l.maxAmt))+(l.reached?' (충족)':'');
+            } else {
+              addTxt=l.filled?(l.addSum>0?'+'+lrFmtMan(l.addSum):'담보 보강'):'<span style="opacity:.55">-</span>';
+              aftTxt=l.filled?(l.addSum>0?lrFmtMan(l.after)+(l.reached?' (충족)':''):'보강됨'):befTxt;
+            }
+            var aftCls=l.filled&&l.reached?'num pos':(l.filled?'num':'num neg');
+            return '<tr'+(l.filled&&l.g.st==='부족'?' class="hero"':'')+'><td>'+esc(l.g.nm)+'</td><td class="num">'+esc(lrFmtMan(l.g.need))+'</td><td class="num">'+esc(befTxt)+'</td><td class="num"><b>'+addTxt+'</b></td><td class="'+aftCls+'"><b>'+esc(aftTxt)+'</b></td></tr>';
+          }).join('');
+          out.push({dark:false, kind:'ba', label:'Before / After'+tg, step:'보완 설계',
+            notes:'보장분석의 기존 가입금액(Before)에 제안 설계의 해당 담보를 반영한 보완 후(After) 결과입니다. 1~5종 수술 특약은 동시 중복 지급이 아니므로 1~5종 범위로 표기했습니다.',
+            html:'<p class="sub r" style="--i:0">핵심 보장 보완 비교 · Before / After'+tg+'</p>'+
+                 '<h2 class="r" style="--i:1">부족했던 <span class="hl">핵심 보장</span>이 이렇게 채워집니다</h2>'+
+                 '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보장항목</th><th class="num">권장 기준</th><th class="num">Before(기존)</th><th class="num">+ 제안 추가</th><th class="num">After(보완 후)</th></tr></thead><tbody>'+trs+'</tbody></table>'+
+                 '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 1~5종 수술은 1~5종 지급 범위 표기(중복 합산 제외) · 세부 조건은 약관 확인.</p>'});
+        });
+      }
+    }
+
+    // 4. [보완 설계] 최신 치료비 · 1~5종 수술 특화 보강 (스마트 그룹핑) + 실손 5세대 전환 근거
+    if(on('special')&&specialGroups.length){
+      var willShowSilKey=!!(lr&&lr.silson&&(hasSurgery15||specialGroups.slice(0,4).some(function(g){ return /수술/.test(g.nm); })));
+      var sPages=[];
+      if(willShowSilKey&&specialGroups.length>4){
+        sPages.push(specialGroups.slice(0,4));
+        sPages=sPages.concat(packPages(specialGroups.slice(4),function(g){ return g.nm.length>22?1.25:1.1; }));
+      } else {
+        sPages=packPages(specialGroups,function(g){ return g.nm.length>22?1.25:1.1; });
+      }
+      sPages.forEach(function(sp,si){
+        var tg=sPages.length>1?' ('+(si+1)+'/'+sPages.length+')':'';
+        var trs=sp.map(function(g){
+          return '<tr'+(g.hero?' class="hero"':'')+'><td>'+esc(g.nm)+'</td><td class="num"><b>'+esc(g.amtTxt)+'</b></td><td style="white-space:nowrap">'+esc(g.termTxt)+'</td><td class="num">'+comma(g.prem)+'원</td></tr>';
+        }).join('');
+        var silKey='';
+        if(si===0&&lr&&lr.silson&&(hasSurgery15||sp.some(function(g){ return /수술/.test(g.nm); }))){
+          silKey=lr.silson.rejoinDate
+            ?('<div class="keyline r" style="--i:3"><b>5세대 실손 전환 대비:</b> '+esc(lr.silson.gen)+'('+esc(lr.silson.startDate)+' 가입 · <b>'+esc(lr.silson.rejoinDate)+' 재가입</b>) 전환 시 비급여 축소에 대비해 <b>1~5종 수술 특약</b>으로 수술 구간을 보완합니다</div>')
+            :('<div class="keyline r" style="--i:3"><b>실손 전환 · 갱신 대비:</b> '+esc(lr.silson.gen)+'('+esc(lr.silson.startDate)+' 가입) 향후 5세대 전환 및 갱신 부담에 대비해 정액 <b>1~5종 수술 특약</b>을 함께 구성했습니다</div>');
+        }
+        out.push({dark:false, kind:'special', label:'치료비 · 특화 보강'+tg, step:'보완 설계',
+          notes:'표준 40개 보장분석표에 잡히지 않는 최신 치료비·1~5종 수술·납입면제·확장 보강 특약을 계열별로 묶어 정리했습니다. 포함 원문: '+sp.map(function(g){ return g.raws.join(', '); }).join(' / '),
+          html:'<p class="sub r" style="--i:0">최신 치료비 · 수술 특화 보강 · '+esc(prodShort)+tg+'</p>'+
+               '<h2 class="r" style="--i:1">표준표 밖 <span class="hl">치료비 · 수술</span>까지 함께 보강합니다</h2>'+
+               '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보강 특약 계열</th><th class="num">가입금액</th><th>만기 / 납기</th><th class="num">월 보험료</th></tr></thead><tbody>'+trs+'</tbody></table>'+
+               silKey+
+               '<p class="fineprint r" style="--i:4">* '+srcFoot+' · 동일 계열 특약은 화면용으로 합산 요약(원문은 발표자 노트 참고).</p>'});
+      });
+    }
+
+    // 5. (선택, 기본 OFF) 제안 설계 전체 담보 상세 표
+    if(on('prop_detail',false)){
+      prop.forEach(function(s){
+        if(s.kind==='mix'||s.kind==='detail'){ var c=Object.assign({},s); c.step='보완 설계'; out.push(c); }
+      });
+    }
+
+    // 6. [만기 · 연금] 연령별 만기 현황 + 연금 2장 브릿지
+    if(on('age')&&lr){
+      gap.forEach(function(s){ if(s.kind==='age'){ var c=Object.assign({},s); c.step='만기 · 연금'; out.push(c); } });
+    }
+    if(on('pension')&&lr){
+      gap.forEach(function(s){ if(s.kind==='pension'){ var c=Object.assign({},s); c.step='만기 · 연금'; out.push(c); } });
+    }
+
+    // 7. [유의 · 정리] 통합 유의사항 + 통합 마무리 정리
+    if(on('caution')){
+      var renewItems=pItems.filter(function(x){ return x.renew; });
+      var propFlags=scanRiskFlags((A.text||'')+'\n'+pItems.map(function(x){ return x.raw+' '+x.per; }).join('\n'), renewItems);
+      var mergedFlags=[], seenKey={};
+      propFlags.concat(lr&&lr.risks?lr.risks:[]).forEach(function(f){
+        if(!seenKey[f.key]){ seenKey[f.key]=1; mergedFlags.push(f); }
+      });
+      if(mergedFlags.length){
+        out.push({dark:false, kind:'caution', label:'확인 · 유의사항', step:'유의 · 정리',
+          notes:'제안 설계(무해지·특약유형W·갱신·면책/감액)와 기존 보장분석(실효/해지·신용정보원 기준)의 필수 유의사항을 중복 없이 정리했습니다.',
+          html:'<p class="sub r" style="--i:0">통합 확인 및 유의사항</p>'+
+               '<h2 class="r" style="--i:1">보완 가입 전 <span class="hl">반드시 확인할 사항</span>입니다</h2>'+
+               '<div class="caution r" style="--i:2"><ul>'+mergedFlags.slice(0,4).map(function(f){ return '<li>'+f.html+'</li>'; }).join('')+'</ul></div>'+
+               '<p class="fineprint r" style="--i:3"><span data-k="noteNd"></span></p>'});
+      }
+      var hasPen=lr&&lr.pensions&&lr.pensions.length>0;
+      out.push({dark:true, kind:'summary', label:'통합 상담 정리', step:'',
+        notes:'유지할 기존 강점, 이번 보완 설계의 핵심 채움과 월 보험료 변화, 다음 단계(청약 확인 및 2차 연금·세금 상담)를 정리합니다.',
+        html:'<p class="sub r" style="--i:0">정리하면</p>'+
+             '<h2 class="r" style="--i:1">'+esc(who)+' 보완 설계 <span class="hl">세 가지 핵심</span></h2>'+
+             '<div class="rail c3 r" style="--i:2">'+
+               '<div><p class="eyebrow" style="margin-bottom:10px">01 · 기존 강점 유지</p><p class="item">충분 '+okN+'개 유지</p><p class="cap">잘 준비된 기존 계약은 해지 없이 유지</p></div>'+
+               '<div><p class="eyebrow" style="margin-bottom:10px">02 · 핵심 공백 보완</p><p class="item accent">월 '+comma(propPrem)+'원</p><p class="cap">핵심 '+filledCount+'건 보완 · 치료·수술 '+rawSpecial.length+'개 특약 보강</p></div>'+
+               '<div><p class="eyebrow" style="margin-bottom:10px">03 · 다음 단계</p><p class="item">'+(hasPen?'세부 담보 · 청약 확인':'청약 확인 · 연금 상담')+'</p><p class="cap">'+(hasPen?'예산에 맞춰 최종 담보 조정 후 진행':'보장 정리 후 2차 연금 · 절세 전략 연결')+'</p></div>'+
+             '</div>'+
+             '<div class="keyline r" style="--i:3">기존 월 <b>'+comma(existPrem)+'원</b> + 보완 월 <b>'+comma(propPrem)+'원</b> = 총 월 <b>'+comma(totalPremAll)+'원</b></div>'});
+    }
     return out;
   }
 
@@ -7158,7 +7532,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   var impEl=null, impFeed=null, stdRound='', stdReview=false;
   var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',P:'PDF 문서 · 리포트',D:'문서 · 마크다운',I:'사진 슬라이드'};
   var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['part','파트 구분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','종합 진단'],['contracts','보유계약'],['catmix','영역별 충족률'],['good','잘된 보장(유지)'],['part','전환 간지'],['gap_top','우선 보완 포인트'],['detail','핵심 부족 표'],['opt_detail','선택 영역 참고'],['age','연령별 만기'],['pension','연금 준비 점검(2장)'],['caution','유의사항'],['summary','상담 정리']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],P:[['cover','표지'],['detail','본문 · 목록'],['caution','유의사항']],D:[],I:[]};
-  var COMBO_SET=[['cover','표지'],['gap','보장 공백 요약'],['prop','제안 설계 보완'],['ba','Before / After 비교'],['pension','연금 준비 점검(2장)'],['caution','유의사항']];
+  var COMBO_SET=[['cover','표지'],['gap','현황 · 강점'],['contracts','보유계약 표'],['ba','보완 요약 · Before/After'],['special','치료비 · 수술 특화'],['prop_detail','제안 전체 담보 표'],['age','연령별 만기'],['pension','연금 준비 점검(2장)'],['caution','유의 · 정리']];
   /* 파일 검수 상태: 모달을 닫았다 열어도 유지, 슬라이드를 만들면 비움 */
   var RV={srcs:[], busy:0, useCombo:true, combo:{}, partDiv:true, coverTitle:'', maskPii:true};
   function setCards(src){ src.cards={}; (CARD_SET[src.mode]||[]).forEach(function(c){ src.cards[c[0]]=true; }); }
@@ -7185,10 +7559,12 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         initColKeep(sheets[0]);
         var lrCoreLow=lr.items.filter(function(it){ return it.st==='부족'&&LR_CORE_CATS.indexOf(it.cat)>-1; }).length;
         var hasPen=lr.pensions&&lr.pensions.length>0;
+        var silMeta=lr.silson?(lr.silson.gen+(lr.silson.rejoinDate?' ('+lr.silson.rejoinDate+' 전환)':' ('+lr.silson.startDate+' 가입)')):'';
         src.meta={
           customer:lr.customer||'',
           insured:lr.insured||'',
           contracts:lr.contractCnt?(lr.contractCnt+'건'+(hasPen?' (연금 '+lr.pensions.length+'건)':' (연금 없음)')):'',
+          silson:silMeta,
           premium:lr.monthlyPrem>0?comma(lr.monthlyPrem)+'원':'0원(납입완료 등)',
           diag:'충분 '+lr.counts.ok+' · 보통 '+lr.counts.mid+' · 핵심 보완 '+lrCoreLow+' (전체 '+lr.counts.low+')',
           date:lr.date||''
@@ -7444,12 +7820,18 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       }
       var hasA=RV.srcs.some(function(s){ return s.mode==='A'; }), hasB=RV.srcs.some(function(s){ return s.mode==='B'; });
       if(hasA&&hasB){
-        if(typeof RV.combo.pension==='undefined'){
-          var bSrc=RV.srcs.filter(function(x){ return x.mode==='B'; })[0];
-          RV.combo.pension=!(bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0);
-        }
-        h+='<div class="rv-combo"><label><input type="checkbox" data-rvcombo'+(RV.useCombo?' checked':'')+'> <b>가입안내서와 보장분석을 묶어 제안 흐름으로 만들기</b></label>'+
-          '<p class="rv-meta">보장 공백 요약 → 제안 설계 보완 → Before / After 비교 → 연금 점검 → 유의사항 순서로 만듭니다.</p>'+(RV.useCombo?cardsHTML(COMBO_SET,RV.combo,'data-cc'):'')+'</div>';
+        var bSrc=RV.srcs.filter(function(x){ return x.mode==='B'; })[0];
+        if(typeof RV.combo.pension==='undefined') RV.combo.pension=!(bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0);
+        if(typeof RV.combo.contracts==='undefined') RV.combo.contracts=false;
+        if(typeof RV.combo.prop_detail==='undefined') RV.combo.prop_detail=false;
+        var cPenOn=RV.combo.pension!==false, cPropOn=RV.combo.prop_detail===true;
+        var hasPenC=bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0;
+        var cPills='<div class="rv-lr-opts">'+
+          '<label class="rv-lr-pill'+(cPenOn?' on':'')+'"><input type="checkbox" data-cc="pension"'+(cPenOn?' checked':'')+'> 연금 준비 점검 (2장) <span class="st">'+(cPenOn?'ON':'OFF')+'</span><span class="subt">'+(hasPenC?'연금 보유 · 기본 OFF':'연금 없음 · 기본 ON')+'</span></label>'+
+          '<label class="rv-lr-pill'+(cPropOn?' on':'')+'"><input type="checkbox" data-cc="prop_detail"'+(cPropOn?' checked':'')+'> 제안 전체 담보 표 <span class="st">'+(cPropOn?'ON':'OFF')+'</span><span class="subt">기본 OFF · Before/After 중심</span></label>'+
+          '</div>';
+        h+='<div class="rv-combo"><label><input type="checkbox" data-rvcombo'+(RV.useCombo?' checked':'')+'> <b>보장분석 부족 공백을 제안 설계(M-케어 등)로 채우는 통합 덱 만들기</b></label>'+
+          '<p class="rv-meta">강점 유지 → 보완 요약(합산 보험료) → 핵심 Before/After → 치료비·수술 특화(실손 전환 대비) → 연금·유의 정리 순서로 만듭니다.</p>'+(RV.useCombo?cPills+cardsHTML(COMBO_SET,RV.combo,'data-cc'):'')+'</div>';
       }
       RV.srcs.forEach(function(s,si){
         var modeList=s.kind==='img'?['I']:s.kind==='md'?['D']:((s.kind==='docx'||s.kind==='pptx')?(s.sheets.length?['D','C','A','B']:['D']):['A','B','C'].concat(s.kind==='pdf'?['P','T']:[]));
@@ -7464,7 +7846,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
             '</div></div></div></div>';
           return;
         }
-        var mk=[['customer','고객'],['product','상품명'],['insured','피보험자'],['contracts','보유계약'],['diag','진단 결과'],['pay','납기'],['term','만기'],['premium','월 보험료'],['date','기준일']].filter(function(k){ return s.meta[k[0]]; });
+        var mk=[['customer','고객'],['product','상품명'],['insured','피보험자'],['contracts','보유계약'],['silson','실손'],['diag','진단 결과'],['pay','납기'],['term','만기'],['premium','월 보험료'],['date','기준일']].filter(function(k){ return s.meta[k[0]]; });
         if(mk.length) h+='<p class="rv-meta">자료에서 읽은 정보: '+mk.map(function(k){ return k[1]+' '+esc(s.meta[k[0]]); }).join(' · ')+'</p>';
         if(s.mode==='B'&&s.lr){
           var penOn=s.cards.pension!==false, optOn=s.cards.opt_detail===true;
@@ -7597,7 +7979,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         setCards(s); return renderReview();
       }
       if(t.hasAttribute('data-rvcombo')){ RV.useCombo=t.checked; return renderReview(); }
-      if((v=t.getAttribute('data-cc'))){ RV.combo[v]=t.checked; return preview(true); }
+      if((v=t.getAttribute('data-cc'))){ RV.combo[v]=t.checked; return renderReview(); }
       for(var i=0;i<t.attributes.length;i++){ var an=t.attributes[i].name; if(an.indexOf('data-rc-')===0){ RV.srcs[+an.slice(8)].cards[t.attributes[i].value]=t.checked; return renderReview(); } }
     });
     impEl.addEventListener('click',function(e){
