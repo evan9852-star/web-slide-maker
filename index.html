@@ -1075,6 +1075,8 @@ html.tool .docbar button:focus-visible,html.tool .docbar .db-st:focus-visible,ht
 .recov b{color:var(--n900)} .recov .rv-t{flex:1 1 260px;line-height:1.5}
 .recov button{font:inherit;font-size:12.5px;font-weight:700;border-radius:6px;padding:8px 12px;cursor:pointer;border:1px solid var(--n200);background:#fff;color:var(--n700)}
 .recov button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.recov button.rv-x{border:none;background:none;font-size:20px;line-height:1;padding:4px 6px;color:var(--n500)}
+.recov button.rv-x:hover{color:var(--n900)}
 @media (max-width:1100px){ html.tool .ins{left:auto!important;right:auto;transform:none;position:fixed;top:auto;bottom:12px;left:50%!important;transform:translateX(-50%);height:auto;padding:4px 8px;background:#fff;border:1px solid var(--n200);border-radius:12px!important} }
 </style>
 <!-- 실무 자료 1장 한도: 표는 최대 5열 × 7행(권장 4열 × 5행), 한 장에 표 하나, 병합 셀은 구분 열로 평탄화, 빈 양식 항목은 빼기.
@@ -3880,10 +3882,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       '<p class="note">입력 즉시 반영되며 ⌘/Ctrl+Z로 되돌릴 수 있습니다.</p>'+
       '<h4>자동저장</h4><label class="chk"><input type="checkbox" data-auto'+(AS.on?' checked':'')+'> 자동저장 켜기</label>'+
       '<p class="note">켜 두면 고칠 때마다 ① 이 브라우저 안에 임시저장하고, ② 작업본 파일을 열었거나 한 번 저장했으면 그 파일에 자동으로 덮어써요 (크롬 · 엣지 · 웨일). 사파리 등은 ①만 되니 ⌘/Ctrl+S로 내려받아 두세요.</p>'+
-      '<div class="btns"><button type="button" class="btn" data-act="autoclr">임시저장본 비우기</button></div>'+
+      '<div class="btns">'+(AS.softRec?'<button type="button" class="btn" data-act="recov">임시저장본 복구</button>':'')+'<button type="button" class="btn" data-act="autoclr">임시저장본 비우기</button></div>'+
       '<div class="btns"><button type="button" class="btn" data-act="final">완성본 내보내기</button><button type="button" class="btn" data-act="work">작업본 저장 (⌘S)</button><button type="button" class="btn" data-act="saveas">다른 이름으로</button><button type="button" class="btn" data-act="open">작업본 불러오기</button></div>'+
       '<p class="note">작업본은 PPT처럼 ⌘/Ctrl+S로 같은 파일에 덮어써요 (크롬 · 엣지). 처음 한 번만 저장 위치를 물어봐요.</p>'+
-      '<p class="note">이 도구는 외부 서버로 데이터를 보내지 않아요. 임시저장본도 이 브라우저 안에만 남고, 저장하면 내 컴퓨터 파일로만 남아요.</p>'+
+      '<p class="note">[클라우드]에 로그인해 내 덱으로 저장한 덱만 내 계정 저장소로 올라가요. 그 밖에는 외부 서버로 보내지 않고, 임시저장본은 이 브라우저 안에, 저장하면 내 컴퓨터 파일로만 남아요.</p>'+
       '<p class="note">완성본에는 설정·글 고치기·저장 버튼이 없고 발표, PDF만 남습니다. 꺼둔 장은 빠집니다.</p>';
     FIELDS.forEach(function(g){
       h+='<h4>'+g[0]+'</h4>';
@@ -3981,6 +3983,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     if(act==='ffdel'){ document.getElementById('userfont').textContent=''; CFG.display.userFont='';
       ['fontHead','fontBody'].forEach(function(k){ if(CFG.display[k]==='user') CFG.display[k]='gmarket'; }); refresh(); buildPanel(); return; }
     if(act==='autoclr') return autoClear();
+    if(act==='recov'){ var rr=AS.softRec; AS.softRec=null; if(rr) autoRestore(rr); return buildPanel(); }
     if(act==='work') return saveHTML(false);
     if(act==='saveas') return saveHTML(false,true);
     if(act==='open') return openWork();
@@ -4058,7 +4061,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       refresh(); if(root.classList.contains('sp-open')) buildPanel();
       savedHI=HI; paintStatus(); slides[0]&&slides[0].scrollIntoView();
       if(wasFinal) fileHandle=null; /* 완성본에 덮어쓰면 도구가 다시 들어가므로, 완성본을 열었으면 ⌘S는 새 작업본으로 */
-      AS.fileErr=false; AS.fileAt=fileHandle?Date.now():0; if(fileHandle) autoKeepHandle(fileHandle); AS.ready=true; closeRecov(); idbSave();
+      AS.fileErr=false; AS.fileAt=fileHandle?Date.now():0; if(fileHandle) autoKeepHandle(fileHandle); cloudDetach(); recovHard(); idbSave();
       toast('"'+name+'"을 불러왔어요. '+(fileHandle?(AS.on?'고칠 때마다 이 파일에 자동으로 저장돼요.':'⌘/Ctrl+S로 이 파일에 바로 저장돼요.'):'이어서 편집하세요.'),4600);
       return true;
     }catch(err){ toast('웹 슬라이드 메이커로 저장한 작업본(또는 완성본) 파일을 골라주세요.',4200); return false; }
@@ -4081,7 +4084,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#sp,template'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#sp,template,#wsm-cloud,#wsm-cloud-css'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -4120,6 +4123,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
   /* ══ 하이브리드 자동저장: ① 이 브라우저(IndexedDB) 임시저장  ② 연결된 작업본 파일에 자동 덮어쓰기 (크롬 · 엣지 · 웨일) ══
      완성본(편집 도구 없음)에서는 전혀 동작하지 않음 */
+  var CLST=null, WSM_H={};
   var AS={on:true, ok:false, ready:false, pend:false, busy:false, again:false, fileErr:false, idbAt:0, fileAt:0, t:0, ft:0, db:null, oldH:null,
     key:'doc:'+location.pathname};
   try{ AS.on=localStorage.getItem('wsm-autosave')!=='0'; }catch(_){}
@@ -4156,6 +4160,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   addEventListener('pagehide',autoFlush);
   /* 상태 배지를 눌렀을 때: 파일 연결 · 다시 연결 */
   function autoBadge(){
+    if(CLST&&WSM_H.badge) return WSM_H.badge();
     if(AS.oldH&&(!fileHandle||AS.fileErr)) return reconnectFile(AS.oldH);
     if(fileHandle&&AS.fileErr) return reconnectFile(fileHandle);
     if(!fileHandle) return saveHTML(false);
@@ -4171,24 +4176,33 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   /* 복구 안내 */
   var recovEl=null;
   function closeRecov(){ if(recovEl&&recovEl.parentNode) recovEl.parentNode.removeChild(recovEl); recovEl=null; }
+  /* 화면을 누르거나 ×: 배너만 숨김. 새 편집 전까지 [설정]에서 복구 가능 */
+  function recovSoft(){ if(!recovEl) return; var r=AS.recRec; closeRecov(); AS.softRec=(r&&!r.savedToFile)?r:null; AS.softBase=snap().split('\u0000')[0]; AS.ready=true; paintStatus(); }
+  /* 새 덱 · 열기 · 덱 선택 · 클라우드 덱: 배너 닫고 이전 임시저장본 정리 */
+  function recovHard(){ var had=!!recovEl||!!AS.softRec; closeRecov(); AS.softRec=null; AS.recRec=null; AS.ready=true;
+    if(had) idbReq('docs','readwrite',function(st){ return st['delete'](AS.key); }).catch(function(){}); paintStatus(); }
+  function cloudDetach(){ if(WSM_H.detach) WSM_H.detach(); }
+  document.addEventListener('pointerdown',function(e){ if(!recovEl||recovEl.contains(e.target)) return; if(e.target.closest&&e.target.closest('#deck,.thumbs,.insp')) recovSoft(); },true);
   function showRecov(rec,h){
-    closeRecov(); recovEl=document.createElement('div'); recovEl.className='recov'; recovEl.setAttribute('data-gen',''); recovEl.setAttribute('role','alertdialog');
+    closeRecov(); AS.recRec=rec; recovEl=document.createElement('div'); recovEl.className='recov'; recovEl.setAttribute('data-gen',''); recovEl.setAttribute('role','alertdialog');
     var d=new Date(rec?rec.savedAt:0), when=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
     if(rec&&!rec.savedToFile){
       recovEl.innerHTML='<p class="rv-t"><b>저장하지 않은 작업이 있어요.</b> '+esc(rec.title||rec.fileName||'제목 없음')+' · '+when+' 임시저장본</p>'+
-        '<button type="button" class="pri" data-rc="restore">임시저장본 복구</button><button type="button" data-rc="fresh">현재 파일로 시작</button>';
+        '<button type="button" class="pri" data-rc="restore">임시저장본 복구</button><button type="button" data-rc="fresh">현재 파일로 시작</button><button type="button" class="rv-x" data-rc="x" aria-label="닫기" title="닫기 (새로 고치기 전까지 [설정]에서 복구할 수 있어요)">×</button>';
     } else {
       recovEl.innerHTML='<p class="rv-t"><b>지난번 작업 파일 "'+esc(h.name)+'"</b>을 다시 열까요? 연결하면 고칠 때마다 그 파일에 자동으로 저장돼요.</p>'+
-        '<button type="button" class="pri" data-rc="relink">이전 파일 다시 연결</button><button type="button" data-rc="fresh">닫기</button>';
+        '<button type="button" class="pri" data-rc="relink">이전 파일 다시 연결</button><button type="button" data-rc="fresh">닫기</button><button type="button" class="rv-x" data-rc="x" aria-label="닫기">×</button>';
     }
     body.appendChild(recovEl);
     recovEl.addEventListener('click',function(e){ var b=e.target.closest('[data-rc]'); if(!b) return; var a=b.getAttribute('data-rc');
-      if(a==='restore'){ closeRecov(); autoRestore(rec); }
+      if(a==='x') return recovSoft();
+      if(a==='restore'){ closeRecov(); AS.softRec=null; autoRestore(rec); }
       else if(a==='relink'){ closeRecov(); reconnectFile(h); }
       else { closeRecov(); AS.ready=true; if(rec&&!rec.savedToFile) idbReq('docs','readwrite',function(st){ return st['delete'](AS.key); }).catch(function(){}); paintStatus(); }
     });
   }
   function autoRestore(rec){
+    cloudDetach();
     document.getElementById('userfont').textContent=rec.font||'';
     HIST=HIST.slice(0,HI+1); HIST.push(rec.deck+'\u0000'+rec.cfg+'\u0000'+(rec.font||'').length); restoreAt(HIST.length-1);
     AS.ready=true; AS.idbAt=rec.savedAt; AS.ok=true; slides[0]&&slides[0].scrollIntoView();
@@ -4286,7 +4300,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     if(!docbar) return; var st=docbar.querySelector('.db-st'), dirty=HI>savedHI, ti=docbar.querySelector('.db-title');
     if(document.activeElement!==ti) ti.value=CFG.display.title||'';
     var hm=function(t){ var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }, cls, lab, tip;
-    if(AS.fileErr&&(fileHandle||AS.oldH)){ cls='danger'; lab=ic('warn')+'<span class="lg">파일 연결 필요</span><span class="sh">연결 필요</span>'; tip='저장 파일과 연결이 끊겼어요. 눌러서 다시 연결하세요. (이 브라우저 임시저장은 계속돼요)'; }
+    if(CLST){ cls=CLST.cls; lab=CLST.lab; tip=CLST.tip; }
+    else if(AS.fileErr&&(fileHandle||AS.oldH)){ cls='danger'; lab=ic('warn')+'<span class="lg">파일 연결 필요</span><span class="sh">연결 필요</span>'; tip='저장 파일과 연결이 끊겼어요. 눌러서 다시 연결하세요. (이 브라우저 임시저장은 계속돼요)'; }
     else if(AS.busy){ cls='new'; lab=ic('sync')+'<span class="lg">저장 중…</span><span class="sh">저장 중</span>'; tip='저장하는 중이에요'; }
     else if(fileHandle&&!dirty){ cls='ok'; lab='<span class="lg">'+ic('check')+(AS.on?'자동저장됨':'저장됨')+(AS.fileAt?' · '+hm(AS.fileAt):'')+'</span><span class="sh">✓ 저장됨</span>'; tip='저장 위치: '+fileHandle.name+(AS.on?' · 고칠 때마다 이 파일에 자동으로 덮어써요':''); }
     else if(AS.on&&AS.ok&&AS.idbAt&&!AS.pend){ cls='warn'; lab='<span class="lg">'+ic('dot')+'임시저장됨 · '+hm(AS.idbAt)+'</span><span class="sh">● 임시저장</span>'; tip='이 브라우저 안에만 임시저장됐어요. 눌러서 내 컴퓨터 파일과 연결하면 그 파일에 자동으로 덮어써요.'; }
@@ -4747,12 +4762,12 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     return c.innerHTML+'\u0000'+JSON.stringify(CFG)+'\u0000'+document.getElementById('userfont').textContent.length;
   }
   function commit(){ if(restoring||!document.getElementById('bEdit')) return; var x=snap(); if(HIST[HI]===x) return;
-    HIST=HIST.slice(0,HI+1); HIST.push(x); if(HIST.length>100) HIST.shift(); HI=HIST.length-1; schedThumbs(); autoSched(); paintStatus(); schedInsp(); }
+    HIST=HIST.slice(0,HI+1); HIST.push(x); if(HIST.length>100) HIST.shift(); HI=HIST.length-1; schedThumbs(); autoSched(); if(AS.softRec&&x.split('\u0000')[0]!==AS.softBase) AS.softRec=null; paintStatus(); schedInsp(); if(WSM_H.change&&!WSM_H.loading) WSM_H.change(); }
   function restoreAt(i){
     restoring=true; HI=i; var parts=HIST[i].split('\u0000'), keepSp=root.classList.contains('sp-open');
     selectBlk(null); deck.innerHTML=parts[0]; CFG=JSON.parse(parts[1]);
     refresh(); if(edit){ slides.forEach(function(s){ s.classList.add('in'); }); setEditable(true); } if(keepSp) buildPanel();
-    restoring=false; buildThumbs(); autoSched(); paintStatus(); inspMode0=''; schedInsp();
+    restoring=false; buildThumbs(); autoSched(); paintStatus(); inspMode0=''; schedInsp(); if(WSM_H.change&&!WSM_H.loading) WSM_H.change();
   }
   function undo(){ clearTimeout(typingT); commit(); if(HI>0){ restoreAt(HI-1); toast('되돌렸습니다.',1100); } else toast('더 되돌릴 내역이 없습니다.',1100); }
   function redo(){ if(HI<HIST.length-1){ restoreAt(HI+1); toast('다시 실행했습니다.',1100); } else toast('다시 실행할 내역이 없습니다.',1100); }
@@ -4801,7 +4816,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       CFG.slides=[{id:'b1',on:true},{id:'b2',on:true},{id:'b3',on:true}];
     }
     [].forEach.call(deck.querySelectorAll('.slide'),wrap);
-    refresh(); slides[0]&&slides[0].scrollIntoView();
+    refresh(); slides[0]&&slides[0].scrollIntoView(); cloudDetach(); recovHard();
     if(root.classList.contains('sp-open')) buildPanel();
     toast(kind==='ot'?'OT 덱(14장 · RP 발표자 노트 포함)을 불러왔습니다.':'빈 덱(3장)을 불러왔습니다.',2600);
   }
@@ -8830,7 +8845,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           else if(list[0] && list[0].label!=='표지') CFG.display.title=list[0].label;
         }
         if(tab==='file'){ RV.srcs=[]; RV.combo={}; RV.useCombo=true; RV.coverTitle=''; }
-        closeImport(); refresh();
+        closeImport(); refresh(); recovHard(); if(mode==='replace') cloudDetach();
         autoTidy(added.map(function(a){ return a.id; }));
         var first=document.getElementById(firstId);
         if(first){ first.classList.add('in'); first.scrollIntoView(); }
@@ -9233,7 +9248,288 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   if(document.getElementById('bHelp')){ var seen=false; try{ seen=localStorage.getItem('wsm-help-seen')==='1'; localStorage.setItem('wsm-help-seen','1'); }catch(_){}
     if(!seen) setTimeout(function(){ toast('사용법은 오른쪽 위 [?] 도움말에서 확인할 수 있습니다.',4500); },600); }
   if(location.search.indexOf('capture')>-1){ slides.forEach(function(s){ s.classList.add('in'); }); root.style.scrollSnapType='none'; }
+  if(TOOL) window.WSM={
+    hooks:WSM_H,
+    snapshot:function(){ var x=snap().split('\u0000'); return {cfg:JSON.parse(x[1]), html:x[0], userFont:document.getElementById('userfont').textContent}; },
+    title:function(){ return CFG.display.title||''; },
+    slideCount:function(){ return (CFG.slides||[]).length; },
+    docbar:function(){ return docbar; },
+    toast:toast, esc:esc,
+    setCloud:function(st){ CLST=st||null; paintStatus(); },
+    load:function(p){
+      WSM_H.loading=true;
+      try{
+        var nc=JSON.parse(JSON.stringify(p.cfg||{})); delete nc.final;
+        ['client','planner','compliance','display'].forEach(function(k){ var base=CFG[k]||{}; nc[k]=nc[k]||{}; for(var x in base){ if(!(x in nc[k])) nc[k][x]=base[x]; } });
+        if(!nc.slides) nc.slides=[];
+        selectBlk(null); clearTimeout(typingT); typingT=null;
+        document.getElementById('userfont').textContent=p.userFont||'';
+        HIST=HIST.slice(0,HI+1); HIST.push(String(p.html||'')+'\u0000'+JSON.stringify(nc)+'\u0000'+(p.userFont||'').length); restoreAt(HIST.length-1);
+        fileHandle=null; AS.fileErr=false; AS.fileAt=0; AS.oldH=null; recovHard(); savedHI=HI;
+        if(root.classList.contains('sp-open')) buildPanel();
+        slides[0]&&slides[0].scrollIntoView(); idbSave();
+      } finally { WSM_H.loading=false; }
+      paintStatus(); return true;
+    }
+  };
 })();
+</script>
+<style id="wsm-cloud-css">
+/* 클라우드 · 내 덱 (완성본에는 들어가지 않음) */
+html.tool .docbar .wc-btn{display:inline-flex;align-items:center;gap:5px}
+html.tool .docbar .wc-btn.on{color:var(--navy)}
+.wc-back{position:fixed;inset:0;z-index:110;background:rgba(12,26,46,.42);display:flex;align-items:center;justify-content:center;padding:16px;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.wc-m{background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(12,26,46,.3);width:min(860px,94vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.wc-m header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--n200)}
+.wc-m h3{margin:0;font-size:17px;font-weight:800;color:var(--n900);flex:1}
+.wc-m button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;color:var(--n700);border-radius:6px;padding:8px 12px;cursor:pointer;min-height:36px}
+.wc-m button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.wc-m button.del{color:var(--danger,#B42318)}
+.wc-body{padding:16px 20px 20px;overflow-y:auto}
+.wc-sub{margin:0 0 14px;font-size:13.5px;color:var(--n500);line-height:1.55}
+.wc-auth{display:flex;flex-direction:column;gap:12px;max-width:380px}
+.wc-auth label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--n700)}
+.wc-auth input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--n200);border-radius:6px}
+.wc-auth input:focus{outline:2px solid var(--navy);border-color:transparent}
+.wc-row{display:flex;gap:8px}
+.wc-msg{margin:0;font-size:13px;color:var(--n500);line-height:1.5;min-height:1.5em}
+.wc-msg.err{color:var(--danger,#B42318)}
+.wc-load,.wc-empty{color:var(--n500);font-size:13.5px;margin:8px 0}
+.wc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.wc-q{flex:1 1 160px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--n200);border-radius:6px;min-width:0}
+.wc-me{font-size:12.5px;color:var(--n500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wc-card{border:1px solid var(--n200);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.wc-card.cur{border-color:var(--navy)}
+.wc-tt{font-size:14.5px;font-weight:800;color:var(--n900);word-break:keep-all;line-height:1.35}
+.wc-tt em{font-style:normal;font-size:12px;font-weight:800;color:var(--navy);margin-left:6px}
+.wc-meta{font-size:12.5px;color:var(--n500);font-variant-numeric:tabular-nums}
+.wc-acts{display:flex;gap:6px;margin-top:2px}
+.wc-acts button{padding:6px 10px!important;min-height:32px!important;font-size:12.5px!important}
+.wc-bar{position:fixed;left:50%;top:calc(var(--hdr,52px) + 12px);transform:translateX(-50%);z-index:94;display:flex;align-items:center;gap:10px;max-width:min(640px,94vw);
+  padding:10px 12px 10px 16px;background:#fff;border:1px solid var(--n200);border-left:4px solid var(--navy);border-radius:10px;box-shadow:0 12px 32px rgba(12,26,46,.18);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;color:var(--n700)}
+.wc-bar p{margin:0;flex:1;line-height:1.45}
+.wc-bar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+.wc-bar button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.wc-bar button.x{border:none;font-size:20px;line-height:1;padding:2px 6px;color:var(--n500)}
+@media (max-width:640px){
+  .wc-back{padding:0;align-items:stretch}
+  .wc-m{width:100vw;max-height:none;height:100%;border-radius:0}
+  .wc-grid{grid-template-columns:1fr}
+  .wc-me{order:3;flex-basis:100%;max-width:none}
+}
+@media print{.wc-back,.wc-bar{display:none!important}}
+
+</style>
+<script id="wsm-cloud">
+/* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
+   완성본 내보내기에는 이 스크립트와 스타일이 들어가지 않음. 미로그인 · 오프라인이면 아무것도 하지 않음 ══ */
+(function(){
+  var SB_URL='';        /* 예: https://xxxx.supabase.co */
+  var SB_ANON_KEY='';   /* Supabase 프로젝트의 anon public key */
+  var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+  var VERSION='v62', DEBOUNCE=2500, BIG=2*1024*1024;
+  var W=window.WSM; if(!W) return;
+  var configured=!!(SB_URL&&SB_ANON_KEY);
+  var C={sb:null, user:null, cur:null /* {id,title,updated} */, t:0, lock:false, again:false, err:false, retryT:0, bigWarned:'', list:[], q:'', modal:null, bar:null, sdkP:null};
+  var esc=W.esc, toast=W.toast;
+  function hm(t){ var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  function when(t){ var d=new Date(t), n=new Date(); return (d.toDateString()===n.toDateString()?'오늘 ':(d.getMonth()+1)+'월 '+d.getDate()+'일 ')+hm(t); }
+  function ICO(){ return '<svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 12.75h7a2.75 2.75 0 0 0 .4-5.47A3.75 3.75 0 0 0 4.66 6.1 3.25 3.25 0 0 0 4.5 12.75z"/></svg>'; }
+  function hasSession(){ try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i)||''; if(/^sb-.*-auth-token$/.test(k)) return true; } }catch(_){} return false; }
+  function loadSdk(){
+    if(C.sdkP) return C.sdkP;
+    C.sdkP=new Promise(function(res,rej){
+      if(window.supabase&&window.supabase.createClient) return res();
+      var sc=document.createElement('script'); sc.src=SDK_SRC; sc.async=true; sc.setAttribute('data-gen','');
+      sc.onload=function(){ window.supabase&&window.supabase.createClient?res():rej(new Error('sdk')); }; sc.onerror=function(){ C.sdkP=null; rej(new Error('sdk')); };
+      document.head.appendChild(sc);
+    }).then(function(){
+      if(!C.sb){ C.sb=window.supabase.createClient(SB_URL,SB_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+        C.sb.auth.onAuthStateChange(function(ev,ses){ var u=ses&&ses.user||null; var was=C.user&&C.user.id; C.user=u; if(!u&&was){ detach(); } paintBtn(); if(C.modal) render(); }); }
+      return C.sb.auth.getSession().then(function(r){ C.user=r&&r.data&&r.data.session?r.data.session.user:null; paintBtn(); return C.sb; });
+    });
+    return C.sdkP;
+  }
+  /* ── 상단 버튼 ── */
+  var btn=null;
+  function mountBtn(){
+    var db=W.docbar(); if(!db) return false; if(btn&&db.contains(btn)) return true;
+    btn=document.createElement('button'); btn.type='button'; btn.className='wc-btn'; btn.setAttribute('data-wc-open','');
+    var sv=db.querySelector('[data-d="save"]'); if(sv&&sv.nextSibling) db.insertBefore(btn,sv.nextSibling); else db.appendChild(btn);
+    btn.addEventListener('click',function(e){ e.stopPropagation(); open(); });
+    paintBtn(); return true;
+  }
+  function paintBtn(){ if(!btn) return; btn.innerHTML=ICO()+'<span>'+(C.user?'내 덱':'클라우드')+'</span>'; btn.title=C.user?('클라우드 내 덱 · '+(C.user.email||'')):'클라우드에 로그인하고 기기 간 동기화'; btn.classList.toggle('on',!!C.user); }
+  /* ── 상태 배지 ── */
+  function badge(kind){
+    if(!C.cur){ W.setCloud(null); return; }
+    if(kind==='saving') W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 저장하는 중이에요 · '+C.cur.title});
+    else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">⚠ 오프라인 · 브라우저 임시저장됨</span><span class="sh">⚠ 오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장해요. 작업은 계속해도 돼요.'});
+    else W.setCloud({cls:'ok',lab:'<span class="lg">✓ 클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 고칠 때마다 자동 저장돼요. 눌러서 내 덱 보기'});
+  }
+  /* ── 저장 ── */
+  function payload(){ var s=W.snapshot(); return {cfg:s.cfg, html:s.html, userFont:s.userFont, version:VERSION}; }
+  function sizeCheck(p){ var n=0; try{ n=new Blob([JSON.stringify(p)]).size; }catch(_){ n=JSON.stringify(p).length; }
+    if(n>BIG&&C.bigWarned!==(C.cur&&C.cur.id)){ C.bigWarned=C.cur&&C.cur.id; toast('이 덱은 '+(n/1048576).toFixed(1)+'MB예요. 사진이 많으면 저장·불러오기가 느려질 수 있어요. 큰 사진을 줄이거나 빼 주세요.',5200); } }
+  function sched(){ if(!C.cur||!C.user) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
+  function save(){
+    if(!C.cur||!C.user||!C.sb) return Promise.resolve();
+    if(C.lock){ C.again=true; return Promise.resolve(); }
+    clearTimeout(C.t); C.lock=true; badge('saving');
+    var cur=C.cur, p=payload(); sizeCheck(p);
+    var row={title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p, updated_at:new Date().toISOString()};
+    return C.sb.from('decks').update(row).eq('id',cur.id).select('id,updated_at').single().then(function(r){
+      C.lock=false;
+      if(r.error) throw r.error;
+      if(C.cur===cur){ cur.updated=r.data.updated_at; cur.title=row.title; cur.savedAt=Date.now(); C.err=false; badge('ok'); }
+      if(C.again){ C.again=false; sched(); }
+    }).catch(function(err){ C.lock=false; C.again=false; fail(err); });
+  }
+  function fail(err){
+    try{ console.warn('cloud',err); }catch(_){}
+    C.err=true; badge('off');
+    clearTimeout(C.retryT); C.retryT=setTimeout(function(){ if(C.err&&navigator.onLine!==false) save(); },20000);
+  }
+  addEventListener('online',function(){ if(C.err&&C.cur) save(); });
+  W.hooks.change=function(){ if(C.cur&&C.user){ if(C.lock){ C.again=true; } else sched(); } };
+  W.hooks.detach=function(){ detach(); };
+  W.hooks.badge=function(){ open(); };
+  function detach(){ clearTimeout(C.t); clearTimeout(C.retryT); C.cur=null; C.err=false; try{ localStorage.removeItem('wsm-cloud-cur'); }catch(_){} hideBar(); W.setCloud(null); }
+  function attach(id,title,updated){ C.cur={id:id,title:title||'제목 없는 덱',updated:updated,savedAt:Date.now()}; C.err=false; try{ localStorage.setItem('wsm-cloud-cur',id); }catch(_){} badge('ok'); }
+  /* ── 목록 · 열기 · 복제 · 삭제 ── */
+  function fetchList(){ return C.sb.from('decks').select('id,title,slide_count,updated_at').order('updated_at',{ascending:false}).then(function(r){ if(r.error) throw r.error; C.list=r.data||[]; return C.list; }); }
+  function openDeck(id,skipAsk){
+    var it=C.list.filter(function(x){ return x.id===id; })[0];
+    if(!skipAsk&&!confirm('「'+((it&&it.title)||'클라우드 덱')+'」을 열까요? 지금 화면의 덱은 이 덱으로 바뀌어요. (⌘/Ctrl+Z로 되돌릴 수 있어요)')) return;
+    return C.sb.from('decks').select('id,title,payload,updated_at').eq('id',id).single().then(function(r){
+      if(r.error) throw r.error; detach(); W.load(r.data.payload||{}); attach(r.data.id,r.data.title,r.data.updated_at); close();
+      toast('클라우드 덱 「'+r.data.title+'」을 열었어요. 고칠 때마다 자동으로 저장돼요.',3200);
+    }).catch(function(e){ toast('덱을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
+  }
+  function saveCurrentNew(){
+    if(C.cur) return save().then(function(){ toast('클라우드에 저장했어요.',1600); render(); });
+    var p=payload(); var row={user_id:C.user.id, title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p};
+    return C.sb.from('decks').insert(row).select('id,title,updated_at').single().then(function(r){
+      if(r.error) throw r.error; attach(r.data.id,r.data.title,r.data.updated_at); sizeCheck(p);
+      toast('「'+r.data.title+'」을 클라우드에 저장했어요. 이제 고칠 때마다 자동으로 저장돼요.',3600); return fetchList().then(render);
+    }).catch(function(e){ toast('클라우드에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
+  }
+  function dupDeck(id){
+    return C.sb.from('decks').select('title,slide_count,payload').eq('id',id).single().then(function(r){
+      if(r.error) throw r.error;
+      return C.sb.from('decks').insert({user_id:C.user.id,title:(r.data.title||'제목 없는 덱')+' (복제)',slide_count:r.data.slide_count,payload:r.data.payload}).select('id').single();
+    }).then(function(r){ if(r.error) throw r.error; toast('복제했어요.',1400); return fetchList().then(render); })
+      .catch(function(){ toast('복제하지 못했어요.',2400); });
+  }
+  function delDeck(id){
+    var it=C.list.filter(function(x){ return x.id===id; })[0];
+    if(!confirm('「'+((it&&it.title)||'이 덱')+'」을 클라우드에서 삭제할까요? 되돌릴 수 없어요.')) return;
+    return C.sb.from('decks').delete().eq('id',id).then(function(r){ if(r.error) throw r.error;
+      if(C.cur&&C.cur.id===id) detach(); toast('삭제했어요.',1400); return fetchList().then(render); })
+      .catch(function(){ toast('삭제하지 못했어요.',2400); });
+  }
+  /* ── 다른 기기에서 고친 최신본 확인 ── */
+  function checkRemote(){
+    if(!C.cur||!C.user||!C.sb||document.visibilityState!=='visible') return;
+    var cur=C.cur;
+    C.sb.from('decks').select('updated_at,title').eq('id',cur.id).single().then(function(r){
+      if(r.error||C.cur!==cur||!r.data) return;
+      if(Date.parse(r.data.updated_at)>Date.parse(cur.updated||0)+1000) showBar('다른 기기에서 수정된 최신본이 있습니다','불러오기',function(){ C.list=[{id:cur.id,title:r.data.title}]; openDeck(cur.id,true); });
+    },function(){});
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkRemote(); });
+  function showBar(msg,act,fn){
+    hideBar(); var b=document.createElement('div'); b.className='wc-bar'; b.setAttribute('data-gen',''); b.setAttribute('role','alert');
+    b.innerHTML='<p>'+esc(msg)+'</p><button type="button" class="pri" data-b="go">'+esc(act)+'</button><button type="button" class="x" data-b="x" aria-label="닫기">×</button>';
+    b.addEventListener('click',function(e){ var t=e.target.closest('[data-b]'); if(!t) return; hideBar(); if(t.getAttribute('data-b')==='go') fn(); });
+    document.body.appendChild(b); C.bar=b;
+  }
+  function hideBar(){ if(C.bar&&C.bar.parentNode) C.bar.parentNode.removeChild(C.bar); C.bar=null; }
+  /* ── 모달 ── */
+  function open(){
+    if(C.modal) return;
+    C.modal=document.createElement('div'); C.modal.className='wc-back'; C.modal.setAttribute('data-gen','');
+    C.modal.innerHTML='<div class="wc-m" role="dialog" aria-label="클라우드 내 덱"><header><h3>클라우드 · 내 덱</h3><button type="button" class="wc-x" data-wc="x">닫기</button></header><div class="wc-body"></div></div>';
+    document.body.appendChild(C.modal);
+    C.modal.addEventListener('click',onClick);
+    C.modal.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') close(); });
+    C.modal.addEventListener('input',function(e){ e.stopPropagation(); if(e.target.classList.contains('wc-q')){ C.q=e.target.value; paintList(); } });
+    C.modal.addEventListener('submit',function(e){ e.preventDefault(); auth('login'); });
+    if(!configured){ render(); return; }
+    body().innerHTML='<p class="wc-load">불러오는 중…</p>';
+    loadSdk().then(function(){ if(C.user) return fetchList().then(render,function(){ render(); toast('목록을 불러오지 못했어요.',2400); }); render(); })
+      .catch(function(){ body().innerHTML='<p class="wc-msg err">클라우드에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 작업은 이 기기에 계속 임시저장돼요.</p>'; });
+  }
+  function close(){ if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; }
+  function body(){ return C.modal.querySelector('.wc-body'); }
+  function render(){
+    if(!C.modal) return;
+    if(!configured){ body().innerHTML='<p class="wc-msg">클라우드 저장소 연결 정보가 아직 비어 있어요. Supabase 프로젝트 주소와 공개 키를 넣으면 로그인할 수 있어요. 지금은 이 기기에만 저장돼요.</p>'; return; }
+    if(!C.user){
+      body().innerHTML='<p class="wc-sub">로그인하면 맥북 · 아이패드 · 휴대폰에서 같은 덱을 이어서 편집할 수 있어요. 각자 계정의 덱은 본인만 볼 수 있어요.</p>'+
+        '<form class="wc-auth"><label>이메일<input type="email" name="em" autocomplete="username" required></label>'+
+        '<label>비밀번호<input type="password" name="pw" autocomplete="current-password" minlength="6" required></label>'+
+        '<div class="wc-row"><button type="submit" class="pri">로그인</button><button type="button" data-wc="signup">회원가입</button></div>'+
+        '<p class="wc-msg" aria-live="polite"></p></form>';
+      var em=C.modal.querySelector('input[name="em"]'); if(em) setTimeout(function(){ try{ em.focus(); }catch(_){} },30);
+      return;
+    }
+    body().innerHTML='<div class="wc-top"><button type="button" class="pri" data-wc="savecur">'+(C.cur?'지금 클라우드에 저장':'+ 현재 덱 클라우드에 저장')+'</button>'+
+      '<input type="search" class="wc-q" placeholder="제목 검색" value="'+esc(C.q)+'" aria-label="제목 검색"><span class="wc-me">'+esc(C.user.email||'')+'</span><button type="button" data-wc="logout">로그아웃</button></div>'+
+      '<div class="wc-grid"></div>';
+    paintList();
+  }
+  function paintList(){
+    var g=C.modal&&C.modal.querySelector('.wc-grid'); if(!g) return;
+    var q=(C.q||'').trim().toLowerCase(), L=C.list.filter(function(x){ return !q||String(x.title||'').toLowerCase().indexOf(q)>=0; });
+    if(!L.length){ g.innerHTML='<p class="wc-empty">'+(C.list.length?'검색 결과가 없어요.':'아직 저장한 덱이 없어요. [+ 현재 덱 클라우드에 저장]으로 시작하세요.')+'</p>'; return; }
+    g.innerHTML=L.map(function(x){ var curOn=C.cur&&C.cur.id===x.id;
+      return '<div class="wc-card'+(curOn?' cur':'')+'"><div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?' <em>현재 열림</em>':'')+'</div>'+
+        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</div>'+
+        '<div class="wc-acts"><button type="button" data-wo="'+x.id+'">열기</button><button type="button" data-wd="'+x.id+'">복제</button><button type="button" class="del" data-wx="'+x.id+'">삭제</button></div></div>'; }).join('');
+  }
+  function msg(t,err){ var m=C.modal&&C.modal.querySelector('.wc-msg'); if(m){ m.textContent=t; m.classList.toggle('err',!!err); } }
+  function auth(kind){
+    var f=C.modal.querySelector('.wc-auth'); if(!f) return; var em=f.em.value.trim(), pw=f.pw.value;
+    if(!em||pw.length<6) return msg('이메일과 6자 이상 비밀번호를 넣어 주세요.',true);
+    msg(kind==='login'?'로그인 중…':'가입 중…');
+    var p=kind==='login'?C.sb.auth.signInWithPassword({email:em,password:pw}):C.sb.auth.signUp({email:em,password:pw});
+    p.then(function(r){
+      if(r.error){ var m=String(r.error.message||''); return msg(/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요.':/registered/i.test(m)?'이미 가입된 이메일이에요. 로그인해 주세요.':'처리하지 못했어요: '+m,true); }
+      if(kind==='signup'&&!(r.data&&r.data.session)) return msg('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.');
+      C.user=r.data.user||(r.data.session&&r.data.session.user); paintBtn(); return fetchList().then(render);
+    }).catch(function(){ msg('연결하지 못했어요. 인터넷 연결을 확인해 주세요.',true); });
+  }
+  function onClick(e){
+    e.stopPropagation();
+    if(e.target===C.modal) return close();
+    var t=e.target.closest('button'); if(!t) return;
+    var a=t.getAttribute('data-wc');
+    if(a==='x') return close();
+    if(a==='signup') return auth('signup');
+    if(a==='logout'){ detach(); C.sb.auth.signOut().then(function(){ C.user=null; C.list=[]; paintBtn(); render(); }); return; }
+    if(a==='savecur') return saveCurrentNew();
+    var id;
+    if((id=t.getAttribute('data-wo'))) return openDeck(id);
+    if((id=t.getAttribute('data-wd'))) return dupDeck(id);
+    if((id=t.getAttribute('data-wx'))) return delDeck(id);
+  }
+  /* ── 시작: 버튼 달기, 지난 세션이 있으면 SDK 불러오고 이어서 열기 안내 ── */
+  var tries=0;
+  (function mount(){ if(!mountBtn()&&tries++<50) setTimeout(mount,100); })();
+  if(configured&&hasSession()) loadSdk().then(function(){
+    var last=''; try{ last=localStorage.getItem('wsm-cloud-cur')||''; }catch(_){}
+    if(!C.user||!last) return;
+    return C.sb.from('decks').select('id,title,updated_at').eq('id',last).single().then(function(r){
+      if(r.error||!r.data) return;
+      showBar('지난번 클라우드 덱 「'+r.data.title+'」 · '+when(r.data.updated_at)+' 저장본','이어서 열기',function(){ C.list=[r.data]; openDeck(r.data.id,true); });
+    });
+  }).catch(function(){});
+})();
+
 </script>
 </body>
 </html>
