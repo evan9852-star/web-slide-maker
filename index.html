@@ -5501,6 +5501,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
   /* ══ 종합보장분석 리포트 (LIFE REPORT) 전용 파서 · 상담 슬라이드 생성기 (v46) ══ */
   var LR_CAT_ORDER=['사망/장해','암진단/치료','뇌/심장진단','수술','입원','치매/간병','실손의료비','치아/기타'];
+  var LR_CORE_CATS=['암진단/치료','뇌/심장진단','수술','실손의료비'];
+  var LR_OPT_CATS=['사망/장해','치매/간병','입원','치아/기타'];
   var LR_CAT_SHORT={'사망/장해':'사망 · 장해','암진단/치료':'암 진단 · 치료','뇌/심장진단':'뇌 · 심장','수술':'수술','입원':'입원 · 통원','치매/간병':'치매 · 간병','실손의료비':'실손의료비','치아/기타':'치아 · 기타'};
   var LR_INSURER_RE=/^(미래에셋생명|삼성생명|삼성화재|한화생명|한화손해보험(?:\([^)]+\))?|교보생명|신한라이프(?:\([^)]+\))?|KB손해보험(?:\([^)]+\))?|KB라이프(?:\([^)]+\))?|KB생명|DB손해보험(?:\([^)]+\))?|DB손해(?:\([^)]+\))?|DB생명(?:\([^)]+\))?|현대해상|메리츠화재|흥국생명|흥국화재|동양생명|농협생명|농협손해(?:보험)?|NH농협\S*|라이나생명|AIA생명|처브라이프|푸본현대생명|KDB생명|ABL생명|iM라이프|DGB생명|하나생명|하나손해(?:보험)?|롯데손해(?:보험)?|MG손해(?:보험)?|수협공제|우체국|신협|새마을금고|캐롯손해\S*|AXA손해\S*)\s+(.+)$/;
 
@@ -5581,7 +5583,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       customer:'', age:0, gender:'', birth:'', insured:'', date:'', ageChangeDate:'',
       counts:{ok:0,mid:0,low:0}, pcts:{ok:0,mid:0,low:0},
       monthlyPrem:0, oursPrem:0, othersPrem:0, contractCnt:0, oursCnt:0, othersCnt:0,
-      contracts:[], items:[], ageCols:[], ageRows:[],
+      contracts:[], pensions:[], items:[], ageCols:[], ageRows:[],
       lapsed:{count:0, prem:0}, risks:[]
     };
 
@@ -5714,7 +5716,9 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           cObj.productRaw=fullProd.trim();
           cObj.product=lrShortProd(fullProd);
           cObj.isAuto=/애니카|자동차|다이렉트_개인용|단체상해/.test(cObj.productRaw);
+          cObj.isPension=/연금/.test(cObj.productRaw);
           lr.contracts.push(cObj);
+          if(cObj.isPension) lr.pensions.push(cObj);
         });
         if(!lr.contractCnt) lr.contractCnt=lr.contracts.length;
       }
@@ -5837,10 +5841,9 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     return lr;
   }
 
-  /* 종합보장분석 (LIFE REPORT) 상담 슬라이드 생성기: 잘된 부분 칭찬 → 부족한 부분 채우기 */
+  /* 종합보장분석 (LIFE REPORT) 상담 슬라이드 생성기 (v47): 잘된 보장 유지 → 핵심 4대 보장 보완 → 연금 점검 */
   function lifeReportSlides(lr,activeRows,fileName){
     var items=[];
-    // Respect user row checkboxes in the review table if available
     if(activeRows&&activeRows.length>=2){
       var hd=activeRows[0], dt=activeRows.slice(1);
       var iCat=colIdx(hd,/영역|분류/,-1), iNm=colIdx(hd,/보장항목|항목|담보/,iCat===0?1:0),
@@ -5857,14 +5860,20 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     if(!items.length) items=(lr.items||[]).slice();
     if(!items.length) return [];
 
+    var isCore=function(x){ return LR_CORE_CATS.indexOf(x.cat)>-1; };
     var okItems=items.filter(function(x){ return x.st==='충분'; });
     var midItems=items.filter(function(x){ return x.st==='보통'; });
     var lowItems=items.filter(function(x){ return x.st==='부족'; });
-    var tot=items.length, okN=okItems.length, midN=midItems.length, lowN=lowItems.length;
-    var okPct=Math.round(okN/tot*100), midPct=Math.round(midN/tot*100), lowPct=Math.round(lowN/tot*100);
-    var who=(lr.customer?lr.customer+'님':'고객님');
+    var coreLow=lowItems.filter(isCore);
+    var optLow=lowItems.filter(function(x){ return !isCore(x); });
 
-    // Category statistics (average capped coverage ratio for crisp progress bars)
+    var tot=items.length, okN=okItems.length, midN=midItems.length, lowN=lowItems.length;
+    var coreLowN=coreLow.length, optLowN=optLow.length;
+    var okPct=Math.round(okN/tot*100), midPct=Math.round(midN/tot*100);
+    var who=(lr.customer?lr.customer+'님':'고객님');
+    var hasPension=(lr.pensions&&lr.pensions.length>0);
+
+    // Category statistics (average capped coverage ratio)
     var catStats=LR_CAT_ORDER.map(function(ck){
       var list=items.filter(function(x){ return x.cat===ck; });
       var cOk=list.filter(function(x){ return x.st==='충분'; }).length;
@@ -5874,48 +5883,50 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         if(x.need<=0) return a+(x.have>0?1:0);
         return a+Math.min(1,Math.max(0,x.have/x.need));
       },0)/list.length*100):0;
-      return {key:ck, name:LR_CAT_SHORT[ck]||ck, total:list.length, ok:cOk, mid:cMid, low:cLow, score:score, list:list};
+      return {key:ck, name:LR_CAT_SHORT[ck]||ck, core:LR_CORE_CATS.indexOf(ck)>-1, total:list.length, ok:cOk, mid:cMid, low:cLow, score:score, list:list};
     }).filter(function(c){ return c.total>0; });
 
     var strongCats=catStats.slice().sort(function(a,b){ return b.score-a.score; }).filter(function(c){ return c.score>=50; });
-    var weakCats=catStats.slice().sort(function(a,b){ return a.score-b.score; }).filter(function(c){ return c.score<50&&c.key!=='치아/기타'; });
+    var weakCoreCats=catStats.filter(function(c){ return c.core&&c.low>0; }).sort(function(a,b){ return a.score-b.score; });
     var topCat=catStats.slice().sort(function(a,b){ return b.score-a.score; })[0];
-    var weakCore=weakCats[0]||catStats.slice().sort(function(a,b){ return a.score-b.score; })[0];
+    var weakCore=weakCoreCats[0]||null;
 
     var byNm={}; items.forEach(function(x){ byNm[sqz(x.nm)]=x; });
     var getI=function(k){ return byNm[sqz(k)]||null; };
     var out=[];
+    var srcFoot='출처: 종합보장분석 리포트'+(lr.date?' ('+esc(lr.date)+' 기준)':'');
+    var exclNote='사망 · 후유장해 · 치매 · 간병 · 입원 · 치아 제외';
 
     // 1. 표지 (dark)
     var covTag='종합 보장 분석'+(lr.date?' · '+lr.date:'');
     var cov=coverSlide(who+'의 미래를 위한 종합 보장 분석', covTag, esc(who+'의 미래를 위한')+'<br><span class="o">종합 보장 분석</span>');
     cov.html+='<p class="lead r" style="--i:2">'+(lr.insured?esc(lr.insured)+' 기준 · ':'')+'<span data-k="branch"></span> <span data-k="planner"></span></p>';
-    cov.notes=who+(lr.insured?' ('+lr.insured+')':'')+' 보유계약 '+lr.contractCnt+'건, '+tot+'개 표준 항목 기준 종합보장분석 요약입니다.';
+    cov.notes=who+(lr.insured?' ('+lr.insured+')':'')+' 보유계약 '+lr.contractCnt+'건 기준 종합보장분석 요약입니다. 핵심 4대 보장(암·뇌심·수술·실손) 부족 '+coreLowN+'건(전체 '+lowN+'건), 연금 계약 '+(hasPension?lr.pensions.length+'건 보유':'미보유')+'.';
     out.push(cov);
 
     // 2. 전체 진단 요약 KPI (step: 종합 진단)
-    var srcFoot='출처: 종합보장분석 리포트'+(lr.date?' ('+esc(lr.date)+' 기준)':'');
     var kpiH2;
-    if(okN>=12) kpiH2='핵심 <span class="hl">'+okN+'개 항목</span>은 탄탄하고, '+lowN+'개 보완이 필요합니다';
-    else if(okN+midN>=8) kpiH2='잘 준비된 <span class="hl">'+(okN+midN)+'개 항목</span>을 바탕으로 공백을 채웁니다';
-    else if(okN+midN>=1) kpiH2='기존 <span class="hl">핵심 보장</span>은 유지하고 부족 영역을 채웁니다';
-    else kpiH2='표준 '+tot+'개 기준 <span class="hl">기초 보장 체계</span>를 설계할 시점입니다';
+    if(coreLowN===0) kpiH2='핵심 4대 보장이 <span class="hl">모두 탄탄하게</span> 준비되어 있습니다';
+    else if(okN>=12) kpiH2='잘 준비된 <span class="hl">'+okN+'개는 유지</span>, 핵심 <span class="hl">'+coreLowN+'건</span>(전체 '+lowN+') 점검';
+    else if(okN+midN>=8) kpiH2='준비된 <span class="hl">'+(okN+midN)+'개 기반</span> 위 핵심 <span class="hl">'+coreLowN+'건</span>(전체 '+lowN+') 보완';
+    else if(okN+midN>=1) kpiH2='기존 <span class="hl">보장은 유지</span>하고 핵심 <span class="hl">'+coreLowN+'건</span>(전체 '+lowN+') 채우기';
+    else kpiH2='핵심 4대 보장 <span class="hl">'+coreLowN+'건</span>(전체 '+lowN+')부터 기초 설계';
 
     var premTxt=lr.monthlyPrem>0?(comma(lr.monthlyPrem)+'원'):'0원 (납입완료·변동 계약 포함)';
     var keyParts=['보유계약 <b>'+lr.contractCnt+'건</b> (당사 '+lr.oursCnt+' · 타사 '+lr.othersCnt+')', '월 보험료 <b>'+premTxt+'</b>'];
     if(lr.ageChangeDate) keyParts.push('상령일 <b>'+esc(lr.ageChangeDate)+'</b>');
 
     out.push({dark:false, kind:'kpi', label:'종합 진단 요약', step:'종합 진단',
-      notes:'전체 '+tot+'개 항목 중 충분 '+okN+'건('+okPct+'%), 보통 '+midN+'건('+midPct+'%), 보완 필요 '+lowN+'건('+lowPct+'%)입니다. 잘 준비된 보장을 먼저 짚어드리고 부족한 영역을 안내합니다.',
-      html:'<p class="sub r" style="--i:0">종합 진단 요약 · 표준 '+tot+'개 항목 기준</p>'+
+      notes:'전체 '+tot+'개 중 충분 '+okN+'건('+okPct+'%), 보통 '+midN+'건('+midPct+'%)입니다. 핵심 4대 보장(암·뇌심·수술·실손) 기준 보완 필요는 '+coreLowN+'건이며, 선택 영역('+exclNote+')을 포함한 전체 부족은 '+lowN+'건입니다.',
+      html:'<p class="sub r" style="--i:0">종합 진단 요약 · 핵심 4대 보장 중심</p>'+
            '<h2 class="r" style="--i:1">'+kpiH2+'</h2>'+
            '<div class="rail c3 r" style="--i:2">'+
              '<div><p class="stat big">'+okN+'<span class="u">건</span></p><p class="cap"><b>충분 ('+okPct+'%)</b>이미 잘 준비된 보장 · 유지</p></div>'+
              '<div><p class="stat">'+midN+'<span class="u">건</span></p><p class="cap"><b>보통 ('+midPct+'%)</b>기본 틀 확보 · 소폭 점검</p></div>'+
-             '<div><p class="stat accent">'+lowN+'<span class="u">건</span></p><p class="cap"><b>보완 필요 ('+lowPct+'%)</b>우선 채워야 할 영역</p></div>'+
+             '<div><p class="stat accent">'+coreLowN+'<span class="u">건</span></p><p class="cap"><b>핵심 보완 (전체 '+lowN+'건)</b>암 · 뇌심 · 수술 · 실손 기준</p></div>'+
            '</div>'+
            '<div class="keyline r" style="--i:3">'+keyParts.join(' · ')+'</div>'+
-           '<p class="fineprint r" style="--i:4">* '+srcFoot+'</p>'});
+           '<p class="fineprint r" style="--i:4">* '+srcFoot+' · 핵심 보완 수치는 선택 영역('+exclNote+') 제외 기준이며 괄호는 전체 40개 기준입니다.</p>'});
 
     // 3. 보유계약 현황 (step: 종합 진단)
     if(lr.contracts&&lr.contracts.length){
@@ -5955,21 +5966,23 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       var spec={type:'progress', hi:hiIdx+1, mute:true, max:100, h:285,
         labels:catStats.map(function(c){ return c.name; }),
         series:[{name:'충족률', values:catStats.map(function(c){ return c.score; }), raw:catStats.map(function(c){ return c.score+'%'; })}]};
-      var mixH2=(topCat&&topCat.score>=50)
-        ?('<span class="hl">'+esc(topCat.name)+'</span>은 탄탄하고, <span class="hl">'+esc(weakCore.name)+'</span> 보완이 필요합니다')
-        :('영역별 편차가 있어 <span class="hl">핵심 보장</span>부터 채워야 합니다');
-      var strTxt=strongCats.length?strongCats.slice(0,2).map(function(c){ return esc(c.name)+'('+c.score+'%)'; }).join(' · '):'핵심 담보 일부 보유';
-      var wkTxt=weakCats.length?weakCats.slice(0,3).map(function(c){ return esc(c.name); }).join(' · '):'세부 담보 점검';
+      var lrEun=function(s){ var c=String(s||'').trim(); var cd=c?c.charCodeAt(c.length-1):0; return (cd>=0xAC00&&cd<=0xD7A3&&(cd-0xAC00)%28===0)?'는':'은'; };
+      var mixH2;
+      if(!weakCore) mixH2='핵심 4대 보장 영역이 <span class="hl">고르게 잘 갖춰져</span> 있습니다';
+      else if(topCat&&topCat.score>=50) mixH2='<span class="hl">'+esc(topCat.name)+'</span>'+lrEun(topCat.name)+' 탄탄하고, <span class="hl">'+esc(weakCore.name)+'</span> 보완을 봅니다';
+      else mixH2='핵심 영역 중 <span class="hl">'+esc(weakCore.name)+'</span>부터 채워야 합니다';
+      var strTxt=strongCats.length?strongCats.slice(0,2).map(function(c){ return esc(c.name)+'('+c.score+'%)'; }).join(' · '):'기존 핵심 담보 보유';
+      var wkTxt=weakCoreCats.length?weakCoreCats.slice(0,3).map(function(c){ return esc(c.name); }).join(' · '):'핵심 4대 영역 충족';
       out.push({dark:false, kind:'catmix', label:'영역별 충족률', step:'종합 진단',
-        notes:'8대 영역별 권장금액 대비 평균 충족률입니다. 잘 갖춰진 영역을 먼저 확인하고 비어 있는 영역을 보완합니다.',
+        notes:'8대 영역별 권장금액 대비 평균 충족률입니다. 잘 갖춰진 영역을 유지하면서 핵심 4대 보장(암·뇌심·수술·실손) 중 부족한 구간을 우선 점검합니다.',
         html:'<p class="sub r" style="--i:0">8대 보장 영역별 충족률 · 권장금액 대비</p>'+
              '<h2 class="r" style="--i:1">'+mixH2+'</h2>'+
              '<div class="blk-chart r" style="--i:2" data-block="chart" data-spec="'+esc(JSON.stringify(spec))+'"></div>'+
-             '<div class="keyline r" style="--i:3">강점: <b>'+strTxt+'</b> · 우선 보완: <b>'+wkTxt+'</b></div>'+
-             '<p class="fineprint r" style="--i:4">* '+srcFoot+' · 항목별 권장금액 대비 평균 충족률</p>'});
+             '<div class="keyline r" style="--i:3">강점: <b>'+strTxt+'</b> · 핵심 보완: <b>'+wkTxt+'</b></div>'+
+             '<p class="fineprint r" style="--i:4">* '+srcFoot+' · 선택 영역('+exclNote+')은 필요 시 별도 검토합니다.</p>'});
     }
 
-    // 5. 잘 준비된 보장 (강점 인정 · 유지 권장, step: 잘된 보장)
+    // 5. 잘 준비된 보장 (강점 인정 · 유지 권장, step: 잘된 보장) — 모든 영역의 충분 항목 칭찬!
     var goodPri={'실손의료비':1,'암진단/치료':2,'뇌/심장진단':3,'수술':4,'사망/장해':5,'치매/간병':6,'입원':7,'치아/기타':8};
     var goodPool=okItems.slice();
     var includedMid=false;
@@ -5991,25 +6004,25 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           ?('이미 <span class="hl">잘 준비된 보장</span>은 그대로 유지하십시오')
           :('기존 계약의 <span class="hl">핵심 보장</span>부터 확인합니다');
         out.push({dark:false, kind:'good', label:'잘된 보장 (유지)'+tg, step:'잘된 보장',
-          notes:'이미 권장 기준을 충족하거나 근접한 기존 보장은 절대 성급히 해지하지 않고 그대로 유지하면서 부족한 부분만 보완합니다.'+(strongSummary?' 강점 영역: '+strongSummary:''),
+          notes:'이미 권장 기준을 충족하거나 근접한 기존 보장은 성급히 해지하지 않고 그대로 유지하면서 부족한 핵심 영역만 보완합니다.'+(strongSummary?' 강점 영역: '+strongSummary:''),
           html:'<p class="sub r" style="--i:0">잘 준비된 보장 · 유지 권장'+tg+'</p>'+
                '<h2 class="r" style="--i:1">'+gH2+'</h2>'+
                '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보장항목</th><th class="num">권장 기준</th><th class="num">현재 가입</th><th class="num">판정</th></tr></thead><tbody>'+trs+'</tbody></table>'+
-               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · '+(includedMid?'충분·보통 담보는 유지 전제로 보완안을 검토합니다.':'기준을 충족한 기존 담보는 유지하고 부족 영역만 선별 보완합니다.')+'</p>'});
+               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · '+(includedMid?'충분·보통 담보는 유지 전제로 보완안을 검토합니다.':'기준을 충족한 기존 담보는 유지하고 핵심 공백만 선별 보완합니다.')+'</p>'});
       });
     }
 
-    // 6. 전환 간지: PART 02 보완 방향 (dark)
-    if(lowN>0){
+    // 6. 전환 간지: PART 02 핵심 보완 방향 (dark)
+    if(coreLowN>0){
       out.push({dark:true, kind:'part', label:'PART 02 보완 방향', step:'',
-        notes:'잘 준비된 보장을 유지한다는 전제 아래, 앞으로 우선순위에 따라 채워야 할 핵심 공백을 살펴봅니다.',
+        notes:'잘 준비된 보장은 유지한다는 전제 아래, 핵심 4대 보장(암·뇌심·수술·실손) 중 부족한 '+coreLowN+'건(전체 '+lowN+'건)을 중심으로 보완 방향을 살펴봅니다.',
         html:'<p class="eyebrow part-ey r" style="--i:0">PART 02 · 보완 방향</p>'+
              '<h1 class="part-h r" style="--i:1">앞으로 채워야 할<br><span class="o">핵심 보장 공백</span></h1>'+
-             '<p class="lead part-sub r" style="--i:2">잘 준비된 보장은 그대로 유지하고,<br>보완이 필요한 <b>'+lowN+'개 항목</b> 중 핵심 영역부터 채워 나갑니다</p>'});
+             '<p class="lead part-sub r" style="--i:2">잘 준비된 보장은 그대로 유지하고,<br>핵심 4대 보장 <b>'+coreLowN+'건</b>(전체 '+lowN+'건)부터 우선 채워 나갑니다</p>'});
     }
 
-    // 7. 우선 보완 포인트 3가지 (step: 보완 방향)
-    if(lowN>0){
+    // 7. 우선 보완 포인트 (핵심 4대 보장 전용: 실손 · 뇌심 · 암 · 수술, step: 보완 방향)
+    if(coreLowN>0){
       var recs=[];
       var silIn=getI('질병입원의료비'), silOut=getI('질병통원의료비'), silSIn=getI('상해입원의료비'), silSOut=getI('상해통원의료비');
       var silLow=[silIn,silOut,silSIn,silSOut].filter(function(x){ return x&&x.st==='부족'; });
@@ -6023,64 +6036,49 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       var hIsch=getI('허혈성심장질환진단'), hAmi=getI('급성심근경색증진단');
       var hasNarrowB=bVasc&&bVasc.have===0&&((bHem&&bHem.have>0)||(bStrk&&bStrk.have>0));
       var hasNarrowH=hIsch&&hIsch.have===0&&(hAmi&&hAmi.have>0);
+      var bhLow=[bVasc,bStrk,bHem,hIsch,hAmi].filter(function(x){ return x&&x.st==='부족'; });
       if(hasNarrowB||hasNarrowH){
         recs.push({t:'뇌 · 심장 보장 범위 확장', d:'뇌출혈·급성심근경색 중심 구조라 보장 범위가 넓은 뇌혈관·허혈성 진단비 보완이 핵심입니다'});
       } else if((bVasc&&bVasc.st==='부족')||(hIsch&&hIsch.st==='부족')){
         var bs=[bVasc,hIsch].filter(function(x){ return x&&x.st==='부족'; }).map(function(x){ return x.nm.replace(/질환진단$/,'')+' '+lrFmtMan(Math.abs(x.gap))+' 부족'; });
         recs.push({t:'뇌 · 심장 핵심 진단비 채우기', d:bs.join(', ')+' 상태이므로 2대 질환 진단비를 우선 보강합니다'});
+      } else if(bhLow.length){
+        recs.push({t:'뇌 · 심장 진단비 한도 보강', d:bhLow.slice(0,2).map(function(x){ return x.nm+'('+lrFmtMan(Math.abs(x.gap))+' 부족)'; }).join(', ')+' 구간을 보완합니다'});
       }
 
-      var cGen=getI('일반암진단'), cSec=getI('이차암진단'), cSm=getI('소액암진단'), cRad=getI('항암방사선치료비');
+      var cGen=getI('일반암진단'), cHi=getI('고액암진단'), cSec=getI('이차암진단'), cSm=getI('소액암진단'), cTgt=getI('표적항암약물치료비'), cRad=getI('항암방사선치료비');
+      var cLowAll=[cGen,cHi,cSec,cSm,cTgt,cRad].filter(function(x){ return x&&x.st==='부족'; });
       if(cGen&&cGen.st==='부족'){
         recs.push({t:'일반암 진단비 보강', d:'현재 '+lrFmtMan(cGen.have)+'으로 권장 기준('+lrFmtMan(cGen.need)+') 대비 '+lrFmtMan(Math.abs(cGen.gap))+' 보완이 필요합니다'});
-      } else {
-        var cSub=[cSec,cSm,cRad].filter(function(x){ return x&&x.st==='부족'; });
-        if(cSub.length>=2){
-          recs.push({t:'암 세부 · 치료 보장 보완', d:'일반암은 잘 준비되어 있으나 '+cSub.slice(0,2).map(function(x){ return x.nm; }).join(' · ')+' 구간을 채우면 완성도가 높아집니다'});
-        }
+      } else if(cLowAll.length){
+        recs.push({t:'암 세부 · 치료 보장 보완', d:'일반암은 잘 준비되어 있으나 '+cLowAll.slice(0,2).map(function(x){ return x.nm; }).join(' · ')+' 구간을 채우면 완성도가 높아집니다'});
       }
 
-      var dis3=getI('질병3%이상 후유장해'), dis50=getI('질병50%이상 후유장해');
-      if((dis3&&dis3.have===0)||(dis50&&dis50.have===0)){
-        recs.push({t:'질병 후유장해 보완', d:'치료 이후 남는 장해 리스크 대비(3%·50% 이상)가 비어 있어 중장기 안전망 보강을 검토합니다'});
+      var surgLow=coreLow.filter(function(x){ return x.cat==='수술'; });
+      if(surgLow.length){
+        recs.push({t:'질병 · 3대 질환 수술비 보완', d:surgLow.slice(0,2).map(function(x){ return x.nm; }).join(' · ')+(surgLow.length>2?' 외 '+(surgLow.length-2)+'건':'')+' 구간을 보강해 반복 수술 리스크에 대비합니다'});
       }
 
-      var dimCat=catStats.filter(function(c){ return c.key==='치매/간병'; })[0];
-      if(dimCat&&dimCat.low>=4){
-        recs.push({t:'치매 · 간병 노후 대비', d:'치매 진단과 장기요양·간병인 지원 항목('+dimCat.low+'/'+dimCat.total+'건 부족)을 연령대에 맞춰 준비합니다'});
-      }
-
-      var surgCat=catStats.filter(function(c){ return c.key==='수술'; })[0];
-      if(surgCat&&surgCat.low>=3){
-        recs.push({t:'질병 · 3대 질환 수술비 보완', d:'수술 영역 '+surgCat.low+'개 항목이 비어 있어 반복 보장되는 수술 특약 보완을 검토합니다'});
-      }
-
-      var dGen=getI('일반사망');
-      if(dGen&&dGen.st==='부족'){
-        recs.push({t:'가족 생활비 · 사망 보장 점검', d:'일반사망 보장이 권장 대비 '+lrFmtMan(Math.abs(dGen.gap))+' 부족하므로 부양가족 여부에 따라 적정 수준을 맞춥니다'});
-      }
-
-      var top3=recs.slice(0,3);
-      if(top3.length){
-        var lis=top3.map(function(rc,k){
+      var topN=recs.slice(0,3);
+      if(topN.length){
+        var lis=topN.map(function(rc,k){
           return '<li><span class="n">0'+(k+1)+'</span><span><b>'+esc(rc.t)+'</b><span class="d">'+esc(rc.d)+'</span></span></li>';
         }).join('');
         out.push({dark:false, kind:'gap_top', label:'우선 보완 포인트', step:'보완 방향',
-          notes:'부족한 '+lowN+'개 항목을 모두 한 번에 채우기보다 리스크 영향이 큰 핵심 '+top3.length+'가지부터 단계적으로 보완하는 전략을 설명합니다.',
-          html:'<p class="sub r" style="--i:0">보완 우선순위 · 핵심 '+top3.length+'가지</p>'+
+          notes:'핵심 4대 보장(암·뇌심·수술·실손) 중 영향이 큰 '+topN.length+'가지부터 단계적으로 보완하는 전략을 설명합니다.',
+          html:'<p class="sub r" style="--i:0">보완 우선순위 · 핵심 '+topN.length+'가지</p>'+
                '<h2 class="r" style="--i:1"><span class="hl">핵심 우선순위</span>부터 단계적으로 채워 보십시오</h2>'+
                '<ol class="list r" style="--i:2">'+lis+'</ol>'});
       }
     }
 
-    // 8. 영역별 부족 항목 상세 표 (step: 보완 방향)
-    var THEMES=[
-      {lbl:'3대 질병 · 수술 · 입원', h2:'<span class="hl">3대 질병 · 수술</span> 보완 항목입니다', cats:['암진단/치료','뇌/심장진단','수술','입원']},
-      {lbl:'사망 · 후유장해', h2:'<span class="hl">사망 · 후유장해</span> 보완 항목입니다', cats:['사망/장해']},
-      {lbl:'치매 · 간병 · 실손 · 기타', h2:'<span class="hl">치매 · 간병 · 실손</span> 공백 항목입니다', cats:['실손의료비','치매/간병','치아/기타']}
+    // 8. 핵심 부족 항목 상세 표 (암·뇌심·수술 / 실손의료비, step: 보완 방향)
+    var CORE_THEMES=[
+      {lbl:'3대 질병 · 수술', h2:'<span class="hl">3대 질병 · 수술</span> 보완 항목입니다', cats:['암진단/치료','뇌/심장진단','수술']},
+      {lbl:'실손의료비', h2:'<span class="hl">실손의료비</span> 보완 항목입니다', cats:['실손의료비']}
     ];
-    THEMES.forEach(function(th){
-      var list=lowItems.filter(function(x){ return th.cats.indexOf(x.cat)>-1; });
+    CORE_THEMES.forEach(function(th){
+      var list=coreLow.filter(function(x){ return th.cats.indexOf(x.cat)>-1; });
       if(!list.length) return;
       var pages=packPages(list,function(x){ return x.nm.length>15?1.3:1.15; });
       pages.forEach(function(pg,pi){
@@ -6090,13 +6088,31 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           return '<tr'+(x.have===0?' class="hero"':'')+'><td>'+esc(x.nm)+'</td><td class="num">'+esc(lrFmtMan(x.need))+'</td><td class="num"><b>'+esc(hTxt)+'</b></td><td class="num neg">'+esc(lrFmtMan(x.gap))+'</td></tr>';
         }).join('');
         out.push({dark:false, kind:'detail', label:th.lbl.slice(0,14)+tg, step:'보완 방향',
-          notes:th.lbl+' 부족 항목 '+list.length+'건 중 '+(pi+1)+'/'+pages.length+'페이지입니다.',
-          html:'<p class="sub r" style="--i:0">보완 필요 상세 · '+esc(th.lbl)+tg+'</p>'+
+          notes:th.lbl+' 핵심 보완 항목 '+list.length+'건 중 '+(pi+1)+'/'+pages.length+'페이지입니다.',
+          html:'<p class="sub r" style="--i:0">핵심 보완 상세 · '+esc(th.lbl)+tg+'</p>'+
                '<h2 class="r" style="--i:1">'+th.h2+'</h2>'+
                '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보장항목</th><th class="num">권장 기준</th><th class="num">현재 가입</th><th class="num">부족 금액</th></tr></thead><tbody>'+trs+'</tbody></table>'+
-               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 강조 행은 미가입(0원) 항목이며 예산에 맞춰 선별 보완합니다.</p>'});
+               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 강조 행은 미가입(0원) 항목이며 선택 영역('+exclNote+' '+optLowN+'건)은 별도 분리했습니다.</p>'});
       });
     });
+
+    // 8-B. 선택 영역 참고 표 (기본 OFF: 사망·후유장해·치매·간병·입원·치아, 필요 시 체크박스로 ON)
+    if(optLow.length){
+      var optPages=packPages(optLow,function(x){ return x.nm.length>15?1.3:1.15; });
+      optPages.forEach(function(pg,pi){
+        var tg=optPages.length>1?' ('+(pi+1)+'/'+optPages.length+')':'';
+        var trs=pg.map(function(x){
+          var hTxt=x.have===0?'미가입 (0원)':lrFmtMan(x.have);
+          return '<tr><td>'+esc(x.nm)+'</td><td class="num">'+esc(lrFmtMan(x.need))+'</td><td class="num"><b>'+esc(hTxt)+'</b></td><td class="num">'+esc(lrFmtMan(x.gap))+'</td></tr>';
+        }).join('');
+        out.push({dark:false, kind:'opt_detail', label:'선택 참고 영역'+tg, step:'보완 방향',
+          notes:'사망·후유장해·치매·간병·입원·치아 영역 참고 표입니다. 필수 보완이 아니라 가족 상황과 필요에 따라 선택 검토합니다.',
+          html:'<p class="sub r" style="--i:0">선택 검토 참고 · '+exclNote+tg+'</p>'+
+               '<h2 class="r" style="--i:1"><span class="hl">선택 영역</span>은 필요에 따라 참고하십시오</h2>'+
+               '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보장항목</th><th class="num">권장 기준</th><th class="num">현재 가입</th><th class="num">차이</th></tr></thead><tbody>'+trs+'</tbody></table>'+
+               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 부양가족·연령·예산에 따라 선택적으로 검토하는 영역입니다.</p>'});
+      });
+    }
 
     // 9. 연령별 보장 유지 기간 (step: 만기 · 정리, 5열 이내 유지)
     if(lr.ageCols&&lr.ageCols.length>=4&&lr.ageRows&&lr.ageRows.length){
@@ -6152,7 +6168,33 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       }
     }
 
-    // 10. 확인 및 유의사항 (step: 만기 · 정리)
+    // 10. 연금 · 노후 준비 점검 (보유계약 상품명에 '연금'이 없을 때 자동 ON, 있을 때 자동 OFF)
+    if(!hasPension){
+      out.push({dark:false, kind:'pension', label:'연금 준비 점검', step:'만기 · 정리',
+        notes:'보장분석 리포트(보험계약 기준)에는 은행·증권사의 연금저축펀드나 IRP·퇴직연금이 조회되지 않습니다. 별도로 준비 중인 노후·연금 자금이 있는지 자연스럽게 확인합니다.',
+        html:'<p class="sub r" style="--i:0">노후 · 연금 준비 점검 · 보유 보험계약 기준</p>'+
+             '<h2 class="r" style="--i:1">보유 계약에 <span class="hl">연금 상품이 없어</span> 함께 점검합니다</h2>'+
+             '<ol class="list r" style="--i:2">'+
+               '<li><span class="n">01</span><span><b>별도 연금 준비 여부 확인</b><span class="d">국민연금 외 퇴직연금(IRP) · 연금저축 · 개인연금을 따로 준비 중이신지 확인합니다</span></span></li>'+
+               '<li><span class="n">02</span><span><b>세액공제 · 비과세 균형 점검</b><span class="d">소득 구간과 자금 목적에 맞춰 세액공제형과 비과세 연금 비중을 점검합니다</span></span></li>'+
+               '<li><span class="n">03</span><span><b>보장과 노후 예산 배분</b><span class="d">보장성 보험료는 적정선으로 유지하고 여유 자금은 노후 자산 형성으로 연결합니다</span></span></li>'+
+             '</ol>'+
+             '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 리포트에는 보험사 연금계약만 표시되며 IRP · 증권사 연금저축은 상담 시 별도 확인합니다.</p>'});
+    } else {
+      var pNames=lr.pensions.map(function(c){ return c.insurer+' '+c.product+(c.prem>0?' (월 '+comma(c.prem)+'원)':''); }).join(', ');
+      out.push({dark:false, kind:'pension', label:'보유 연금 점검', step:'만기 · 정리',
+        notes:'보유 중인 연금 계약('+pNames+')을 잘 유지하고 계십니다. 목표 은퇴 생활비 대비 부족분과 IRP·연금저축 추가 활용 여부를 함께 점검합니다.',
+        html:'<p class="sub r" style="--i:0">노후 · 연금 준비 점검 · 보유 연금 '+lr.pensions.length+'건</p>'+
+             '<h2 class="r" style="--i:1">준비 중인 <span class="hl">연금 계약</span>을 바탕으로 노후를 점검합니다</h2>'+
+             '<ol class="list r" style="--i:2">'+
+               '<li><span class="n">01</span><span><b>보유 연금 계약 유지</b><span class="d">'+esc(pNames)+' 계약을 잘 유지하고 계십니다</span></span></li>'+
+               '<li><span class="n">02</span><span><b>별도 퇴직연금 · IRP 확인</b><span class="d">리포트 외 퇴직연금(IRP) · 연금저축 계좌와 합산해 예상 월 수령액을 확인합니다</span></span></li>'+
+               '<li><span class="n">03</span><span><b>수령 시점 · 세금 전략</b><span class="d">은퇴 시점에 맞춰 연금 수령 기간과 연금소득세 한도를 사전에 점검합니다</span></span></li>'+
+             '</ol>'+
+             '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 보험사 연금계약 기준이며 IRP · 증권사 연금저축은 별도 합산이 필요합니다.</p>'});
+    }
+
+    // 11. 확인 및 유의사항 (step: 만기 · 정리)
     if(lr.risks&&lr.risks.length){
       out.push({dark:false, kind:'caution', label:'확인 · 유의사항', step:'만기 · 정리',
         notes:'갱신형·무해지형·과거 해지 이력과 신용정보원 조회 기준 한계를 투명하게 안내합니다.',
@@ -6161,19 +6203,21 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
              '<div class="caution r" style="--i:2"><ul>'+lr.risks.map(function(f){ return '<li>'+f.html+'</li>'; }).join('')+'</ul></div>'});
     }
 
-    // 11. 마무리 정리 (dark)
+    // 12. 마무리 정리 (dark)
     var s1Title=strongCats.length?strongCats.slice(0,2).map(function(c){ return c.name; }).join(' · '):(okN+'개 충분 항목');
-    var s2Title=weakCats.length?weakCats.slice(0,2).map(function(c){ return c.name; }).join(' · '):'핵심 공백 영역';
+    var s2Title=weakCoreCats.length?weakCoreCats.slice(0,2).map(function(c){ return c.name; }).join(' · '):'핵심 4대 보장 양호';
+    var s3Title=!hasPension?'보완안 · 연금 함께 점검':'맞춤 보완안 비교';
+    var s3Cap=!hasPension?'핵심 보장 보완과 노후 연금 준비 방향을 함께 검토':'기존 증권 유지 전제로 적정 예산 내 설계 비교';
     out.push({dark:true, kind:'summary', label:'상담 정리', step:'',
-      notes:'잘 준비된 보장은 유지하고, 부족한 영역만 적정 예산 안에서 채우는 다음 단계를 제안하며 질문을 받습니다.',
+      notes:'잘 준비된 보장은 유지하고, 핵심 4대 보장 공백과 노후 연금 준비 방향을 적정 예산 안에서 함께 검토합니다.',
       html:'<p class="sub r" style="--i:0">정리하면</p>'+
            '<h2 class="r" style="--i:1">'+esc(who)+' 보장 점검 <span class="hl">세 가지 방향</span></h2>'+
            '<div class="rail c3 r" style="--i:2">'+
              '<div><p class="eyebrow" style="margin-bottom:10px">01 · 유지할 강점</p><p class="item">'+esc(s1Title)+'</p><p class="cap">이미 잘 준비된 '+okN+'개 보장은 그대로 유지</p></div>'+
-             '<div><p class="eyebrow" style="margin-bottom:10px">02 · 우선 보완</p><p class="item accent">'+esc(s2Title)+'</p><p class="cap">부족 '+lowN+'개 중 핵심 리스크부터 단계 보완</p></div>'+
-             '<div><p class="eyebrow" style="margin-bottom:10px">03 · 다음 단계</p><p class="item">맞춤 보완안 비교</p><p class="cap">기존 증권 유지 전제로 적정 예산 내 설계 비교</p></div>'+
+             '<div><p class="eyebrow" style="margin-bottom:10px">02 · 핵심 보완</p><p class="item accent">'+esc(s2Title)+'</p><p class="cap">핵심 '+coreLowN+'건(전체 '+lowN+'건) 중 우선순위 보완</p></div>'+
+             '<div><p class="eyebrow" style="margin-bottom:10px">03 · 다음 단계</p><p class="item">'+esc(s3Title)+'</p><p class="cap">'+esc(s3Cap)+'</p></div>'+
            '</div>'+
-           '<div class="keyline r" style="--i:3">보유계약 <b>'+lr.contractCnt+'건</b> · 월 <b>'+premTxt+'</b> · 충분 <b>'+okN+'건</b> / 보통 <b>'+midN+'건</b> / 보완 필요 <b>'+lowN+'건</b></div>'});
+           '<div class="keyline r" style="--i:3">보유계약 <b>'+lr.contractCnt+'건</b> · 월 <b>'+premTxt+'</b> · 충분 <b>'+okN+'건</b> / 핵심 보완 <b>'+coreLowN+'건</b> (전체 '+lowN+'건)</div>'});
 
     return out;
   }
@@ -7090,7 +7134,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
   var impEl=null, impFeed=null, stdRound='', stdReview=false;
   var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',P:'PDF 문서 · 리포트',D:'문서 · 마크다운',I:'사진 슬라이드'};
-  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['part','파트 구분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','종합 진단'],['contracts','보유계약'],['catmix','영역별 충족률'],['good','잘된 보장(유지)'],['part','전환 간지'],['gap_top','우선 보완 3가지'],['detail','부족 상세 표'],['age','연령별 만기'],['caution','유의사항'],['summary','상담 정리']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],P:[['cover','표지'],['detail','본문 · 목록'],['caution','유의사항']],D:[],I:[]};
+  var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['part','파트 구분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','종합 진단'],['contracts','보유계약'],['catmix','영역별 충족률'],['good','잘된 보장(유지)'],['part','전환 간지'],['gap_top','우선 보완 포인트'],['detail','핵심 부족 표'],['opt_detail','선택 영역 참고'],['age','연령별 만기'],['pension','연금 준비 점검'],['caution','유의사항'],['summary','상담 정리']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],P:[['cover','표지'],['detail','본문 · 목록'],['caution','유의사항']],D:[],I:[]};
   var COMBO_SET=[['cover','표지'],['gap','보장 공백 요약'],['prop','제안 설계 보완'],['ba','Before / After 비교'],['caution','유의사항']];
   /* 파일 검수 상태: 모달을 닫았다 열어도 유지, 슬라이드를 만들면 비움 */
   var RV={srcs:[], busy:0, useCombo:true, combo:{}, partDiv:true, coverTitle:'', maskPii:true};
@@ -7116,15 +7160,20 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         sheets[0].rows=cleanRows;
         sheets[0].keep=cleanRows.map(function(){ return true; });
         initColKeep(sheets[0]);
+        var lrCoreLow=lr.items.filter(function(it){ return it.st==='부족'&&LR_CORE_CATS.indexOf(it.cat)>-1; }).length;
+        var hasPen=lr.pensions&&lr.pensions.length>0;
         src.meta={
           customer:lr.customer||'',
           insured:lr.insured||'',
-          contracts:lr.contractCnt?lr.contractCnt+'건':'',
+          contracts:lr.contractCnt?(lr.contractCnt+'건'+(hasPen?' (연금 '+lr.pensions.length+'건)':' (연금 없음)')):'',
           premium:lr.monthlyPrem>0?comma(lr.monthlyPrem)+'원':'0원(납입완료 등)',
-          diag:'충분 '+lr.counts.ok+' · 보통 '+lr.counts.mid+' · 부족 '+lr.counts.low,
+          diag:'충분 '+lr.counts.ok+' · 보통 '+lr.counts.mid+' · 핵심 보완 '+lrCoreLow+' (전체 '+lr.counts.low+')',
           date:lr.date||''
         };
-        setCards(src); return src;
+        setCards(src);
+        src.cards.opt_detail=false;
+        src.cards.pension=!hasPen;
+        return src;
       }
     }
     sheets.forEach(function(sh){ initKeep(sh,kind==='pdf'); });
