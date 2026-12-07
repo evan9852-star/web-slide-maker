@@ -8172,7 +8172,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     return raw;
   }
 
-  var impEl=null, impHover=null, impFeed=null, stdRound='', stdReview=false;
+  var impEl=null, impHover=null, impEdKey=null, impFeed=null, stdRound='', stdReview=false;
   var MODE_NAME={A:'가입안내서 · 설계안',B:'보장분석 리포트',C:'일반 표 · 재무 자료',T:'근로소득 원천징수영수증',P:'PDF 문서 · 리포트',D:'문서 · 마크다운',I:'사진 슬라이드'};
   var CARD_SET={A:[['cover','표지'],['kpi','요약 KPI'],['mix','보험료 배분'],['part','파트 구분'],['detail','영역별 표'],['caution','유의사항'],['summary','정리']],B:[['cover','표지'],['kpi','종합 진단'],['contracts','보유계약'],['catmix','영역별 충족률'],['good','잘된 보장(유지)'],['part','전환 간지'],['gap_top','우선 보완 포인트'],['detail','핵심 부족 표'],['mcare_est','M-케어 예상 견적·지연(2장)'],['opt_detail','선택 영역 참고'],['age','연령별 만기'],['pension','연금 준비 점검(2장)'],['caution','유의사항'],['summary','상담 정리']],C:[['cover','표지'],['kpi','요약'],['chart','그래프'],['detail','표']],T:[['cover','표지'],['kpi','요약'],['detail','세금 계산 표']],P:[['cover','표지'],['detail','본문 · 목록'],['caution','유의사항']],D:[],I:[]};
   var COMBO_SET=[['cover','표지'],['gap','현황 · 강점'],['contracts','보유계약 표'],['ba','보완 요약 · Before/After'],['rationale','특약 구성 근거'],['special','치료비 · 수술 특화'],['delay','상령일 · 지연 비용'],['prop_detail','제안 전체 담보 표'],['age','연령별 만기'],['pension','연금 준비 점검(2장)'],['caution','유의 · 정리']];
@@ -8439,11 +8439,17 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       edEl.querySelector('[data-ed="next"]').disabled=edI>=lastList.length-1;
       edEl.querySelector('[data-ed-on]').checked=!pvState.off[edI];
     }
+    function edKey(e){
+      if(!edEl) return;
+      if(e.key==='Escape'||e.key==='Esc'){ e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation(); edClose(); return; }
+      if(!edEl.contains(e.target)) e.stopPropagation();
+    }
     function edOpen(i){
       if(!lastList[i]) return;
       hidePeek();
       if(!edEl){
-        edEl=document.createElement('div'); edEl.className='ime-back';
+        edEl=document.createElement('div'); edEl.className='ime-back'; edEl.tabIndex=-1;
+        window.addEventListener('keydown',edKey,true); impEdKey=edKey;
         edEl.innerHTML='<div class="ime" role="dialog" aria-label="슬라이드 크게 보기 · 수정">'+
           '<div class="ime-bar"><button type="button" data-ed="prev">← 이전 장</button><span class="ime-n"></span><button type="button" data-ed="next">다음 장 →</button>'+
           '<label class="ime-on"><input type="checkbox" data-ed-on> 이 장 포함</label><span class="ime-tip">글자를 눌러 바로 고칠 수 있습니다</span>'+
@@ -8474,12 +8480,15 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         });
       }
       edI=i; edPaint();
+      if(!edEl.contains(document.activeElement)) try{ edEl.focus({preventScroll:true}); }catch(_){ edEl.focus(); }
     }
     function edClose(){
       if(!edEl) return;
       edSave();
+      window.removeEventListener('keydown',edKey,true);
       if(edEl.parentNode) edEl.parentNode.removeChild(edEl);
       edEl=null; edI=-1; preview(false);
+      var mb=impEl&&impEl.querySelector('.imp-m'); if(mb){ mb.tabIndex=-1; try{ mb.focus({preventScroll:true}); }catch(_){} }
     }
     function paintTab(){
       [].forEach.call(impEl.querySelectorAll('[data-it]'),function(b){ b.classList.toggle('on',b.getAttribute('data-it')===tab); });
@@ -8526,7 +8535,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           '<input type="text" class="ctit" data-pvtit="'+i+'" value="'+esc(tit)+'" aria-label="'+(i+1)+'번 슬라이드 제목">'+
           '<p class="csnip">'+esc(slideSnippet(s))+'</p>'+
           (liN>3?'<span class="cwarn">목록 '+liN+'개 (권장 3개 이하)</span>':'')+
-          '<button type="button" class="imp-big" data-pved="'+i+'" title="올리면 큰 미리보기 · 누르면 크게 열어 수정">열기</button>'+
+          '<button type="button" class="imp-big" data-pved="'+i+'" title="올리면 큰 미리보기 · 누르면 크게 열어 수정">편집</button>'+
         '</div>';
       }).join('');
       pv.innerHTML='<div class="imp-pv-head"><span>선택 <b>'+activeCnt+'장</b> / 전체 '+list.length+'장'+(stepN>5?' · <b style="color:var(--orange-ink)">단계 '+stepN+'개(권장 4~5개)</b>':'')+'</span>'+
@@ -8830,7 +8839,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','application/vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','text/markdown':'md','text/plain':'txt'};
   function fixDocName(f){ if(!f||/\.[a-z0-9]{2,5}$/i.test(f.name||'')) return f; var ex=DOC_EXT[f.type]; if(!ex) return f;
     try{ return new File([f],(f.name||'자료')+'.'+ex,{type:f.type}); }catch(_){ return f; } }
-  function closeImport(){ impHover=null; hidePeek(); if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; impFeed=null; }
+  function closeImport(){ impHover=null; hidePeek(); if(impEdKey) window.removeEventListener('keydown',impEdKey,true); impEdKey=null; if(impEl&&impEl.parentNode) impEl.parentNode.removeChild(impEl); impEl=null; impFeed=null; }
   var RE_DOC=/\.(pdf|xlsx|xls|csv|docx|pptx|md|txt)$/i, gOver=null, gDepth=0;
   function dragHasDoc(e){
     var dt=e.dataTransfer; if(!dt||[].indexOf.call(dt.types||[],'Files')<0) return false;
