@@ -1319,6 +1319,24 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
 .slide.tight .ba-wrap{gap:6px}
 .slide.tight .ba-row{padding:7px 12px}
 </style>
+<style id="v55-flat">
+/* 알약·둥근 상자 없이 장부식: 줄 구분선만, 각진 칸 */
+.ba-row{border-radius:0!important;border:none!important;border-bottom:1px solid var(--n200)!important;padding:12px 4px!important;background:transparent!important}
+.ba-wrap{gap:0!important}
+.ba-hd{border-bottom:2px solid var(--n900);padding:0 4px 8px!important}
+.ba-bef,.ba-aft{border-radius:0!important}
+.ba-bef{background:transparent!important;color:var(--n500)!important}
+.ba-add{border-radius:0!important;border:none!important;background:transparent!important;padding:0!important}
+.ba-aft{background:transparent!important;padding:0!important;font-size:calc(var(--t-body)*1.16)!important}
+.ba-aft .ok,.ftbl.ba2 .ok{display:inline!important;margin-left:10px!important;padding:0!important;border-radius:0!important;background:none!important;color:#0E7C4A!important;font-size:.7em!important;font-weight:800!important}
+.ba-aft .ok::before,.ftbl.ba2 .ok::before{content:'✓ '}
+.rail.kwc>div{border-radius:0!important}
+.pil ul.pil-l{margin-top:8px!important}
+.pil ul.pil-l li{padding:4px 0!important;font-size:var(--t-body)!important}
+.pil .stat.pil-n{font-size:calc(var(--t-stat)*0.72)!important}
+.pil .pil-t{margin-bottom:8px!important}
+.rail.pils>div{padding-top:16px!important;padding-bottom:12px!important}
+</style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 .toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots,.docbar,.thumbs,.insp,.exmenu,.imp-m,.deck-menu,.calc-m,.aud-m{font-family:var(--ui-font)}
@@ -7034,9 +7052,9 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       }
 
       var baShow=baRows.filter(function(l){ return l.filled; });
-      if(baShow.length>14) baShow=baShow.slice(0,14);
+      if(baShow.length>16) baShow=baShow.slice(0,16);
       if(baShow.length){
-        var bPages=baShow.length<=6?[baShow]:[baShow.slice(0,Math.ceil(baShow.length/2)),baShow.slice(Math.ceil(baShow.length/2))];
+        var bPages=[]; (function(){ var np=Math.ceil(baShow.length/4), per=Math.ceil(baShow.length/np); for(var bi0=0;bi0<baShow.length;bi0+=per) bPages.push(baShow.slice(bi0,bi0+per)); })();
         bPages.forEach(function(bp,bi){
           var tg=bPages.length>1?' ('+(bi+1)+'/'+bPages.length+')':'';
           var rowsHtml=bp.map(function(l){
@@ -7119,7 +7137,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           });
           if(hasW&&names.indexOf('납입면제')<0){ names=names.filter(function(n){ return !/납입면제/.test(n); }); names.push('납입면제'); }
           var pr=p.items.reduce(function(a,x){ return a+(x.prem||0); },0); pilPrem+=pr;
-          var shown=names.slice(0,3), more=names.length-shown.length;
+          var shown=names.slice(0,2), more=names.length-shown.length;
           return '<div class="pil"><p class="pil-t">'+marks[pi]+' '+esc(p.t)+'</p>'+
                  '<p class="stat pil-n">'+esc(big)+(bigU?'<span class="u">'+bigU+'</span>':'')+'</p>'+
                  '<p class="pil-c">'+esc(bigCap)+'</p>'+
