@@ -1274,6 +1274,30 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
   html.edit .slide,html .slide{margin-left:0!important;left:0!important}
 }
 </style>
+<style id="v53-read">
+/* Before / After: 행 색 없이 열로만 구분, 큰 글씨 */
+.ftbl.ba2{border-collapse:separate;border-spacing:0}
+.ftbl.ba2 th{font-size:calc(var(--t-label)*1.05)!important;font-weight:800!important;padding-top:6px!important;padding-bottom:6px!important}
+.ftbl.ba2 td:nth-child(5){white-space:nowrap}
+.ftbl.ba2 td{font-size:calc(var(--t-body)*1.08)!important;padding-top:9px!important;padding-bottom:9px!important;background:#fff!important;border-radius:0!important;line-height:1.3;vertical-align:middle;border-bottom:1px solid var(--n200)}
+.ftbl.ba2 tr:last-child td{border-bottom:none}
+.ftbl.ba2 td:first-child{color:var(--n900)!important;font-weight:800!important}
+.ftbl.ba2 td:nth-child(2){color:var(--n600)!important;font-weight:600!important}
+.ftbl.ba2 th:nth-child(3),.ftbl.ba2 td:nth-child(3){color:var(--n500)!important;background:#F4F5F7!important;font-weight:600!important}
+.ftbl.ba2 th:nth-child(4),.ftbl.ba2 td:nth-child(4){border-left:4px solid var(--orange)!important;background:#fff!important;color:var(--orange-ink)!important;font-weight:800!important}
+.ftbl.ba2 th:nth-child(5),.ftbl.ba2 td:nth-child(5){background:#EAF0F8!important;color:var(--navy)!important;font-weight:800!important}
+.ftbl.ba2 td small{display:block;font-size:.7em;font-weight:600;color:var(--n500);margin-top:2px;letter-spacing:0}
+.ftbl.ba2 td:nth-child(4) small{color:var(--orange-ink);opacity:.8}
+.ftbl.ba2 td:nth-child(5) small{color:var(--navy);opacity:.75}
+.ftbl.ba2 .ok{display:inline-block;margin-left:10px;padding:3px 9px;border-radius:999px;background:#0E7C4A;color:#fff;font-size:.62em;font-weight:800;vertical-align:middle;letter-spacing:.02em}
+/* 특화 보강 기둥: 목록 한 줄씩, 진한 글씨 */
+.pil .pil-c{font-size:calc(var(--t-label)*1.05)!important}
+.pil ul.pil-l{list-style:none;margin:12px 0 0;padding:0}
+.pil ul.pil-l li{font-size:calc(var(--t-body)*1.02);font-weight:600;color:var(--n800,#1F2937);line-height:1.3;padding:5px 0;border-bottom:1px solid var(--n200);word-break:keep-all}
+.pil ul.pil-l li.more{color:var(--n500);font-weight:500;border-bottom:none}
+.pil .pil-p{margin-top:8px;font-size:calc(var(--t-body)*1.05);color:var(--n600);font-weight:600}
+.pil .pil-p b{font-size:1.15em;font-weight:800;color:var(--navy)}
+</style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 .toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots,.docbar,.thumbs,.insp,.exmenu,.imp-m,.deck-menu,.calc-m,.aud-m{font-family:var(--ui-font)}
@@ -6987,7 +7011,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       var baShow=baRows.filter(function(l){ return l.filled; });
       if(baShow.length>14) baShow=baShow.slice(0,14);
       if(baShow.length){
-        var bPages=baShow.length<=7?[baShow]:[baShow.slice(0,Math.ceil(baShow.length/2)),baShow.slice(Math.ceil(baShow.length/2))];
+        var bPages=baShow.length<=6?[baShow]:[baShow.slice(0,Math.ceil(baShow.length/2)),baShow.slice(Math.ceil(baShow.length/2))];
         bPages.forEach(function(bp,bi){
           var tg=bPages.length>1?' ('+(bi+1)+'/'+bPages.length+')':'';
           var trs=bp.map(function(l){
@@ -6996,21 +7020,22 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
             if(l.isTierSurg){
               var rng=lrFmtMan(l.minAmt).replace(/원$/,'')+'~'+lrFmtMan(l.maxAmt);
               var restNm=l.add.filter(function(x){ return !/1[-~]5종|1[-~]7종|\d종수술/.test(x.nm); }).map(function(x){ return shortName(cleanName(x.nm,cmn))+' '+lrFmtMan(propAmtMan(x.amt,amtWon)); }).join(' · ');
-              addTxt=esc(rng)+' (1~5종)'+(restNm?'<br>+ '+esc(restNm):'');
-              aftTxt=(l.g.have>0?'기존 '+lrFmtMan(l.g.have)+' + 1~5종':rng+' (1~5종)')+(l.restSum>0?' + '+lrFmtMan(l.restSum):'')+(l.reached?' (충족)':'');
+              addTxt='+'+esc(rng)+'<small>1~5종 수술 1회당'+(restNm?' · + '+esc(restNm):'')+'</small>';
+              aftTxt=(l.g.have>0?'기존 '+esc(lrFmtMan(l.g.have))+' + ':'')+esc(rng);
+              var aftSub=l.restSum>0?'<small>+ '+esc(lrFmtMan(l.restSum))+' 별도</small>':'';
             } else {
-              addTxt=l.filled?(l.addSum>0?'+'+lrFmtMan(l.addSum):'담보 보강'):'<span style="opacity:.55">-</span>';
-              aftTxt=l.filled?(l.addSum>0?lrFmtMan(l.after)+(l.reached?' (충족)':''):'보강됨'):befTxt;
+              addTxt=l.filled?(l.addSum>0?'+'+esc(lrFmtMan(l.addSum)):'담보 보강'):'-';
+              aftTxt=l.filled?(l.addSum>0?esc(lrFmtMan(l.after)):'보강됨'):esc(befTxt);
             }
-            var aftCls=l.filled&&l.reached?'num pos':(l.filled?'num':'num neg');
-            return '<tr'+(l.filled&&l.g.st==='부족'?' class="hero"':'')+'><td>'+esc(l.g.nm)+'</td><td class="num">'+esc(lrFmtMan(l.g.need))+'</td><td class="num">'+esc(befTxt)+'</td><td class="num"><b>'+addTxt+'</b></td><td class="'+aftCls+'"><b>'+esc(aftTxt)+'</b></td></tr>';
+            var okTag=(l.filled&&l.reached?'<span class="ok">충족</span>':'')+(l.isTierSurg?aftSub:'');
+            return '<tr><td>'+esc(l.g.nm)+'</td><td class="num">'+esc(lrFmtMan(l.g.need))+'</td><td class="num">'+esc(befTxt)+'</td><td class="num">'+addTxt+'</td><td class="num">'+aftTxt+okTag+'</td></tr>';
           }).join('');
           out.push({dark:false, kind:'ba', label:'Before / After'+tg, step:'보완 설계',
             notes:'보장분석의 기존 가입금액(Before)에 제안 설계에서 실제로 추가한 담보만 반영한 보완 후(After) 결과입니다. 제안에 없는 항목은 뺐습니다. 1~5종 수술 특약은 수술 종류에 따라 한 가지만 지급되므로 합산하지 않고 범위로 표기했습니다.',
             html:'<p class="sub r" style="--i:0">핵심 보장 보완 비교 · Before / After'+tg+'</p>'+
                  '<h2 class="r" style="--i:1">부족했던 <span class="hl">핵심 보장</span>이 이렇게 채워집니다</h2>'+
                  '<table class="ftbl ba2 r" style="--i:2"><thead><tr><th>보장항목</th><th class="num">권장 기준</th><th class="num">Before · 기존</th><th class="num">+ 제안 추가</th><th class="num">After · 보완 후</th></tr></thead><tbody>'+trs+'</tbody></table>'+
-                 '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 1~5종 수술은 수술 종류별 1회 지급 범위 표기(합산 아님) · 세부 조건은 약관 확인.</p>'});
+                 '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 1~5종 수술은 1회당 지급 범위(합산 아님) · 세부 조건은 약관 확인.</p>'});
         });
       }
       // 5. 뇌·심장 보장 범위 확장 (구증권: 뇌출혈·급성심근경색만 보유)
@@ -7067,7 +7092,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           return '<div class="pil"><p class="pil-t">'+marks[pi]+' '+esc(p.t)+'</p>'+
                  '<p class="stat pil-n">'+esc(big)+(bigU?'<span class="u">'+bigU+'</span>':'')+'</p>'+
                  '<p class="pil-c">'+esc(bigCap)+'</p>'+
-                 '<p class="cap">'+esc(shown.join(' · '))+(more>0?' 외 '+more+'개':'')+'<br><b>월 '+comma(pr)+'원</b></p></div>';
+                 '<ul class="pil-l">'+shown.map(function(n){ return '<li>'+esc(n)+'</li>'; }).join('')+(more>0?'<li class="more">외 '+more+'개</li>':'')+'</ul>'+
+                 '<p class="pil-p">월 <b>'+comma(pr)+'</b>원</p></div>';
         }).join('');
         out.push({dark:false, kind:'special', label:'특화 보강 핵심', step:'보완 설계',
           notes:'표준 보장분석표 밖에서 실제 편성된 특화 담보를 '+pils.length+'개 기둥으로 묶었습니다. 1~5종 수술은 수술 종류에 따라 1회 정액(합산 아님). 포함 원문: '+pils.map(function(p){ return p.t+': '+p.items.map(function(x){ return x.raw+' '+x.amt; }).join(', '); }).join(' / '),
@@ -7162,8 +7188,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         notes:'금액을 먼저 묻고 고객이 직접 고르게 합니다. 예산 조정 → 원하는 월 보험료를 물어 특약을 줄인 안을 다시 뽑습니다. 선별 → 암·뇌심·수술 중 걱정되는 영역만 남깁니다. 진행 → 약관·유의사항 확인 후 청약. 기존 월 '+comma(existPrem)+'원 + 보완 월 '+comma(propPrem)+'원 = 총 월 '+comma(totalPremAll)+'원.',
         html:'<p class="sub r" style="--i:0">보완 월 <b>'+comma(propPrem)+'원</b>'+(existPrem>0?' · 보완 후 총 월 '+comma(totalPremAll)+'원':'')+'</p>'+
              '<h1 class="close-h r" style="--i:1">이 금액, 혹시<br><span class="o">부담되시나요?</span></h1>'+
-             '<div class="rail c3 choice r" style="--i:2">'+chs.map(function(c){ return '<div><p class="item">'+esc(c.t)+'</p><p class="cap">'+esc(c.d)+'</p></div>'; }).join('')+'</div>'+
-             CONTACT_HTML});
+             '<div class="rail c3 choice r" style="--i:2">'+chs.map(function(c){ return '<div><p class="item">'+esc(c.t)+'</p><p class="cap">'+esc(c.d)+'</p></div>'; }).join('')+'</div>'});
     }
     return out;
   }
