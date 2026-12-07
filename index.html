@@ -1298,6 +1298,27 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
 .pil .pil-p{margin-top:8px;font-size:calc(var(--t-body)*1.05);color:var(--n600);font-weight:600}
 .pil .pil-p b{font-size:1.15em;font-weight:800;color:var(--navy)}
 </style>
+<style id="v55-ba">
+/* Before -> After 카드형 플로우 레이아웃 (v55) */
+.ba-wrap{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ba-hd{display:grid;grid-template-columns:1.5fr .92fr 1.25fr 1.48fr;gap:12px;padding:0 14px 4px;font-size:calc(var(--t-label)*1.02);font-weight:800;color:var(--n500);letter-spacing:-.01em}
+.ba-hd span:nth-child(2),.ba-hd span:nth-child(3){text-align:center}
+.ba-hd span:nth-child(3){color:var(--orange-ink)}
+.ba-hd span:nth-child(4){text-align:right;color:var(--navy)}
+.ba-row{display:grid;grid-template-columns:1.5fr .92fr 1.25fr 1.48fr;gap:12px;align-items:center;padding:9px 14px;border-radius:12px;background:#fff;border:1px solid var(--n200)}
+.ba-nm b{display:block;font-size:calc(var(--t-body)*1.08);font-weight:800;color:var(--n900);line-height:1.22;word-break:keep-all}
+.ba-nm small{display:block;font-size:calc(var(--t-label)*.94);font-weight:600;color:var(--n500);margin-top:2px;font-variant-numeric:tabular-nums}
+.ba-bef{background:#F3F4F6;border-radius:8px;padding:8px 10px;text-align:center;font-size:calc(var(--t-body)*1.02);font-weight:700;color:var(--n600);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-bef.zero{color:var(--n400);font-weight:600}
+.ba-add{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FFF4EB;border:1px solid #FBD5B5;border-radius:999px;padding:7px 14px;color:var(--orange-ink);font-size:calc(var(--t-body)*1.04);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
+.ba-add .arw{margin-left:5px;font-weight:900;opacity:.85}
+.ba-add small{display:block;font-size:.66em;font-weight:600;color:var(--orange-ink);opacity:.82;margin-top:1px;line-height:1.15}
+.ba-aft{background:#EAF1FA;border-radius:8px;padding:8px 14px;text-align:right;color:var(--navy);font-size:calc(var(--t-body)*1.12);font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-aft .ok{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;background:#0E7C4A;color:#fff;font-size:.62em;font-weight:800;vertical-align:middle;letter-spacing:.02em}
+.ba-aft small{display:block;font-size:.64em;font-weight:600;color:var(--navy);opacity:.76;margin-top:2px;white-space:normal}
+.slide.tight .ba-wrap{gap:6px}
+.slide.tight .ba-row{padding:7px 12px}
+</style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 .toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots,.docbar,.thumbs,.insp,.exmenu,.imp-m,.deck-menu,.calc-m,.aud-m{font-family:var(--ui-font)}
@@ -6372,6 +6393,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     // 4. 8대 영역별 충족률 차트 (step: 종합 진단)
     if(catStats.length>=3){
       var hiIdx=0; catStats.forEach(function(c,i){ if(c.score>catStats[hiIdx].score) hiIdx=i; });
+      if(weakCore && !(topCat && topCat.score>=50)){
+        var wIdx=catStats.findIndex(function(c){ return c.name===weakCore.name; });
+        if(wIdx>=0) hiIdx=wIdx;
+      }
       var spec={type:'progress', hi:hiIdx+1, mute:true, max:100, h:285,
         labels:catStats.map(function(c){ return c.name; }),
         series:[{name:'충족률', values:catStats.map(function(c){ return c.score; }), raw:catStats.map(function(c){ return c.score+'%'; })}]};
@@ -7014,27 +7039,33 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         var bPages=baShow.length<=6?[baShow]:[baShow.slice(0,Math.ceil(baShow.length/2)),baShow.slice(Math.ceil(baShow.length/2))];
         bPages.forEach(function(bp,bi){
           var tg=bPages.length>1?' ('+(bi+1)+'/'+bPages.length+')':'';
-          var trs=bp.map(function(l){
+          var rowsHtml=bp.map(function(l){
             var befTxt=l.g.have===0?'미가입':lrFmtMan(l.g.have);
-            var addTxt, aftTxt;
+            var addMain, addSub='', aftMain, aftSub='';
             if(l.isTierSurg){
               var rng=lrFmtMan(l.minAmt).replace(/원$/,'')+'~'+lrFmtMan(l.maxAmt);
               var restNm=l.add.filter(function(x){ return !/1[-~]5종|1[-~]7종|\d종수술/.test(x.nm); }).map(function(x){ return shortName(cleanName(x.nm,cmn))+' '+lrFmtMan(propAmtMan(x.amt,amtWon)); }).join(' · ');
-              addTxt='+'+esc(rng)+'<small>1~5종 수술 1회당'+(restNm?' · + '+esc(restNm):'')+'</small>';
-              aftTxt=(l.g.have>0?'기존 '+esc(lrFmtMan(l.g.have))+' + ':'')+esc(rng);
-              var aftSub=l.restSum>0?'<small>+ '+esc(lrFmtMan(l.restSum))+' 별도</small>':'';
+              addMain='+'+esc(rng);
+              addSub='1~5종 1회당'+(restNm?' · '+esc(restNm):'');
+              aftMain=(l.g.have>0?'기존 '+esc(lrFmtMan(l.g.have))+' + ':'')+esc(rng);
+              if(l.restSum>0) aftSub='+ '+esc(lrFmtMan(l.restSum))+' 별도';
             } else {
-              addTxt=l.filled?(l.addSum>0?'+'+esc(lrFmtMan(l.addSum)):'담보 보강'):'-';
-              aftTxt=l.filled?(l.addSum>0?esc(lrFmtMan(l.after)):'보강됨'):esc(befTxt);
+              addMain=l.filled?(l.addSum>0?'+'+esc(lrFmtMan(l.addSum)):'담보 보강'):'-';
+              aftMain=l.filled?(l.addSum>0?esc(lrFmtMan(l.after)):'보강됨'):esc(befTxt);
             }
-            var okTag=(l.filled&&l.reached?'<span class="ok">충족</span>':'')+(l.isTierSurg?aftSub:'');
-            return '<tr><td>'+esc(l.g.nm)+'</td><td class="num">'+esc(lrFmtMan(l.g.need))+'</td><td class="num">'+esc(befTxt)+'</td><td class="num">'+addTxt+'</td><td class="num">'+aftTxt+okTag+'</td></tr>';
+            var okTag=(l.filled&&l.reached?'<span class="ok">충족</span>':'');
+            return '<div class="ba-row">'+
+              '<div class="ba-nm"><b>'+esc(l.g.nm)+'</b><small>권장 '+esc(lrFmtMan(l.g.need))+'</small></div>'+
+              '<div class="ba-bef'+(l.g.have===0?' zero':'')+'">'+esc(befTxt)+'</div>'+
+              '<div class="ba-add"><span>'+addMain+'<span class="arw">→</span></span>'+(addSub?'<small>'+addSub+'</small>':'')+'</div>'+
+              '<div class="ba-aft"><span>'+aftMain+okTag+'</span>'+(aftSub?'<small>'+aftSub+'</small>':'')+'</div>'+
+            '</div>';
           }).join('');
           out.push({dark:false, kind:'ba', label:'Before / After'+tg, step:'보완 설계',
             notes:'보장분석의 기존 가입금액(Before)에 제안 설계에서 실제로 추가한 담보만 반영한 보완 후(After) 결과입니다. 제안에 없는 항목은 뺐습니다. 1~5종 수술 특약은 수술 종류에 따라 한 가지만 지급되므로 합산하지 않고 범위로 표기했습니다.',
             html:'<p class="sub r" style="--i:0">핵심 보장 보완 비교 · Before / After'+tg+'</p>'+
                  '<h2 class="r" style="--i:1">부족했던 <span class="hl">핵심 보장</span>이 이렇게 채워집니다</h2>'+
-                 '<table class="ftbl ba2 r" style="--i:2"><thead><tr><th>보장항목</th><th class="num">권장 기준</th><th class="num">Before · 기존</th><th class="num">+ 제안 추가</th><th class="num">After · 보완 후</th></tr></thead><tbody>'+trs+'</tbody></table>'+
+                 '<div class="ba-wrap r" style="--i:2"><div class="ba-hd"><span>보장항목 · 권장 기준</span><span>Before · 기존</span><span>+ 보완 추가</span><span>After · 보완 후</span></div>'+rowsHtml+'</div>'+
                  '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 1~5종 수술은 1회당 지급 범위(합산 아님) · 세부 조건은 약관 확인.</p>'});
         });
       }
@@ -7095,24 +7126,32 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
                  '<ul class="pil-l">'+shown.map(function(n){ return '<li>'+esc(n)+'</li>'; }).join('')+(more>0?'<li class="more">외 '+more+'개</li>':'')+'</ul>'+
                  '<p class="pil-p">월 <b>'+comma(pr)+'</b>원</p></div>';
         }).join('');
+        var lgPre=lifeItems.length?groupSpecialItems(lifeItems, amtWon, cmn, lr, bItems).slice(0,6):[];
+        var hasCareHosp=lifeItems.some(function(x){ return /치매|간병|요양|입원|중환자/.test(x.raw||''); });
+        var mergeLife=(lgPre.length>0 && lgPre.length<=2 && !hasCareHosp);
+        var lifeLine=mergeLife?('<div class="keyline r" style="--i:3">함께 편성된 생활 보장: '+lgPre.map(function(g){ return '<b>'+esc(g.nm)+' '+esc(g.amtTxt)+'</b> (월 '+comma(g.prem)+'원)'; }).join(' · ')+'</div>'):'';
         out.push({dark:false, kind:'special', label:'특화 보강 핵심', step:'보완 설계',
-          notes:'표준 보장분석표 밖에서 실제 편성된 특화 담보를 '+pils.length+'개 기둥으로 묶었습니다. 1~5종 수술은 수술 종류에 따라 1회 정액(합산 아님). 포함 원문: '+pils.map(function(p){ return p.t+': '+p.items.map(function(x){ return x.raw+' '+x.amt; }).join(', '); }).join(' / '),
+          notes:'표준 보장분석표 밖에서 실제 편성된 특화 담보를 '+pils.length+'개 기둥으로 묶었습니다. 1~5종 수술은 수술 종류에 따라 1회 정액(합산 아님). 포함 원문: '+pils.map(function(p){ return p.t+': '+p.items.map(function(x){ return x.raw+' '+x.amt; }).join(', '); }).join(' / ')+(mergeLife?' / 생활 보장: '+lifeItems.map(function(x){ return x.raw; }).join(', '):''),
           html:'<p class="sub r" style="--i:0">특화 보강 · 실제 편성된 핵심 '+pils.length+'가지</p>'+
                '<h2 class="r" style="--i:1">특화 보강은 <span class="hl">큰 금액</span> 중심입니다</h2>'+
                '<div class="rail c'+(pils.length===1?2:pils.length)+' pils r" style="--i:2">'+pHtml+'</div>'+
-               '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 금액은 특약별 가입금액(만원) · 세부 지급 조건은 약관 확인.</p>'});
+               lifeLine+
+               '<p class="fineprint r" style="--i:'+(mergeLife?4:3)+'">* '+srcFoot+' · 금액은 특약별 가입금액(만원) · 세부 지급 조건은 약관 확인.</p>'});
       }
       if(lifeItems.length){
         var lg=groupSpecialItems(lifeItems, amtWon, cmn, lr, bItems).slice(0,6);
-        if(lg.length){
+        var hasCareHosp2=lifeItems.some(function(x){ return /치매|간병|요양|입원|중환자/.test(x.raw||''); });
+        var skipLifeSlide=(pils.length>0 && lg.length>0 && lg.length<=2 && !hasCareHosp2);
+        if(lg.length && !skipLifeSlide){
           var ltrs=lg.map(function(g){
             var whySub=g.why?('<span style="display:block;font-size:.78em;color:var(--n500);font-weight:500;margin-top:2px">'+esc(g.why)+'</span>'):'';
             return '<tr><td><b>'+esc(g.nm)+'</b>'+whySub+'</td><td class="num"><b>'+esc(g.amtTxt)+'</b></td><td style="white-space:nowrap">'+esc(g.termTxt)+'</td><td class="num">'+comma(g.prem)+'원</td></tr>';
           }).join('');
+          var lifeH2=hasCareHosp2?'치료 이후 <span class="hl">돌봄 · 입원 비용</span>도 함께 준비했습니다':'일상과 통원까지 <span class="hl">생활 보장</span>을 함께 챙겼습니다';
           out.push({dark:false, kind:'special', label:'함께 준비한 보장', step:'보완 설계',
             notes:'치매·간병·입원 등 함께 편성된 생활 보장입니다. 포함 원문: '+lifeItems.map(function(x){ return x.raw; }).join(', '),
             html:'<p class="sub r" style="--i:0">함께 준비한 생활 보장</p>'+
-                 '<h2 class="r" style="--i:1">치료 이후 <span class="hl">돌봄 · 입원 비용</span>도 함께 준비했습니다</h2>'+
+                 '<h2 class="r" style="--i:1">'+lifeH2+'</h2>'+
                  '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보장 · 편성 이유</th><th class="num">가입금액</th><th>만기 / 납기</th><th class="num">월 보험료</th></tr></thead><tbody>'+ltrs+'</tbody></table>'+
                  '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 동일 계열 특약은 합산 요약(원문은 발표자 노트).</p>'});
         }
