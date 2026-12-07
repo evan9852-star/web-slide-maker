@@ -1337,6 +1337,15 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
 .pil .pil-t{margin-bottom:8px!important}
 .rail.pils>div{padding-top:16px!important;padding-bottom:12px!important}
 </style>
+<style id="v57-ba3">
+/* Before / After: 담백한 3열 장부식 (보완 추가 열·충족 체크 제거) */
+.ba-hd,.ba-row{grid-template-columns:1.75fr 1fr 1.35fr!important;gap:16px!important}
+.ba-hd span:nth-child(2){text-align:right!important;color:var(--n500)!important}
+.ba-hd span:nth-child(3){text-align:right!important;color:var(--navy)!important}
+.ba-bef{text-align:right!important;padding:0!important;font-size:calc(var(--t-body)*1.08)!important}
+.ba-aft{text-align:right!important;font-size:calc(var(--t-body)*1.22)!important;font-weight:900!important}
+.ba-aft .ok{display:none!important}
+</style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 .toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots,.docbar,.thumbs,.insp,.exmenu,.imp-m,.deck-menu,.calc-m,.aud-m{font-family:var(--ui-font)}
@@ -7059,31 +7068,26 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           var tg=bPages.length>1?' ('+(bi+1)+'/'+bPages.length+')':'';
           var rowsHtml=bp.map(function(l){
             var befTxt=l.g.have===0?'미가입':lrFmtMan(l.g.have);
-            var addMain, addSub='', aftMain, aftSub='';
+            var aftMain, aftSub='';
             if(l.isTierSurg){
               var rng=lrFmtMan(l.minAmt).replace(/원$/,'')+'~'+lrFmtMan(l.maxAmt);
               var restNm=l.add.filter(function(x){ return !/1[-~]5종|1[-~]7종|\d종수술/.test(x.nm); }).map(function(x){ return shortName(cleanName(x.nm,cmn))+' '+lrFmtMan(propAmtMan(x.amt,amtWon)); }).join(' · ');
-              addMain='+'+esc(rng);
-              addSub='1~5종 1회당'+(restNm?' · '+esc(restNm):'');
               aftMain=(l.g.have>0?'기존 '+esc(lrFmtMan(l.g.have))+' + ':'')+esc(rng);
-              if(l.restSum>0) aftSub='+ '+esc(lrFmtMan(l.restSum))+' 별도';
+              aftSub='1~5종 1회당'+(restNm?' · '+esc(restNm)+' 별도':(l.restSum>0?' · + '+esc(lrFmtMan(l.restSum))+' 별도':''));
             } else {
-              addMain=l.filled?(l.addSum>0?'+'+esc(lrFmtMan(l.addSum)):'담보 보강'):'-';
               aftMain=l.filled?(l.addSum>0?esc(lrFmtMan(l.after)):'보강됨'):esc(befTxt);
             }
-            var okTag=(l.filled&&l.reached?'<span class="ok">충족</span>':'');
             return '<div class="ba-row">'+
               '<div class="ba-nm"><b>'+esc(l.g.nm)+'</b><small>권장 '+esc(lrFmtMan(l.g.need))+'</small></div>'+
               '<div class="ba-bef'+(l.g.have===0?' zero':'')+'">'+esc(befTxt)+'</div>'+
-              '<div class="ba-add"><span>'+addMain+'<span class="arw">→</span></span>'+(addSub?'<small>'+addSub+'</small>':'')+'</div>'+
-              '<div class="ba-aft"><span>'+aftMain+okTag+'</span>'+(aftSub?'<small>'+aftSub+'</small>':'')+'</div>'+
+              '<div class="ba-aft"><span>'+aftMain+'</span>'+(aftSub?'<small>'+aftSub+'</small>':'')+'</div>'+
             '</div>';
           }).join('');
           out.push({dark:false, kind:'ba', label:'Before / After'+tg, step:'보완 설계',
             notes:'보장분석의 기존 가입금액(Before)에 제안 설계에서 실제로 추가한 담보만 반영한 보완 후(After) 결과입니다. 제안에 없는 항목은 뺐습니다. 1~5종 수술 특약은 수술 종류에 따라 한 가지만 지급되므로 합산하지 않고 범위로 표기했습니다.',
             html:'<p class="sub r" style="--i:0">핵심 보장 보완 비교 · Before / After'+tg+'</p>'+
                  '<h2 class="r" style="--i:1">부족했던 <span class="hl">핵심 보장</span>이 이렇게 채워집니다</h2>'+
-                 '<div class="ba-wrap r" style="--i:2"><div class="ba-hd"><span>보장항목 · 권장 기준</span><span>Before · 기존</span><span>+ 보완 추가</span><span>After · 보완 후</span></div>'+rowsHtml+'</div>'+
+                 '<div class="ba-wrap r" style="--i:2"><div class="ba-hd"><span>보장항목 · 권장 기준</span><span>Before · 기존</span><span>After · 보완 후</span></div>'+rowsHtml+'</div>'+
                  '<p class="fineprint r" style="--i:3">* '+srcFoot+' · 1~5종 수술은 1회당 지급 범위(합산 아님) · 세부 조건은 약관 확인.</p>'});
         });
       }
