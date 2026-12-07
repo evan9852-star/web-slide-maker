@@ -7203,9 +7203,9 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     }
 
     // 5. (선택, 기본 OFF) 제안 설계 전체 담보 상세 표
-    if(on('prop_detail',false)){
+    if(on('prop_detail')){
       prop.forEach(function(s){
-        if(s.kind==='mix'||s.kind==='detail'){ var c=Object.assign({},s); c.step='보완 설계'; out.push(c); }
+        if(s.kind==='mix'||s.kind==='detail'){ var c=Object.assign({},s); c.step='보완 설계'; if(c.html.indexOf('fineprint')<0) c.html+='<p class="fineprint r" style="--i:5">* 출처: '+esc(prodShort)+' 가입설계서 · 세부 지급 조건은 약관 확인.</p>'; out.push(c); }
       });
     }
 
@@ -8438,10 +8438,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         var bSrc=RV.srcs.filter(function(x){ return x.mode==='B'; })[0];
         if(typeof RV.combo.pension==='undefined') RV.combo.pension=!(bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0);
         if(typeof RV.combo.contracts==='undefined') RV.combo.contracts=false;
-        if(typeof RV.combo.prop_detail==='undefined') RV.combo.prop_detail=false;
+        if(typeof RV.combo.prop_detail==='undefined') RV.combo.prop_detail=true;
         if(typeof RV.combo.rationale==='undefined') RV.combo.rationale=true;
         if(typeof RV.combo.delay==='undefined') RV.combo.delay=true;
-        var cRatOn=RV.combo.rationale!==false, cDelOn=RV.combo.delay!==false, cPenOn=RV.combo.pension!==false, cPropOn=RV.combo.prop_detail===true;
+        var cRatOn=RV.combo.rationale!==false, cDelOn=RV.combo.delay!==false, cPenOn=RV.combo.pension!==false, cPropOn=RV.combo.prop_detail!==false;
         var hasPenC=bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0;
         var cPills='<div class="rv-lr-opts">'+
           '<label class="rv-lr-pill'+(cRatOn?' on':'')+'"><input type="checkbox" data-cc="rationale"'+(cRatOn?' checked':'')+'> 특약 구성 근거 (1장) <span class="st">'+(cRatOn?'ON':'OFF')+'</span><span class="subt">보장분석 x 설계서 자동 도출</span></label>'+
