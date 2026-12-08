@@ -7045,8 +7045,13 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           if(c.insPeriod&&c.insPeriod!=='0년') perParts.push(c.insPeriod+(c.insPeriod==='종신'?'':' 만기'));
           var perTxt=perParts.length?perParts.join(' · '):(c.isAuto?'단기·단체':'-');
           var pTxt=c.prem>0?(comma(c.prem)+'원'):'0원';
-          var silTag=c.hasSilson&&c.silsonInfo?'<br><span style="display:inline-block;margin-top:2px;font-size:.78em;font-weight:600;color:var(--orange-ink)">실손 포함 · '+(c.silsonInfo.rejoinYear?c.silsonInfo.rejoinYear+'년 재가입 예정':'갱신형')+'</span>':'';
-          return '<tr><td>'+esc(c.insurer)+'</td><td>'+esc(c.product)+'</td><td style="white-space:nowrap">'+esc(perTxt)+silTag+'</td><td class="num"><b>'+esc(pTxt)+'</b></td></tr>';
+          var isSil=!!(c.hasSilson&&c.silsonInfo);
+          if(isSil){
+            var sb='background:#FFF9F3;';
+            var silTag='<span style="display:block;margin-top:4px;font-size:1em;line-height:1.35;font-weight:700;color:var(--orange-ink)">실손 포함 · '+(c.silsonInfo.rejoinYear?c.silsonInfo.rejoinYear+'년 재가입 예정':'갱신형')+'</span>';
+            return '<tr class="sil-row"><td style="'+sb+'white-space:nowrap;color:var(--orange-ink);font-weight:700">'+esc(c.insurer)+'</td><td style="'+sb+'color:var(--orange-ink);font-weight:700">'+esc(c.product)+'</td><td style="'+sb+'white-space:nowrap"><span style="display:block;font-size:.8em;line-height:1.35;color:var(--n600)">'+esc(perTxt)+'</span>'+silTag+'</td><td class="num" style="'+sb+'"><b>'+esc(pTxt)+'</b></td></tr>';
+          }
+          return '<tr><td style="white-space:nowrap">'+esc(c.insurer)+'</td><td>'+esc(c.product)+'</td><td style="white-space:nowrap">'+esc(perTxt)+'</td><td class="num"><b>'+esc(pTxt)+'</b></td></tr>';
         }).join('');
         if(isLast){
           trs+='<tr class="hero"><td>합계 ('+lr.contractCnt+'건)</td><td>당사 '+lr.oursCnt+'건 · 타사 '+lr.othersCnt+'건</td><td>월 합산 기준</td><td class="num">'+comma(lr.monthlyPrem)+'원</td></tr>';
@@ -10096,6 +10101,49 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
 html.pm .wc-notice{display:none}
 @media (max-width:640px){.wc-tabs{padding:0 12px}.wc-stats dd{font-size:22px}.wc-list li{flex-wrap:wrap}.wc-list li>div{flex-basis:100%}}
 @media print{.wc-notice{display:none!important}}
+/* v74 팀 자료 · 회원 관리 */
+.wc-share{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--n100);font-size:13px;line-height:1.55;color:var(--n600);word-break:keep-all}
+.wc-block{margin:4px 0 20px;font-size:15px;line-height:1.65;color:var(--n700);word-break:keep-all}
+.wc-sel{flex:0 1 auto;min-width:0;max-width:100%;height:40px;padding:0 32px 0 12px;font:inherit;font-size:14px;color:var(--n900);border:1px solid var(--n200);border-radius:8px;background:#fff}
+.wc-top .wc-sel{margin-left:auto}
+.wc-sqf{margin-top:-4px}
+.wc-sqf .wc-code{flex:0 1 180px;text-transform:uppercase;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.wc-sqh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;margin:0 0 12px;border-top:1px solid var(--n100);border-bottom:1px solid var(--n100)}
+.wc-sqn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wc-sqn b{font-size:16px;font-weight:800;color:var(--n900);word-break:keep-all}
+.wc-sqn span{font-size:13px;color:var(--n500);font-variant-numeric:tabular-nums}
+.wc-code-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wc-cl{font-size:13px;color:var(--n500)}
+.wc-cv{min-width:84px;font-size:17px;font-weight:800;letter-spacing:.14em;color:var(--n900);font-variant-numeric:tabular-nums}
+.wc-code-r button{font:inherit;font-size:13px;font-weight:700;height:34px;padding:0 12px;border:1px solid var(--n200);border-radius:8px;background:#fff;color:var(--n700);cursor:pointer;white-space:nowrap}
+.wc-code-r button:hover{background:var(--n050)}
+.wc-ed{font-size:13px;font-weight:700;color:var(--orange-ink)}
+.wc-h4s{margin-left:6px;font-size:13px;font-weight:600;color:var(--n500)}
+.wc-under{margin-top:4px}
+.wc-cnt{margin:0 0 8px;font-size:13px;color:var(--n600);font-variant-numeric:tabular-nums}
+.wc-tblw{overflow-x:auto;margin:0 -2px}
+.wc-tbl{width:100%;border-collapse:collapse;font-size:13.5px;color:var(--n700);font-variant-numeric:tabular-nums}
+.wc-tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--n500);padding:8px 10px;border-bottom:1px solid var(--n200);white-space:nowrap}
+.wc-tbl td{padding:10px;border-bottom:1px solid var(--n100);vertical-align:middle;white-space:nowrap}
+.wc-tbl .n{text-align:right}
+.wc-tbl td.em{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--n900);font-weight:600}
+.wc-tbl td.tm{max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.wc-tbl td.st{font-weight:700}
+.wc-tbl tr.st-pending td.st{color:var(--orange-ink)}
+.wc-tbl tr.st-suspended td.st{color:var(--danger,#B42318)}
+.wc-tbl tr.st-suspended td{color:var(--n500)}
+.wc-tbl td.ac{text-align:right}
+.wc-tbl td.ac button{font:inherit;font-size:13px;font-weight:700;height:32px;padding:0 10px;margin-left:4px;border:1px solid var(--n200);border-radius:8px;background:#fff;color:var(--n700);cursor:pointer;white-space:nowrap}
+.wc-tbl td.ac button:hover{background:var(--n050)}
+.wc-tbl td.ac button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.wc-tbl td.ac button.del{color:var(--danger,#B42318)}
+.wc-tbl td.ac button:disabled{opacity:.4;cursor:not-allowed}
+.wc-self{margin-left:6px;font-size:12px;font-weight:700;color:var(--navy)}
+.wc-bar button+button{margin-left:0}
+@media (max-width:640px){
+  .wc-top .wc-sel{margin-left:0;flex-basis:100%}
+  .wc-sqh{align-items:flex-start}
+}
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
@@ -10104,7 +10152,7 @@ html.pm .wc-notice{display:none}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v73', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v74', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10115,7 +10163,7 @@ html.pm .wc-notice{display:none}
   function setRemember(v){ try{ localStorage.setItem('wsm-cloud-remember',v?'1':'0'); }catch(_){} }
   function hasAuthUrl(){ var hs=(location.hash||'')+' '+(location.search||''); return /(?:type=recovery|access_token=|code=)/.test(hs); }
   function clearAuthUrl(){ try{ if(hasAuthUrl()) history.replaceState(null,'',location.pathname); }catch(_){} }
-  var C={tab:'mine', team:{items:[],loaded:false,loading:false}, adm:{msg:'',kind:'',code:'',ttitle:'',tcat:'',ntext:null,non:null,tpl:null,stats:null,cdUntil:0,busy:false}, admin:false, trusted:false, adminFor:'',
+  var C={tab:'mine', team:{items:[],loaded:false,loading:false}, adm:{msg:'',kind:'',code:'',ttitle:'',tcat:'',ntext:null,non:null,tpl:null,stats:null,cdUntil:0,busy:false,tl:null,tsel:'',tdecks:null,mem:null,appr:null,old:false}, admin:false, status:'active', peek:null, conflict:false, profAt:0, trusted:false, adminFor:'',
     sb:null, sbRemember:null, authSub:null, user:null, cur:null, t:0, lock:false, again:false, err:false, retryT:0, bigWarned:'',
     list:[], q:'', modal:null, bar:null, sdkP:null,
     view:'login', /* 'login' | 'signup' | 'reset' | 'recovery' */
@@ -10137,6 +10185,8 @@ html.pm .wc-notice{display:none}
       var u=ses&&ses.user||null;
       var was=C.user&&C.user.id;
       C.user=u;
+      if(u&&was!==u.id){ C.profAt=0; C.status='active'; setTimeout(function(){ checkProfile(true); },0); }
+      if(!u&&was){ C.status='active'; C.sq=sqInit(); }
       if(ev==='PASSWORD_RECOVERY'){
         clearAuthUrl();
         C.view='recovery'; C.msgText=''; C.msgKind='';
@@ -10145,7 +10195,7 @@ html.pm .wc-notice{display:none}
         return;
       }
       if(!u&&was){ detach(); }
-      if(ev==='SIGNED_IN'&&u&&!was&&!C.cur&&W.touched()) schedCreate();
+      if(ev==='SIGNED_IN'&&u&&!was&&!C.cur&&!C.peek&&W.touched()) schedCreate();
       paintBtn();
       if(C.modal&&C.view!=='recovery'&&!C.busy&&!C.deferRender) render();
     });
@@ -10164,7 +10214,7 @@ html.pm .wc-notice{display:none}
       if(!C.sb) initClient(C.remember);
       return C.sb.auth.getSession().then(function(r){
         C.user=r&&r.data&&r.data.session?r.data.session.user:null;
-        paintBtn();
+        paintBtn(); if(C.user) checkProfile(false);
         return C.sb;
       });
     });
@@ -10187,6 +10237,12 @@ html.pm .wc-notice{display:none}
   }
   function paintBtn(){
     if(!btn) return;
+    if(C.user&&C.status!=='active'){
+      var bl=C.status==='pending'?'승인 대기':'이용 정지';
+      btn.innerHTML='<svg class="wc-cic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.75 12.75h6.5a2.75 2.75 0 0 0 .4-5.47A3.75 3.75 0 0 0 4.4 6.6a3.07 3.07 0 0 0 .35 6.15z"/></svg>'+'<span class="wc-lbl">'+bl+'</span>';
+      btn.title=bl+' · '+(C.user.email||''); btn.setAttribute('aria-label','클라우드 · '+bl);
+      btn.classList.remove('on'); btn.classList.add('off'); return;
+    }
     if(C.user){
       btn.innerHTML='<svg class="wc-cic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.75 12.75h6.5a2.75 2.75 0 0 0 .4-5.47A3.75 3.75 0 0 0 4.4 6.6a3.07 3.07 0 0 0 .35 6.15z"/></svg>'+'<span class="wc-dot" aria-hidden="true"></span><span class="wc-lbl">내 덱</span>';
       btn.title='클라우드 내 덱 · '+(C.user.email||'');
@@ -10205,6 +10261,7 @@ html.pm .wc-notice{display:none}
     if(!C.cur){ W.setCloud(null); return; }
     if(kind==='saving') W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 저장하는 중이에요 · '+C.cur.title});
     else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 대기 · 기기에 보관됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장해요. 작업은 계속해도 돼요.'});
+    else if(C.cur.team) W.setCloud({cls:'ok',lab:'<span class="lg"><span class="wc-sdot" aria-hidden="true"></span>팀 덱 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 팀 덱</span>',tip:'팀 덱 「'+C.cur.title+'」 · 고칠 때마다 팀 자료에 자동 저장돼요'});
     else W.setCloud({cls:'ok',lab:'<span class="lg"><span class="wc-sdot" aria-hidden="true"></span>클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 고칠 때마다 자동 저장돼요. 눌러서 내 덱 보기'});
   }
 
@@ -10217,9 +10274,10 @@ html.pm .wc-notice{display:none}
       toast('이 덱은 '+(n/1048576).toFixed(1)+'MB예요. 사진이 많으면 저장·불러오기가 느려질 수 있어요. 큰 사진을 줄이거나 빼 주세요.',5200);
     }
   }
-  function sched(){ if(!C.cur||!C.user) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
+  function sched(){ if(!C.cur||!C.user||C.status!=='active'||C.conflict) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
   function save(){
-    if(!C.cur||!C.user||!C.sb) return Promise.resolve();
+    if(!C.cur||!C.user||!C.sb||C.status!=='active'||C.conflict) return Promise.resolve();
+    if(C.cur.team) return saveTeam();
     if(C.lock){ C.again=true; return Promise.resolve(); }
     clearTimeout(C.t); C.lock=true; badge('saving');
     var cur=C.cur, p=payload(), hiAt=W.hi(); sizeCheck(p);
@@ -10237,11 +10295,11 @@ html.pm .wc-notice{display:none}
     clearTimeout(C.retryT); C.retryT=setTimeout(function(){ if(C.err&&navigator.onLine!==false) save(); },20000);
   }
   addEventListener('online',function(){ if(C.err&&C.cur) save(); else if(!C.cur&&C.createErr&&C.user) createAuto(); });
-  W.hooks.change=function(){ if(!C.user) return; if(C.cur){ if(C.lock){ C.again=true; } else sched(); } else schedCreate(); };
-  function schedCreate(){ if(!C.user||!C.sb||C.cur) return; clearTimeout(C.ct); C.ct=setTimeout(createAuto,DEBOUNCE); }
+  W.hooks.change=function(){ if(!C.user||C.status!=='active'||C.peek||C.conflict) return; if(C.cur){ if(C.lock){ C.again=true; } else sched(); } else schedCreate(); };
+  function schedCreate(){ if(!C.user||!C.sb||C.cur||C.peek||C.status!=='active') return; clearTimeout(C.ct); C.ct=setTimeout(createAuto,DEBOUNCE); }
   function offBadge(){ W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 대기 · 기기에 보관됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 클라우드에 자동으로 저장해요. 작업은 이 기기에 보관돼요.'}); }
   function createAuto(){
-    if(!C.user||!C.sb||C.cur||C.creating) return; C.creating=true; clearTimeout(C.ct);
+    if(!C.user||!C.sb||C.cur||C.creating||C.peek||C.status!=='active') return; C.creating=true; clearTimeout(C.ct);
     var hi=W.hi(), p=payload(), row={user_id:C.user.id, title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p};
     W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 새 덱으로 저장하는 중이에요'});
     return C.sb.from('decks').insert(row).select('id,title,updated_at').single().then(function(r){
@@ -10259,10 +10317,12 @@ html.pm .wc-notice{display:none}
   W.hooks.openList=function(){ C.afterLogin=''; open(); };
   W.hooks.openTeam=function(){ C.afterLogin=''; open(); C.tab='team'; if(C.user&&C.modal) render(); };
   W.hooks.saveCloud=function(){
+    if(C.user&&C.status!=='active'){ C.afterLogin=''; open(); return; }
+    if(C.user&&C.sb&&C.peek){ toast('열어보기 중인 덱은 저장되지 않아요. 아래 [내 덱으로 복사]를 눌러 주세요.',3200); return; }
     if(C.user&&C.sb){ saveCurrentNew(); return; }
     C.afterLogin='save'; open();
   };
-  function detach(){ clearTimeout(C.t); clearTimeout(C.retryT); C.cur=null; C.err=false; try{ localStorage.removeItem('wsm-cloud-cur'); }catch(_){} hideBar(); W.setCloud(null); }
+  function detach(){ if(C.cur&&C.cur.team) releaseTeam(C.cur); C.peek=null; C.conflict=false; clearTimeout(C.t); clearTimeout(C.retryT); C.cur=null; C.err=false; try{ localStorage.removeItem('wsm-cloud-cur'); }catch(_){} hideBar(); W.setCloud(null); }
   function attach(id,title,updated){ C.cur={id:id,title:title||'제목 없는 덱',updated:updated,savedAt:Date.now()}; C.err=false; try{ localStorage.setItem('wsm-cloud-cur',id); }catch(_){} badge('ok'); }
 
   /* ── 목록 · 열기 · 복제 · 삭제 ── */
@@ -10314,6 +10374,7 @@ html.pm .wc-notice{display:none}
   function checkRemote(){
     if(!C.cur||!C.user||!C.sb||document.visibilityState!=='visible') return;
     var cur=C.cur;
+    if(cur.team) return checkRemoteTeam(cur);
     C.sb.from('decks').select('updated_at,title').eq('id',cur.id).single().then(function(r){
       if(r.error||C.cur!==cur||!r.data) return;
       if(Date.parse(r.data.updated_at)>Date.parse(cur.updated||0)+1000)
@@ -10323,8 +10384,9 @@ html.pm .wc-notice{display:none}
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkRemote(); });
   function showBar(msg,act,fn){
     hideBar(); var b=document.createElement('div'); b.className='wc-bar'; b.setAttribute('data-gen',''); b.setAttribute('role','alert');
-    b.innerHTML='<p>'+esc(msg)+'</p><button type="button" class="pri" data-b="go">'+esc(act)+'</button><button type="button" class="x" data-b="x" aria-label="닫기">×</button>';
-    b.addEventListener('click',function(e){ var t=e.target.closest('[data-b]'); if(!t) return; hideBar(); if(t.getAttribute('data-b')==='go') fn(); });
+    var acts=Array.isArray(act)?act:[[act,fn]];
+    b.innerHTML='<p>'+esc(msg)+'</p>'+acts.map(function(a,i){ return '<button type="button" class="'+(i?'':'pri')+'" data-b="'+i+'">'+esc(a[0])+'</button>'; }).join('')+'<button type="button" class="x" data-b="x" aria-label="닫기">×</button>';
+    b.addEventListener('click',function(e){ var t=e.target.closest('[data-b]'); if(!t) return; hideBar(); var k=t.getAttribute('data-b'); if(k!=='x'&&acts[+k]) acts[+k][1](); });
     document.body.appendChild(b); C.bar=b;
   }
   function hideBar(){ if(C.bar&&C.bar.parentNode) C.bar.parentNode.removeChild(C.bar); C.bar=null; }
@@ -10472,14 +10534,17 @@ html.pm .wc-notice{display:none}
 
     /* 로그인 완료: 클라우드 · 내 덱 */
     m.className='wc-m is-lib';
+    if(C.status!=='active'){ m.innerHTML=blockHTML(); return; }
     if(C.adminFor!==C.user.id){ C.adminFor=C.user.id; admWhoami(); }
     if(C.tab==='admin'&&!C.admin) C.tab='mine';
     var tabs='<nav class="wc-tabs" role="tablist">'+
       '<button type="button" role="tab" data-wc="tab-mine" aria-selected="'+(C.tab==='mine')+'">내 덱</button>'+
-      '<button type="button" role="tab" data-wc="tab-team" aria-selected="'+(C.tab==='team')+'">팀 공용</button>'+
+      '<button type="button" role="tab" data-wc="tab-squad" aria-selected="'+(C.tab==='squad')+'">팀 자료</button>'+
+      '<button type="button" role="tab" data-wc="tab-team" aria-selected="'+(C.tab==='team')+'">공용 템플릿</button>'+
       (C.admin?'<button type="button" role="tab" data-wc="tab-admin" aria-selected="'+(C.tab==='admin')+'">관리자</button>':'')+
       '</nav>';
     var head='<header><h3 id="wcT">클라우드 · 내 덱</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+tabs;
+    if(C.tab==='squad'){ var sb0=C.modal.querySelector('.wc-body'), sc0=sb0?sb0.scrollTop:0; m.innerHTML=head+'<div class="wc-body">'+sqHTML()+'</div>'; var nb0=C.modal.querySelector('.wc-body'); if(nb0) nb0.scrollTop=sc0; if(C.sq.teams===null) sqLoad(); return; }
     if(C.tab==='team'){ m.innerHTML=head+'<div class="wc-body">'+teamHTML()+'</div>'; if(!C.team.loaded&&!C.team.loading) loadTeam(); return; }
     if(C.tab==='admin'){ var st=C.modal.querySelector('.wc-body'), sc=st?st.scrollTop:0; m.innerHTML=head+'<div class="wc-body">'+adminHTML()+'</div>'; var nb=C.modal.querySelector('.wc-body'); if(nb) nb.scrollTop=sc; admAfterRender(); return; }
     m.innerHTML=head+
@@ -10558,6 +10623,7 @@ html.pm .wc-notice{display:none}
     });
   }
   function admLoad(){
+    admLoad2();
     adm('template_list').then(function(j){ if(j.items){ C.adm.tpl=j.items; if(C.modal&&C.tab==='admin') render(); } else if(j.error) admMsg(admErr(j),'err'); });
     adm('stats').then(function(j){ if(typeof j.decks==='number'){ C.adm.stats=j; if(C.modal&&C.tab==='admin') render(); } });
     C.sb.from('app_config').select('value').eq('key','notice').single().then(function(r){
@@ -10580,8 +10646,8 @@ html.pm .wc-notice{display:none}
           '<button type="submit" data-wc="adm-verify"'+(A.busy?' disabled':'')+'>확인</button></form>'+msg+'</section>';
     }
     var tpl=A.tpl, stats=A.stats, ntext=A.ntext===null?'':A.ntext;
-    return msg+
-      '<section class="wc-sec"><h4>팀 공용 템플릿</h4>'+
+    return msg+memHTML()+tlHTML()+
+      '<section class="wc-sec"><h4>공용 템플릿</h4>'+
         '<p class="wc-note">지금 열려 있는 덱을 팀 공용 템플릿으로 올려요. 로그인한 동료는 [팀 공용] 탭에서 복사해 쓸 수 있어요.</p>'+
         '<div class="wc-row"><input class="wc-in" name="adm-ttitle" placeholder="템플릿 제목" value="'+esc(A.ttitle||W.title()||'')+'" aria-label="템플릿 제목">'+
         '<input class="wc-in wc-in-s" name="adm-tcat" placeholder="분류 (예: OT)" value="'+esc(A.tcat||'')+'" aria-label="분류">'+
@@ -10670,6 +10736,369 @@ html.pm .wc-notice{display:none}
     adm('revoke_all').then(function(j){ admBusy(false); if(j.ok){ setDevTok(''); C.trusted=false; C.adm.tpl=null; C.adm.stats=null; admMsg('모든 기기('+(j.count||0)+'대)의 관리자 상태를 풀었어요.','ok'); return; } admMsg(admErr(j),'err'); });
   }
 
+  /* ══ v74 회원 상태 (승인 대기 · 정지 · 강제 로그아웃) ══ */
+  function me(){ return (C.user&&C.user.email)||''; }
+  function nick(e){ e=String(e||''); return e.split('@')[0]||e; }
+  function ymd(t){ if(!t) return '-'; var d=new Date(t); return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2); }
+  function loginAt(ses){
+    try{
+      var b=ses.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='=';
+      var p=JSON.parse(atob(b)), a=0;
+      (p.amr||[]).forEach(function(x){ if(x&&x.timestamp>a) a=x.timestamp; });
+      return (a||p.iat||0)*1000;
+    }catch(_){ return Date.now(); }
+  }
+  function setStatus(st){
+    var was=C.status; C.status=st||'active';
+    if(C.status!=='active'){ clearTimeout(C.t); clearTimeout(C.ct); clearTimeout(C.retryT); if(C.cur) detach(); }
+    paintBtn();
+    if(C.modal&&was!==C.status&&!C.busy&&!C.deferRender) render();
+    if(was!=='active'&&C.status==='active'&&C.modal) fetchList().then(render,function(){});
+  }
+  function checkProfile(force){
+    if(!C.user||!C.sb||!C.sb.rpc) return Promise.resolve();
+    if(!force&&Date.now()-(C.profAt||0)<60000) return Promise.resolve();
+    C.profAt=Date.now();
+    var uid=C.user.id;
+    return C.sb.rpc('my_profile').then(function(r){
+      if(!C.user||C.user.id!==uid) return;
+      if(r.error||!r.data) return; /* 서버 준비 전이면 그대로 사용 */
+      var d=r.data;
+      if(d.signout_at) return C.sb.auth.getSession().then(function(s){
+        var ses=s&&s.data&&s.data.session;
+        if(ses&&loginAt(ses)<Date.parse(d.signout_at)) return doLogout('관리자가 이 계정을 로그아웃시켰어요. 다시 로그인해 주세요.');
+        setStatus(d.status);
+      });
+      setStatus(d.status);
+    },function(){});
+  }
+  setInterval(function(){ if(C.user&&document.visibilityState==='visible') checkProfile(true); },300000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&C.user) checkProfile(false); });
+  function doLogout(msg){
+    detach(); C.peek=null; C.conflict=false;
+    var p=C.sb?C.sb.auth.signOut():Promise.resolve();
+    return Promise.resolve(p).catch(function(){}).then(function(){
+      clearKeysIn(localStorage); clearKeysIn(sessionStorage);
+      C.user=null; C.list=[]; C.view='login'; C.msgText=''; C.msgKind=''; C.admin=false; C.trusted=false; C.adminFor='';
+      C.status='active'; C.profAt=0;
+      C.adm.tpl=null; C.adm.stats=null; C.adm.msg=''; C.adm.tl=null; C.adm.tsel=''; C.adm.tdecks=null; C.adm.mem=null; C.adm.appr=null; C.adm.old=false;
+      C.team.loaded=false; C.sq=sqInit();
+      paintBtn(); if(C.modal) render();
+      if(msg) toast(msg,4200);
+    });
+  }
+  function blockHTML(){
+    var pend=C.status==='pending';
+    return '<header><h3 id="wcT">'+(pend?'관리자 승인 대기 중이에요':'이용이 정지된 계정이에요')+'</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
+      '<div class="wc-body">'+
+        '<p class="wc-block">'+(pend
+          ?'관리자가 승인하면 바로 클라우드 저장과 팀 자료를 쓸 수 있어요. 그동안 만든 덱은 이 기기에만 저장돼요.'
+          :'클라우드 저장과 팀 자료를 쓸 수 없어요. 관리자에게 문의해 주세요. 지금 만드는 덱은 이 기기에만 저장돼요.')+'</p>'+
+        '<div class="wc-top"><span class="wc-me" title="'+esc(me())+'">'+esc(me())+'</span>'+
+          '<button type="button" data-wc="recheck">다시 확인</button><button type="button" data-wc="logout">로그아웃</button></div>'+
+      '</div>';
+  }
+
+  /* ══ v74 팀 자료 (소그룹 팀 · 초대코드 · 공동 수정) ══ */
+  var LOCK_MS=15*60000;
+  function sqInit(){ return {teams:null,sel:'',decks:null,loading:false,err:'',msg:'',kind:'',busy:false,form:'',name:'',code:'',see:''}; }
+  C.sq=sqInit();
+  function sqMsg(t,k){ C.sq.msg=t||''; C.sq.kind=k||''; if(C.modal&&C.tab==='squad') render(); }
+  function sqTeam(){ var S=C.sq; return (S.teams||[]).filter(function(t){ return t.id===S.sel; })[0]; }
+  function rpcErr(r){ var m=String((r&&r.error&&(r.error.message||r.error.code))||''); return m; }
+  function srvMissing(m){ return /could not find|does not exist|schema cache|PGRST202|42883|42P01|404/i.test(m); }
+  function sqLoad(){
+    var S=C.sq; if(S.loading) return; S.loading=true;
+    C.sb.rpc('my_teams').then(function(r){
+      S.loading=false;
+      if(r.error){ S.teams=[]; S.err=srvMissing(rpcErr(r))?'server':'net'; }
+      else{
+        S.err=''; S.teams=r.data||[];
+        if(!S.teams.some(function(t){ return t.id===S.sel; })){ S.sel=S.teams[0]?S.teams[0].id:''; S.decks=null; }
+        if(S.sel) sqDecks();
+      }
+      if(C.modal&&C.tab==='squad') render();
+    },function(){ S.loading=false; S.teams=[]; S.err='net'; if(C.modal&&C.tab==='squad') render(); });
+  }
+  function sqDecks(){
+    var S=C.sq, tid=S.sel; if(!tid) return;
+    C.sb.from('team_decks').select('id,title,slide_count,version,updated_by,updated_at,editing_by,editing_until').eq('team_id',tid).order('updated_at',{ascending:false}).then(function(r){
+      if(S.sel!==tid) return;
+      S.decks=r.error?[]:(r.data||[]);
+      if(r.error) sqMsg('팀 덱 목록을 불러오지 못했어요. 인터넷을 확인해 주세요.','err');
+      else if(C.modal&&C.tab==='squad') render();
+    },function(){});
+  }
+  function editingOther(x){ return !!(x&&x.editing_by&&x.editing_by!==me()&&x.editing_until&&Date.parse(x.editing_until)>Date.now()); }
+  function sqHTML(){
+    var S=C.sq;
+    var share='<p class="wc-share">팀 자료는 팀원들과 공유되며, 서비스 관리자도 열람할 수 있어요.</p>';
+    if(S.teams===null) return share+'<p class="wc-load">불러오는 중…</p>';
+    if(S.err==='server') return share+'<p class="wc-empty">팀 자료 기능을 준비하고 있어요. 서버 설정이 끝나면 바로 쓸 수 있어요.</p>';
+    var T=S.teams, t=sqTeam();
+    var h=share+
+      '<div class="wc-top">'+
+        '<button type="button" class="pri" data-wc="sq-new">+ 팀 만들기</button>'+
+        '<button type="button" data-wc="sq-join">초대코드로 입장</button>'+
+        (T.length>1?'<select class="wc-sel" name="sq-sel" aria-label="소속 팀">'+T.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===S.sel?' selected':'')+'>'+esc(x.name)+'</option>'; }).join('')+'</select>':'')+
+      '</div>';
+    if(S.form==='new') h+='<form class="wc-sqf wc-row" data-f="new" autocomplete="off"><label class="wc-vh" for="wcSqN">팀 이름</label>'+
+        '<input id="wcSqN" class="wc-in" name="sq-name" maxlength="40" placeholder="팀 이름 (예: 3지점 스터디)" value="'+esc(S.name)+'">'+
+        '<button type="submit" class="pri"'+(S.busy?' disabled':'')+'>만들기</button><button type="button" data-wc="sq-cancel">취소</button></form>';
+    if(S.form==='join') h+='<form class="wc-sqf wc-row" data-f="join" autocomplete="off"><label class="wc-vh" for="wcSqC">초대코드</label>'+
+        '<input id="wcSqC" class="wc-in wc-code" name="sq-code" maxlength="6" autocapitalize="characters" placeholder="초대코드 6자리" value="'+esc(S.code)+'">'+
+        '<button type="submit" class="pri"'+(S.busy?' disabled':'')+'>입장</button><button type="button" data-wc="sq-cancel">취소</button></form>';
+    h+='<p class="wc-err'+(S.kind==='ok'?' ok':(S.kind==='help'?' help':''))+'" aria-live="polite">'+esc(S.msg)+'</p>';
+    if(S.err==='net'&&!T.length) return h+'<p class="wc-empty">팀 목록을 불러오지 못했어요. 인터넷을 확인해 주세요.</p>';
+    if(!T.length) return h+'<p class="wc-empty">아직 소속된 팀이 없어요. 팀을 만들거나, 동료에게 받은 초대코드로 들어가 주세요.</p>';
+    if(!t) return h;
+    h+='<div class="wc-sqh"><div class="wc-sqn"><b>'+esc(t.name)+'</b><span>멤버 '+(t.member_count||1)+'명 · 덱 '+(S.decks?S.decks.length:(t.deck_count||0))+'개</span></div>'+
+      (t.is_owner&&t.invite_code?'<div class="wc-code-r"><span class="wc-cl">초대코드</span><span class="wc-cv">'+(S.see===t.id?esc(t.invite_code):'••••••')+'</span>'+
+        '<button type="button" data-wc="sq-see">'+(S.see===t.id?'숨기기':'보기')+'</button><button type="button" data-wc="sq-copy">복사</button><button type="button" data-wc="sq-regen">재발급</button></div>':'')+
+      '</div>'+
+      '<div class="wc-row"><button type="button" data-wc="sq-up"'+(S.busy?' disabled':'')+'>+ 지금 덱을 팀에 올리기</button></div>';
+    if(S.decks===null) return h+'<p class="wc-load">불러오는 중…</p>';
+    if(!S.decks.length) return h+'<p class="wc-empty">이 팀에 올린 덱이 아직 없어요. 지금 열린 덱을 올려 보세요.</p>';
+    return h+'<div class="wc-grid">'+S.decks.map(function(x){
+      var curOn=C.cur&&C.cur.team&&C.cur.id===x.id, ed=editingOther(x);
+      return '<div class="wc-card'+(curOn?' cur':'')+'">'+
+        '<div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?'<em>편집 중</em>':'')+'</div>'+
+        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(nick(x.updated_by)):'')+'</div>'+
+        (ed?'<div class="wc-ed">'+esc(nick(x.editing_by))+'님이 수정 중</div>':'')+
+        '<div class="wc-acts"><button type="button" class="'+(curOn?'':'pri')+'" data-so="'+esc(x.id)+'">열기(공동 수정)</button>'+
+          '<button type="button" data-sc="'+esc(x.id)+'">내 덱으로 복사</button></div></div>';
+    }).join('')+'</div>';
+  }
+  function sqCreate(){
+    var S=C.sq, name=String(S.name||'').trim();
+    if(!name) return sqMsg('팀 이름을 넣어 주세요.','err');
+    S.busy=true; sqMsg('만드는 중…','help');
+    C.sb.rpc('team_create',{p_name:name}).then(function(r){
+      S.busy=false;
+      if(r.error||!r.data) return sqMsg(/too_many/.test(rpcErr(r))?'팀은 20개까지 만들 수 있어요.':(/blocked/.test(rpcErr(r))?'승인된 계정만 팀을 만들 수 있어요.':'팀을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'),'err');
+      S.form=''; S.name=''; S.sel=r.data.id; S.see=r.data.id; S.decks=null;
+      S.msg='「'+r.data.name+'」 팀을 만들었어요. 초대코드 '+r.data.invite_code+'를 동료에게 알려 주세요.'; S.kind='ok';
+      sqLoad();
+    },function(){ S.busy=false; sqMsg('연결하지 못했어요. 인터넷을 확인해 주세요.','err'); });
+  }
+  function sqJoin(){
+    var S=C.sq, code=String(S.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(code.length!==6) return sqMsg('초대코드 6자리를 넣어 주세요.','err');
+    S.busy=true; sqMsg('확인 중…','help');
+    C.sb.rpc('team_join',{p_code:code}).then(function(r){
+      S.busy=false;
+      if(r.error||!r.data) return sqMsg(/bad_code/.test(rpcErr(r))?'초대코드가 맞지 않아요. 다시 확인해 주세요.':(/blocked/.test(rpcErr(r))?'승인된 계정만 팀에 들어갈 수 있어요.':'입장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'),'err');
+      S.form=''; S.code=''; S.sel=r.data.id; S.decks=null;
+      S.msg='「'+r.data.name+'」 팀에 들어왔어요.'; S.kind='ok';
+      sqLoad();
+    },function(){ S.busy=false; sqMsg('연결하지 못했어요. 인터넷을 확인해 주세요.','err'); });
+  }
+  function sqRegen(){
+    var t=sqTeam(); if(!t) return;
+    if(!confirm('「'+t.name+'」 팀의 초대코드를 새로 만들까요? 지금 코드로는 더 이상 들어올 수 없어요. 이미 들어온 팀원은 그대로예요.')) return;
+    C.sb.rpc('team_regen_code',{p_team:t.id}).then(function(r){
+      if(r.error||!r.data) return sqMsg('초대코드를 바꾸지 못했어요.','err');
+      t.invite_code=typeof r.data==='string'?r.data:(r.data.invite_code||r.data); C.sq.see=t.id; sqMsg('새 초대코드를 만들었어요.','ok');
+    },function(){ sqMsg('연결하지 못했어요. 인터넷을 확인해 주세요.','err'); });
+  }
+  function sqCopyCode(){
+    var t=sqTeam(); if(!t||!t.invite_code) return;
+    var done=function(){ toast('초대코드 '+t.invite_code+'를 복사했어요.',2000); };
+    try{ navigator.clipboard.writeText(t.invite_code).then(done,function(){ C.sq.see=t.id; sqMsg('복사하지 못했어요. 코드를 직접 알려 주세요: '+t.invite_code,'help'); }); }
+    catch(_){ C.sq.see=t.id; sqMsg('코드를 직접 알려 주세요: '+t.invite_code,'help'); }
+  }
+  function sqUpload(){
+    var S=C.sq, t=sqTeam(); if(!t) return;
+    var title=W.title()||'제목 없는 덱';
+    if(!confirm('지금 열린 덱 「'+title+'」을 「'+t.name+'」 팀 자료로 올릴까요? 팀원 모두가 보고 고칠 수 있어요.')) return;
+    S.busy=true; sqMsg('올리는 중…','help');
+    C.sb.from('team_decks').insert({team_id:t.id,title:title,slide_count:W.slideCount(),payload:payload(),updated_by:me()}).select('id').single().then(function(r){
+      S.busy=false;
+      if(r.error) return sqMsg('올리지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');
+      S.msg='「'+title+'」을 팀 자료로 올렸어요. 지금 화면의 덱은 내 덱 그대로예요.'; S.kind='ok'; sqDecks(); render();
+    },function(){ S.busy=false; sqMsg('연결하지 못했어요. 인터넷을 확인해 주세요.','err'); });
+  }
+  function attachTeam(d){
+    C.cur={id:d.id,title:d.title||'제목 없는 덱',updated:d.updated_at,savedAt:Date.now(),team:d.team_id,version:d.version||1};
+    C.err=false; C.conflict=false; C.peek=null;
+    try{ localStorage.setItem('wsm-cloud-cur','t:'+d.id); }catch(_){}
+    badge('ok');
+  }
+  function lockTeam(cur){ if(!cur||!cur.team||!C.sb) return; C.sb.from('team_decks').update({editing_by:me(),editing_until:new Date(Date.now()+LOCK_MS).toISOString()}).eq('id',cur.id).then(function(){},function(){}); }
+  function releaseTeam(cur){ if(!cur||!cur.team||!C.sb||!me()) return; C.sb.from('team_decks').update({editing_by:null,editing_until:null}).eq('id',cur.id).eq('editing_by',me()).then(function(){},function(){}); }
+  function sqOpen(id,skipAsk){
+    var x=(C.sq.decks||[]).filter(function(d){ return d.id===id; })[0];
+    if(!skipAsk){
+      var q='팀 덱 「'+((x&&x.title)||'팀 덱')+'」을 열까요? 지금 화면의 덱은 이 덱으로 바뀌고, 고칠 때마다 팀 자료에 저장돼요. (⌘/Ctrl+Z로 되돌릴 수 있어요)';
+      if(editingOther(x)) q=nick(x.editing_by)+'님이 지금 이 덱을 수정 중이에요. 그래도 열까요? 두 사람이 같이 고치면 나중에 저장하는 쪽에 충돌 안내가 떠요.';
+      if(!confirm(q)) return;
+    }
+    return C.sb.from('team_decks').select('id,team_id,title,payload,version,updated_at').eq('id',id).single().then(function(r){
+      if(r.error||!r.data) throw r.error||new Error('none');
+      detach(); W.load(r.data.payload||{}); attachTeam(r.data); W.markCloud(W.hi()); lockTeam(C.cur); hideBar(); if(C.modal) close();
+      toast('팀 덱 「'+r.data.title+'」을 열었어요. 고칠 때마다 팀 자료에 자동으로 저장돼요.',3400);
+    }).catch(function(e){ toast('팀 덱을 불러오지 못했어요. 인터넷을 확인해 주세요.',3400); try{ console.warn(e); }catch(_){} });
+  }
+  function toMine(title,slides,p){
+    return C.sb.from('decks').insert({user_id:C.user.id,title:title||'제목 없는 덱',slide_count:slides||0,payload:p}).select('id,title,updated_at').single().then(function(r){ if(r.error) throw r.error; return r.data; });
+  }
+  function sqCopyMine(id){
+    C.sb.from('team_decks').select('title,slide_count,payload').eq('id',id).single().then(function(r){
+      if(r.error||!r.data) throw r.error||new Error('none');
+      return toMine(r.data.title,r.data.slide_count,r.data.payload).then(function(d){ sqMsg('「'+d.title+'」을 내 덱으로 복사했어요. [내 덱] 탭에서 열 수 있어요.','ok'); });
+    }).catch(function(){ sqMsg('복사하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err'); });
+  }
+  function saveTeam(){
+    if(C.lock){ C.again=true; return Promise.resolve(); }
+    clearTimeout(C.t); C.lock=true; badge('saving');
+    var cur=C.cur, p=payload(), hiAt=W.hi(); sizeCheck(p);
+    var row={title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p, updated_at:new Date().toISOString(), updated_by:me(), version:cur.version+1, editing_by:me(), editing_until:new Date(Date.now()+LOCK_MS).toISOString()};
+    return C.sb.from('team_decks').update(row).eq('id',cur.id).eq('version',cur.version).select('id,version,updated_at').then(function(r){
+      C.lock=false;
+      if(r.error) throw r.error;
+      if(C.cur!==cur) return;
+      var d=Array.isArray(r.data)?r.data[0]:r.data;
+      if(!d){ C.again=false; return conflict(cur); }
+      cur.version=d.version||row.version; cur.updated=d.updated_at; cur.title=row.title; cur.savedAt=Date.now(); C.err=false; badge('ok'); W.markCloud(hiAt);
+      if(C.again){ C.again=false; sched(); }
+    }).catch(function(err){ C.lock=false; C.again=false; fail(err); });
+  }
+  function conflict(cur){
+    C.conflict=true; clearTimeout(C.t); clearTimeout(C.retryT);
+    W.setCloud({cls:'danger',lab:'<span class="lg">저장 멈춤 · 충돌</span><span class="sh">충돌</span>',tip:'다른 팀원이 먼저 저장했어요. 새로 불러오거나 내 덱으로 복사해 주세요.'});
+    showBar('다른 팀원이 방금 수정했어요. 새로 불러오거나 내 덱으로 복사해 주세요.',[
+      ['새로 불러오기',function(){ sqOpen(cur.id,true); }],
+      ['내 덱으로 복사',function(){ curToMine(); }]
+    ]);
+  }
+  function curToMine(){
+    var title=(W.title()||'제목 없는 덱')+' (내 사본)', p=payload(), hi=W.hi();
+    toMine(title,W.slideCount(),p).then(function(d){
+      detach(); attach(d.id,d.title,d.updated_at); W.markCloud(hi);
+      toast('지금 화면을 내 덱 「'+d.title+'」으로 저장했어요. 이제 내 덱에 자동 저장돼요.',3600);
+    }).catch(function(){ toast('내 덱으로 복사하지 못했어요. 인터넷을 확인해 주세요.',3200); });
+  }
+  function checkRemoteTeam(cur){
+    C.sb.from('team_decks').select('version,updated_by').eq('id',cur.id).single().then(function(r){
+      if(r.error||!r.data||C.cur!==cur||C.conflict) return;
+      if((r.data.version||0)>cur.version) showBar((r.data.updated_by?nick(r.data.updated_by)+'님이':'다른 팀원이')+' 이 팀 덱을 고쳤어요','새로 불러오기',function(){ sqOpen(cur.id,true); });
+    },function(){});
+  }
+
+  /* ══ v74 관리자: 팀 자료 열람(읽기 전용) · 회원 관리 · 가입 승인제 ══ */
+  function admOld(j){ if(j&&j.error==='unknown_action'){ C.adm.old=true; return true; } return false; }
+  function admLoad2(){
+    adm('team_list_all').then(function(j){
+      if(admOld(j)){ C.adm.tl=[]; } else if(j.items){ C.adm.tl=j.items; if(!C.adm.tl.some(function(t){ return t.id===C.adm.tsel; })){ C.adm.tsel=C.adm.tl[0]?C.adm.tl[0].id:''; C.adm.tdecks=null; } if(C.adm.tsel&&C.adm.tdecks===null) admTeamDecks(); }
+      if(C.modal&&C.tab==='admin') render();
+    });
+    adm('member_list').then(function(j){
+      if(admOld(j)){ C.adm.mem=[]; } else if(j.items){ C.adm.mem=j.items; C.adm.appr=!!j.signup_approval; }
+      if(C.modal&&C.tab==='admin') render();
+    });
+  }
+  function admTeamDecks(){
+    var tid=C.adm.tsel; if(!tid) return;
+    adm('team_decks_all',{team_id:tid}).then(function(j){ if(C.adm.tsel!==tid) return; C.adm.tdecks=j.items||[]; if(C.modal&&C.tab==='admin') render(); });
+  }
+  var ST_LAB={active:'활성',pending:'승인 대기',suspended:'정지'};
+  function memHTML(){
+    var A=C.adm, M=A.mem;
+    var h='<section class="wc-sec"><h4>회원 관리</h4>'+
+      '<label class="wc-chk"><input type="checkbox" name="adm-appr"'+(A.appr?' checked':'')+(A.appr===null||A.busy?' disabled':'')+'> 신규 가입 승인제</label>'+
+      '<p class="wc-note wc-under">꺼 두면 자유 가입 후 필요 시 이용 정지, 켜면 신규 가입자는 승인 후 이용 가능</p>';
+    if(A.old) return h+'<p class="wc-empty">서버의 관리자 기능을 업데이트해야 볼 수 있어요.</p></section>';
+    if(M===null) return h+'<p class="wc-load">불러오는 중…</p></section>';
+    if(!M.length) return h+'<p class="wc-empty">아직 가입한 회원이 없어요.</p></section>';
+    var rank={pending:0,suspended:1,active:2};
+    var L=M.slice().sort(function(a,b){ return (rank[a.status]-rank[b.status])||String(b.created_at).localeCompare(String(a.created_at)); });
+    var nP=M.filter(function(x){ return x.status==='pending'; }).length;
+    return h+'<p class="wc-cnt">회원 '+M.length+'명'+(nP?' · 승인 대기 '+nP+'명':'')+'</p>'+
+      '<div class="wc-tblw"><table class="wc-tbl"><thead><tr><th>이메일</th><th>상태</th><th>가입일</th><th>최근 접속</th><th>소속 팀</th><th class="n">저장 덱</th><th><span class="wc-vh">관리</span></th></tr></thead><tbody>'+
+      L.map(function(x){
+        var self=C.user&&x.user_id===C.user.id, st=x.status||'active', u=esc(x.user_id), dis=self?' disabled':'';
+        var last=[x.last_seen_at,x.last_sign_in_at].filter(Boolean).sort().pop();
+        var acts=st==='pending'?'<button type="button" class="pri" data-mst="'+u+'|active"'+dis+'>승인</button><button type="button" class="del" data-mst="'+u+'|suspended"'+dis+'>이용 정지</button>'
+          :st==='suspended'?'<button type="button" data-mst="'+u+'|active"'+dis+'>정지 해제</button>'
+          :'<button type="button" class="del" data-mst="'+u+'|suspended"'+dis+'>이용 정지</button><button type="button" data-mso="'+u+'"'+dis+'>강제 로그아웃</button>';
+        var teams=(x.teams||[]).join(', ');
+        return '<tr class="st-'+st+'"><td class="em" title="'+esc(x.email||'')+'">'+esc(x.email||'(이메일 없음)')+(self?'<span class="wc-self">나</span>':'')+'</td>'+
+          '<td class="st">'+(ST_LAB[st]||st)+'</td><td>'+ymd(x.created_at)+'</td><td>'+(last?when(last):'-')+'</td>'+
+          '<td class="tm" title="'+esc(teams)+'">'+(teams?esc(teams):'-')+'</td><td class="n">'+(x.deck_count||0)+'</td><td class="ac">'+acts+'</td></tr>';
+      }).join('')+'</tbody></table></div></section>';
+  }
+  function tlHTML(){
+    var A=C.adm, T=A.tl;
+    var h='<section class="wc-sec"><h4>팀 자료 열람 <span class="wc-h4s">읽기 전용</span></h4>'+
+      '<p class="wc-note">모든 팀의 덱을 열어보거나 내 덱으로 복사할 수 있어요. 고치거나 지울 수는 없어요. 동료의 개인 덱 내용은 여기서도 보이지 않아요.</p>';
+    if(A.old) return h+'<p class="wc-empty">서버의 관리자 기능을 업데이트해야 볼 수 있어요.</p></section>';
+    if(T===null) return h+'<p class="wc-load">불러오는 중…</p></section>';
+    if(!T.length) return h+'<p class="wc-empty">아직 만들어진 팀이 없어요.</p></section>';
+    h+='<div class="wc-row"><label class="wc-vh" for="wcTsel">팀 선택</label><select id="wcTsel" class="wc-sel" name="adm-tsel">'+T.map(function(t){
+      return '<option value="'+esc(t.id)+'"'+(t.id===A.tsel?' selected':'')+'>'+esc(t.name)+' · 멤버 '+(t.member_count||0)+'명 · 덱 '+(t.deck_count||0)+'개 · '+ymd(t.created_at)+'</option>'; }).join('')+'</select></div>';
+    var D=A.tdecks;
+    if(D===null) return h+'<p class="wc-load">불러오는 중…</p></section>';
+    if(!D.length) return h+'<p class="wc-empty">이 팀에는 아직 덱이 없어요.</p></section>';
+    return h+'<ul class="wc-list">'+D.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없는 덱')+'</b><span>'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(nick(x.updated_by)):'')+'</span></div>'+
+      '<button type="button" data-av="'+esc(x.id)+'">열어보기</button><button type="button" data-ac="'+esc(x.id)+'">내 덱으로 복사</button></li>'; }).join('')+'</ul></section>';
+  }
+  function admAppr(on){
+    var A=C.adm;
+    if(!confirm(on?'신규 가입 승인제를 켤까요? 지금부터 가입하는 계정은 관리자가 승인해야 쓸 수 있어요. 기존 회원은 그대로예요.':'신규 가입 승인제를 끌까요? 지금부터 가입하는 계정은 바로 쓸 수 있어요. 이미 승인 대기 중인 계정은 따로 승인해 주세요.')){ render(); return; }
+    A.busy=true; admMsg('저장 중…','help');
+    adm('signup_approval_set',{on:on}).then(function(j){
+      A.busy=false;
+      if(j.ok){ A.appr=on; return admMsg(on?'신규 가입 승인제를 켰어요.':'신규 가입 승인제를 껐어요.','ok'); }
+      if(admOld(j)) return admMsg('서버의 관리자 기능을 업데이트해야 쓸 수 있어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admMemStatus(v){
+    var A=C.adm, p=v.split('|'), uid=p[0], st=p[1];
+    var x=(A.mem||[]).filter(function(m){ return m.user_id===uid; })[0]; if(!x) return;
+    var em=x.email||'이 회원';
+    var q=st==='suspended'?(em+' 계정을 이용 정지할까요? 클라우드 저장과 팀 자료를 쓸 수 없게 돼요. 나중에 정지 해제할 수 있어요.')
+      :(x.status==='pending'?(em+' 계정을 승인할까요?'):(em+' 계정의 이용 정지를 풀까요?'));
+    if(!confirm(q)) return;
+    A.busy=true;
+    adm('member_status',{user_id:uid,status:st}).then(function(j){
+      A.busy=false;
+      if(j.ok){ var was=x.status; x.status=st; return admMsg(st==='suspended'?em+' 계정을 이용 정지했어요.':(was==='pending'?em+' 계정을 승인했어요.':em+' 계정의 정지를 풀었어요.'),'ok'); }
+      if(j.error==='self') return admMsg('내 계정은 바꿀 수 없어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admMemSignout(uid){
+    var A=C.adm, x=(A.mem||[]).filter(function(m){ return m.user_id===uid; })[0]; if(!x) return;
+    if(!confirm((x.email||'이 회원')+' 계정을 모든 기기에서 로그아웃시킬까요? 다시 로그인하면 계속 쓸 수 있어요.')) return;
+    A.busy=true;
+    adm('member_signout',{user_id:uid}).then(function(j){
+      A.busy=false;
+      if(j.ok) return admMsg((x.email||'회원')+' 계정을 로그아웃시켰어요. 열려 있는 화면은 몇 분 안에 로그아웃돼요.','ok');
+      if(j.error==='self') return admMsg('내 계정은 로그아웃시킬 수 없어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admPeek(id){
+    var x=(C.adm.tdecks||[]).filter(function(d){ return d.id===id; })[0];
+    if(!confirm('「'+((x&&x.title)||'팀 덱')+'」을 열어볼까요? 지금 화면의 덱이 바뀌어요. 열어본 덱은 고쳐도 저장되지 않아요. (⌘/Ctrl+Z로 되돌릴 수 있어요)')) return;
+    adm('team_deck_read',{id:id}).then(function(j){
+      var it=j.item; if(!it){ return admMsg(admErr(j),'err'); }
+      detach(); W.load(it.payload||{}); C.peek={id:id,title:it.title}; close();
+      W.setCloud({cls:'new',lab:'<span class="lg">열어보기 · 저장 안 됨</span><span class="sh">열어보기</span>',tip:'관리자 열어보기 중이에요. 고쳐도 저장되지 않아요.'});
+      showBar('팀 덱 「'+(it.title||'')+'」을 열어보는 중이에요. 고쳐도 저장되지 않아요.','내 덱으로 복사',function(){
+        toMine(it.title,it.slide_count,it.payload).then(function(d){ toast('「'+d.title+'」을 내 덱으로 복사했어요. [내 덱]에서 열 수 있어요.',3200); }).catch(function(){ toast('복사하지 못했어요.',2400); });
+      });
+    });
+  }
+  function admCopy(id){
+    C.adm.busy=true;
+    adm('team_deck_read',{id:id}).then(function(j){
+      var it=j.item; if(!it){ C.adm.busy=false; return admMsg(admErr(j),'err'); }
+      return toMine(it.title,it.slide_count,it.payload).then(function(d){ C.adm.busy=false; admMsg('「'+d.title+'」을 내 덱으로 복사했어요.','ok'); });
+    }).catch(function(){ C.adm.busy=false; admMsg('복사하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err'); });
+  }
+
   /* ── 상단 공지 (모든 사용자, 로그인 없이도) ── */
   var noticeEl=null;
   function showNotice(v,force){
@@ -10716,12 +11145,17 @@ html.pm .wc-notice{display:none}
     if(an==='adm-ttitle'){ C.adm.ttitle=e.target.value; return; }
     if(an==='adm-tcat'){ C.adm.tcat=e.target.value; return; }
     if(an==='adm-ntext'){ C.adm.ntext=e.target.value; return; }
+    if(an==='sq-name'){ C.sq.name=e.target.value; return; }
+    if(an==='sq-code'){ C.sq.code=e.target.value; return; }
     if(e.target.name==='email'){ C.draftEmail=e.target.value; }
     if(C.msgKind==='err'){ setMsg('',''); }
   }
   function onChange(e){
     e.stopPropagation();
     if(e.target&&e.target.name==='adm-non'){ C.adm.non=!!e.target.checked; return; }
+    if(e.target&&e.target.name==='adm-appr'){ admAppr(!!e.target.checked); return; }
+    if(e.target&&e.target.name==='sq-sel'){ C.sq.sel=e.target.value; C.sq.decks=null; C.sq.msg=''; render(); sqDecks(); return; }
+    if(e.target&&e.target.name==='adm-tsel'){ C.adm.tsel=e.target.value; C.adm.tdecks=null; render(); admTeamDecks(); return; }
     if(e.target&&e.target.id==='wcRem'){
       C.remember=!!e.target.checked;
       setRemember(C.remember);
@@ -10733,6 +11167,8 @@ html.pm .wc-notice{display:none}
   function onSubmit(e){
     e.preventDefault();
     if(e.target.closest&&e.target.closest('.wc-admf')){ if(!C.adm.busy) admVerify(); return; }
+    var sqf=e.target.closest&&e.target.closest('.wc-sqf');
+    if(sqf){ if(!C.sq.busy){ if(sqf.getAttribute('data-f')==='new') sqCreate(); else sqJoin(); } return; }
     if(C.busy) return;
     var f=e.target.closest('.wc-auth'); if(!f) return;
     var mode=f.getAttribute('data-mode')||'login';
@@ -10862,7 +11298,15 @@ html.pm .wc-notice{display:none}
 
     var a=t.getAttribute('data-wc');
     if(a==='x') return close();
-    if(a==='tab-mine'||a==='tab-team'||a==='tab-admin'){ C.tab=a.slice(4); C.adm.msg=''; render(); return; }
+    if(a==='tab-mine'||a==='tab-team'||a==='tab-admin'||a==='tab-squad'){ C.tab=a.slice(4); C.adm.msg=''; if(a==='tab-squad'){ C.sq.teams=null; C.sq.msg=''; } if(a==='tab-admin'&&C.trusted) admLoad2(); if(a==='tab-mine') fetchList().then(render,function(){}); render(); return; }
+    if(a==='recheck'){ checkProfile(true).then(function(){ if(C.status!=='active') toast(C.status==='pending'?'아직 승인 대기 중이에요.':'아직 이용 정지 상태예요.',2200); }); return; }
+    if(a==='sq-new'){ C.sq.form=C.sq.form==='new'?'':'new'; C.sq.msg=''; render(); var i1=C.modal.querySelector('#wcSqN'); if(i1) i1.focus(); return; }
+    if(a==='sq-join'){ C.sq.form=C.sq.form==='join'?'':'join'; C.sq.msg=''; render(); var i2=C.modal.querySelector('#wcSqC'); if(i2) i2.focus(); return; }
+    if(a==='sq-cancel'){ C.sq.form=''; C.sq.msg=''; render(); return; }
+    if(a==='sq-see'){ var tt=sqTeam(); C.sq.see=(tt&&C.sq.see!==tt.id)?tt.id:''; render(); return; }
+    if(a==='sq-copy') return sqCopyCode();
+    if(a==='sq-regen') return sqRegen();
+    if(a==='sq-up') return sqUpload();
     if(a==='adm-send') return admSend();
     if(a==='adm-pub') return admPublish('');
     if(a==='adm-notice') return admNotice();
@@ -10879,14 +11323,7 @@ html.pm .wc-notice{display:none}
       var e3=C.modal.querySelector('#wcE'); if(e3) C.draftEmail=e3.value.trim();
       C.view='reset'; C.msgText=''; C.msgKind=''; render(); return;
     }
-    if(a==='logout'){
-      detach();
-      C.sb.auth.signOut().then(function(){
-        clearKeysIn(localStorage); clearKeysIn(sessionStorage);
-        C.user=null; C.list=[]; C.view='login'; C.msgText=''; C.msgKind=''; C.admin=false; C.trusted=false; C.adminFor=''; C.adm.tpl=null; C.adm.stats=null; C.adm.msg=''; C.team.loaded=false; paintBtn(); render();
-      });
-      return;
-    }
+    if(a==='logout'){ doLogout(''); return; }
     if(a==='savecur') return saveCurrentNew();
     if(a==='newdeck'){ close(); if(W.hooks.openStart) W.hooks.openStart(); return; }
     var id;
@@ -10896,6 +11333,12 @@ html.pm .wc-notice{display:none}
     if((id=t.getAttribute('data-tc'))) return copyTeam(id);
     if((id=t.getAttribute('data-tu'))) return admPublish(id);
     if((id=t.getAttribute('data-tx'))) return admDelete(id);
+    if((id=t.getAttribute('data-so'))) return sqOpen(id);
+    if((id=t.getAttribute('data-sc'))) return sqCopyMine(id);
+    if((id=t.getAttribute('data-mst'))) return admMemStatus(id);
+    if((id=t.getAttribute('data-mso'))) return admMemSignout(id);
+    if((id=t.getAttribute('data-av'))) return admPeek(id);
+    if((id=t.getAttribute('data-ac'))) return admCopy(id);
   }
 
   /* ── 시작: 버튼 달기, 지난 세션이 있으면 SDK 불러오고 이어서 열기 안내 ── */
@@ -10907,6 +11350,10 @@ html.pm .wc-notice{display:none}
   if(configured&&(hasSession()||hasAuthUrl())) loadSdk().then(function(){
     var last=''; try{ last=localStorage.getItem('wsm-cloud-cur')||''; }catch(_){}
     if(!C.user||!last) return;
+    if(last.indexOf('t:')===0) return C.sb.from('team_decks').select('id,title,updated_at').eq('id',last.slice(2)).single().then(function(r){
+      if(r.error||!r.data||C.status!=='active') return;
+      showBar('지난번 팀 덱 「'+r.data.title+'」 · '+when(r.data.updated_at)+' 저장본','이어서 열기',function(){ sqOpen(r.data.id,true); });
+    });
     return C.sb.from('decks').select('id,title,updated_at').eq('id',last).single().then(function(r){
       if(r.error||!r.data) return;
       showBar('지난번 클라우드 덱 「'+r.data.title+'」 · '+when(r.data.updated_at)+' 저장본','이어서 열기',function(){ C.list=[r.data]; openDeck(r.data.id,true); });
