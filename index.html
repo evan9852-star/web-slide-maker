@@ -1353,6 +1353,21 @@ h1.close-h{font-size:calc(64px*var(--fs,1));font-weight:800;line-height:1.14;let
 .ba-wrap{max-width:900px!important;margin-top:22px!important}
 .ba-hd,.ba-row{grid-template-columns:1.6fr 1fr 1fr!important;gap:28px!important}
 </style>
+<style id="v65-export">
+/* 내보내기 메뉴 내 발표용/배포용 선택 */
+.exmenu .ex-mwrap{padding:6px 6px 8px;border-bottom:1px solid var(--n200);margin-bottom:4px}
+.exmenu .ex-mlbl{font-size:11px;font-weight:700;color:var(--n500);margin:0 0 6px 2px}
+.exmenu .ex-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--n050);padding:3px;border-radius:6px;border:1px solid var(--n200)}
+.exmenu .ex-mode button{margin:0;padding:6px 8px;text-align:center;font-size:12.5px;font-weight:700;border-radius:4px;background:transparent;color:var(--n600)}
+.exmenu .ex-mode button[aria-pressed="true"]{background:var(--navy);color:#fff}
+/* PDF / 인쇄 시 양옆 날개(썸네일·인스펙터·설정·손잡이) 즉시 접기 */
+html.v65-printing .thumbs,html.v65-printing .insp,html.v65-printing .th-grip,html.v65-printing .ip-grip,
+html.v65-printing .sp,html.v65-printing .sp-grip,html.v65-printing .topbar,html.v65-printing .docbar,
+html.v65-printing .toolbar,html.v65-printing .ins,html.v65-printing .exmenu{display:none!important}
+html.v65-printing body,html.v65-printing .deck,html.v65-printing #deck,html.v65-printing .slide{
+  margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;left:0!important
+}
+</style>
 <style id="v44-ui">
 :root{--ui-font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 .toolbar,.sp,.ins,.gal-pop,.cm-back,.blk-tools,.blk-frame,.toast,.peek,.pp,.pm-exit,.navdots,.docbar,.thumbs,.insp,.exmenu,.imp-m,.deck-menu,.calc-m,.aud-m{font-family:var(--ui-font)}
@@ -3869,7 +3884,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   var FIELDS=[
     ['고객 · 자료 정보',[['client.name','고객명 (선택)','text'],['client.age','연령 (선택)','text'],['client.goal','목표 · 메모 (선택)','text'],['client.studyLabel','대외 표기명 (기본: 재테크 스터디)','text']]],
     ['담당자',[['planner.branch','소속 (기본: 미래에셋금융서비스)','text'],['planner.name','이름 · 직함 (기본: 정재운 매니저)','text'],['planner.phone','연락처 (선택)','text'],['planner.date','기준일','text']]],
-    ['표시 · 모드',[['display.title','자료 제목 (브라우저 탭 · 저장 파일 이름)','text'],['display.mode','문서 용도 (발표용 / 배포용)','select','present|handout'],['display.ratio','화면 비율','select','16:9|4:3'],['display.fontScale','글자 크기','range'],
+    ['표시 · 모드',[['display.title','자료 제목 (브라우저 탭 · 저장 파일 이름)','text'],['display.ratio','화면 비율','select','16:9|4:3'],['display.fontScale','글자 크기','range'],
       ['display.fontHead','제목 글꼴','font'],['display.fontBody','본문 글꼴','font'],['@fontfile'],['display.brand','하단 소속 표기','text'],['display.brandAll','모든 장에 하단 소속 표시 (끄면 표지·마무리만)','check'],
       ['display.primary','주색 (네이비)','color'],['display.accent','강조색 · 면 (오렌지)','color'],
       ['display.accentInk','강조색 · 글자 (흰 배경 위)','color'],['display.motion','등장 애니메이션','check']]],
@@ -4271,7 +4286,6 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     docbar=document.createElement('div'); docbar.className='docbar'; docbar.setAttribute('data-gen','');
     docbar.innerHTML='<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><button type="button" class="db-st" aria-live="polite"></button>'+
       '<button type="button" data-d="preset" title="OT 덱 · 빈 덱 전환">덱 선택 ▾</button>'+
-      '<span class="mode-pill" role="group" aria-label="문서 용도"><button type="button" data-m="present" aria-pressed="true" title="발표용 (큰 글자 · 상담 화면)">발표용</button><button type="button" data-m="handout" aria-pressed="false" title="배포용 (상세 메모 · PDF 전달)">배포용</button></span>'+
       '<button type="button" data-d="open" title="내 컴퓨터의 작업본 열기"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button><button type="button" data-d="save" title="작업본 저장 (⌘/Ctrl+S)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.25v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V11.5"/></svg><span>저장</span></button>';
     body.appendChild(docbar);
     var tbar=document.createElement('div'); tbar.className='topbar'; tbar.setAttribute('data-gen',''); body.insertBefore(tbar,body.firstChild);
@@ -4596,15 +4610,33 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   /* 내보내기 ▾ : 완성본 파일(HTML) · PDF / 인쇄, 작업 파일 저장은 왼쪽 위 [저장] 한 곳 */
   var exMenu=null;
   function closeEx(){ if(exMenu){ exMenu.parentNode.removeChild(exMenu); exMenu=null; } var b=document.getElementById('bExport'); if(b) b.setAttribute('aria-expanded','false'); }
+  var exMode='present';
   function openEx(btn){
     if(exMenu) return closeEx();
     exMenu=document.createElement('div'); exMenu.className='exmenu'; exMenu.setAttribute('data-gen',''); exMenu.setAttribute('role','menu');
-    exMenu.innerHTML='<button type="button" role="menuitem" data-x="final">완성본 파일 (HTML)<small>보여주기용 · 편집 도구 없이 발표 · PDF만</small></button>'+
-      '<button type="button" role="menuitem" data-x="pdf">PDF / 인쇄<small>인쇄 창에서 \'PDF로 저장\'을 고르세요</small></button>';
+    exMenu.innerHTML='<div class="ex-mwrap"><p class="ex-mlbl">내보내기 용도</p><div class="ex-mode" role="group" aria-label="내보내기 용도">'+
+      '<button type="button" data-em="present" aria-pressed="'+(exMode==='present'?'true':'false')+'">발표용</button>'+
+      '<button type="button" data-em="handout" aria-pressed="'+(exMode==='handout'?'true':'false')+'">배포용</button>'+
+      '</div></div>'+
+      '<button type="button" role="menuitem" data-x="final">완성본 파일 (HTML)<small>선택한 용도로 저장 · 편집 도구 없음</small></button>'+
+      '<button type="button" role="menuitem" data-x="pdf">PDF / 인쇄<small>양쪽 패널 자동 접힘 · PDF로 저장</small></button>';
     body.appendChild(exMenu); btn.setAttribute('aria-expanded','true');
     var r=btn.getBoundingClientRect(); exMenu.style.top=(r.bottom+6)+'px'; exMenu.style.left=Math.max(8,Math.min(innerWidth-exMenu.offsetWidth-8,r.right-exMenu.offsetWidth))+'px';
-    exMenu.addEventListener('click',function(e){ var b=e.target.closest('[data-x]'); if(!b) return; var x=b.getAttribute('data-x'); closeEx();
-      if(x==='final') saveHTML(true); else document.getElementById('bPrint').click(); });
+    exMenu.addEventListener('click',function(e){
+      var mb=e.target.closest('[data-em]');
+      if(mb){
+        exMode=mb.getAttribute('data-em');
+        [].forEach.call(exMenu.querySelectorAll('[data-em]'),function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-em')===exMode?'true':'false'); });
+        return;
+      }
+      var b=e.target.closest('[data-x]'); if(!b) return; var x=b.getAttribute('data-x'); closeEx();
+      if(x==='final'){
+        var prev=CFG.display.mode; CFG.display.mode=exMode; refresh();
+        Promise.resolve(saveHTML(true)).finally(function(){ CFG.display.mode=prev; refresh(); });
+      } else {
+        doPrint(exMode);
+      }
+    });
   }
   document.addEventListener('mousedown',function(e){ if(exMenu&&!exMenu.contains(e.target)&&e.target.id!=='bExport') closeEx(); },true);
   addEventListener('keydown',function(e){ if(e.key==='Escape'&&exMenu) closeEx(); });
@@ -4641,7 +4673,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       '<li><b>스마트 붙여넣기</b>: AI 결과·엑셀 표·카톡 시황·메모 전체를 한 칸에 붙여넣으면 형식을 자동 판별해 분할·시각화하고, 생성 전 장별 카드에서 선택·제목 수정 후 반영합니다.</li>'+
       '<li><b>상담 즉석 검산기 ([계산기])</b>: 적립 복리(세전·세후), 연금저축·IRP 세액공제, 세제적격·비적격 구조 비교, 보험료 차액을 즉시 검산해 표나 요약 블록으로 삽입합니다.</li>'+
       '<li><b>덱 품질 점검 ([점검])</b>: 디자인 가이드와 금융 실무 기준(넘침, 1장 1블록, 표·목록 한도, 유의사항 선고지, 출처 누락)을 자동 점검하고 바로 수정합니다.</li>'+
-      '<li><b>발표용 / 배포용 전환</b>: 상단 모드 스위치나 [설정 > 표시]에서 발표용(큰 글자)과 배포용(PDF·상세 메모)을 전환합니다.</li></ul></details>'+
+      '<li><b>발표용 / 배포용 내보내기</b>: 오른쪽 위 [내보내기 ▾]에서 발표용(큰 글자)과 배포용(상세 메모)을 골라 HTML이나 PDF로 저장합니다.</li></ul></details>'+
       '<details open><summary>작업 화면 구성</summary><ul><li>열면 바로 <b>편집 화면</b>이에요. 왼쪽 = <b>슬라이드 목록</b>(눌러서 이동 · 끌어서 순서 · 복제 · 숨기기), 가운데 = 슬라이드, 오른쪽 = <b>선택한 것의 편집 도구</b>.</li>'+
       '<li>오른쪽 도구는 선택에 따라 바뀌어요: 아무것도 안 고르면 <b>이 장</b>(레이아웃 바꾸기 · 배경 · 진행 단계 · 발표자 노트 · 보관함), 글자를 드래그하면 <b>글자</b>, 블록을 누르면 <b>표 · 차트 · 사진</b> 도구.</li>'+
       '<li>왼쪽 위: 자료 제목 · <b>저장 상태</b>(✓ 저장됨 / ● 저장하지 않은 변경) · 열기 · 저장. 오른쪽 위 <b>▶ 발표 시작</b>.</li>'+
@@ -9239,9 +9271,43 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   on('bAudit',openAudit);
   on('bSet',function(){ toggleSp(); });
   on('bEdit',function(){ toggleEdit(); });
-  on('bPm',startPm);
+  on('bPm',function(){ if(CFG.display.mode!=='present'){ CFG.display.mode='present'; refresh(); } startPm(); });
   on('bPmExit',endPm);
-  on('bPrint',function(){ if(pm) endPm(); try{ if(edit){ selectBlk(null); hideFmt(); closePops(); } }catch(_){} slides.forEach(function(s){ s.classList.add('in'); }); setTimeout(function(){ window.print(); },140); });
+  function doPrint(modeOverride){
+    if(pm) endPm();
+    try{ if(edit){ selectBlk(null); hideFmt(); closePops(); } }catch(_){}
+    var prevMode=CFG.display.mode;
+    var wasThOff=root.classList.contains('th-off');
+    var wasIpOff=root.classList.contains('ip-off');
+    var wasSpOpen=root.classList.contains('sp-open');
+    var prevThw=root.style.getPropertyValue('--thw');
+    var prevIpw=root.style.getPropertyValue('--ipw');
+    if(modeOverride && CFG.display.mode!==modeOverride){ CFG.display.mode=modeOverride; refresh(); }
+    root.classList.add('th-off','ip-off','v65-printing');
+    root.classList.remove('sp-open');
+    root.style.setProperty('--thw','0px');
+    root.style.setProperty('--ipw','0px');
+    try{ fitDoc(); }catch(_){}
+    slides.forEach(function(s){ s.classList.add('in'); });
+    var restored=false;
+    function restoreAfterPrint(){
+      if(restored) return; restored=true;
+      root.classList.remove('v65-printing');
+      root.classList.toggle('th-off',wasThOff);
+      root.classList.toggle('ip-off',wasIpOff);
+      root.classList.toggle('sp-open',wasSpOpen);
+      if(prevThw) root.style.setProperty('--thw',prevThw); else root.style.removeProperty('--thw');
+      if(prevIpw) root.style.setProperty('--ipw',prevIpw); else root.style.removeProperty('--ipw');
+      if(CFG.display.mode!==prevMode){ CFG.display.mode=prevMode; refresh(); }
+      try{ fitDoc(); }catch(_){}
+    }
+    window.addEventListener('afterprint',restoreAfterPrint,{once:true});
+    setTimeout(function(){
+      window.print();
+      setTimeout(restoreAfterPrint,800);
+    },180);
+  }
+  on('bPrint',function(){ doPrint(); });
   on('bSave',function(){ saveHTML(true); });
 
   refresh(); initTool();
