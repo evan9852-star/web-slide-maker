@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>웹 슬라이드 메이커</title>
 <meta name="color-scheme" content="only light">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E2A47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="슬라이드메이커">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
 <!-- ============================================================
   ① 설정값: 화면 오른쪽 위 [설정] 버튼으로 바꾸는 게 가장 쉽습니다.
@@ -4329,7 +4337,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.wc-tops,.pw-inst,.pw-maint,link[rel=manifest],link[rel=apple-touch-icon],link[href="icons/icon-192.png"],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -10244,6 +10252,39 @@ html.pm .wc-notice{display:none}
 @media print{.rt-lay,.rt-who,.rt-th{display:none!important}}
 .wc-tbl td.em .wc-dn{display:block;color:var(--n900)}
 .wc-tbl td.em .wc-dn+.wc-em{display:block;font-size:12.5px;font-weight:400;color:var(--n500)}
+
+/* v77 PWA 안내 · 업데이트 · 점검 */
+.wc-tops{position:fixed;left:0;right:0;top:var(--hdr,52px);z-index:93;display:flex;flex-direction:column}
+.wc-tops:empty{display:none}
+.wc-tops .wc-notice{position:static}
+.pw-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pw-ic-s{width:16px;height:16px;vertical-align:-3px;margin:0 2px}
+.pw-bar,.pw-inst{display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;min-height:40px;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;font-size:13.5px;line-height:1.45}
+.pw-bar p,.pw-inst p{margin:0;flex:1;min-width:0;padding:8px 0;word-break:keep-all}
+.pw-upd{background:#0E2A47;color:#fff;border-bottom:1px solid #0E2A47}
+.pw-mbar{background:#FFF4E8;color:#7A3D06;border-bottom:1px solid #F3D3B0}
+.pw-inst{position:fixed;left:0;right:0;bottom:0;z-index:92;background:#0E2A47;color:#fff;border-top:1px solid #0E2A47}
+.pw-go{flex:none;height:30px;padding:0 14px;border:0;border-radius:6px;background:#F58220;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.pw-go:hover{background:#E0741A}
+.pw-go:disabled{opacity:.7;cursor:default}
+.pw-x{flex:none;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:none;color:#fff;font:inherit;cursor:pointer}
+.pw-x:hover{background:rgba(255,255,255,.1)}
+.pw-xx{flex:none;width:32px;height:32px;border:0;border-radius:6px;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+.pw-xx:hover{background:rgba(255,255,255,.12)}
+.pw-lk{flex:none;height:30px;padding:0 10px;border:1px solid #E9B98A;border-radius:6px;background:#fff;color:#7A3D06;font:inherit;font-weight:600;cursor:pointer}
+html.pw-inst-on .toast{bottom:64px}
+.pw-maint{position:fixed;inset:0;z-index:108;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(246,247,249,.97);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif}
+.pw-mc{width:min(440px,100%);background:#fff;border:1px solid #DDE2E8;border-radius:12px;padding:28px 28px 24px;color:#0E2A47}
+.pw-mc .pw-ic{width:28px;height:28px;color:#F58220}
+.pw-mc h3{margin:14px 0 8px;font-size:20px;line-height:1.3;letter-spacing:-.01em}
+.pw-mt{margin:0 0 10px;font-size:15px;line-height:1.6;word-break:keep-all;white-space:pre-wrap}
+.pw-mn{margin:0 0 20px;font-size:13px;line-height:1.6;color:#55606E;word-break:keep-all}
+.pw-mr{display:flex;align-items:center;gap:12px}
+.pw-mr .pw-go{height:40px;padding:0 18px;font-size:14px}
+.pw-ms{font-size:12.5px;color:#55606E;flex:1}
+.pw-adm{flex:none;height:32px;padding:0 8px;border:0;background:none;color:#8A94A3;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+html.pm .pw-inst,html.pm .wc-tops{display:none!important}
+@media print{.wc-tops,.pw-inst,.pw-maint,.pw-bar{display:none!important}}
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
@@ -10252,7 +10293,7 @@ html.pm .wc-notice{display:none}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v76', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v77', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10377,6 +10418,7 @@ html.pm .wc-notice{display:none}
   function sched(){ if(!C.cur||!C.user||C.status!=='active'||C.conflict) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
   function save(){
     if(!C.cur||!C.user||!C.sb||C.status!=='active'||C.conflict) return Promise.resolve();
+    if(maintBlock()) return Promise.resolve();
     if(C.cur.team) return saveTeam();
     if(C.lock){ C.again=true; return Promise.resolve(); }
     clearTimeout(C.t); C.lock=true; badge('saving');
@@ -10717,7 +10759,7 @@ html.pm .wc-notice{display:none}
   function admWhoami(){
     adm('whoami').then(function(j){
       var was=C.admin;
-      C.admin=!!j.admin; C.trusted=!!(j.admin&&j.trusted);
+      C.admin=!!j.admin; C.trusted=!!(j.admin&&j.trusted); C.admChecked=true; paintMaint();
       if(C.admin&&!C.trusted&&devTok()) setDevTok('');
       if(C.admin&&C.trusted) admLoad();
       if(C.modal&&(was!==C.admin||C.tab==='admin')) render();
@@ -10757,6 +10799,7 @@ html.pm .wc-notice{display:none}
           '<ul class="wc-list">'+tpl.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없음')+'</b><span>'+esc(x.category||'공용')+' · '+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</span></div>'+
             '<button type="button" data-tu="'+esc(x.id)+'">현재 덱으로 바꾸기</button><button type="button" class="del" data-tx="'+esc(x.id)+'">삭제</button></li>'; }).join('')+'</ul>'))+
       '</section>'+
+      admUpdHTML()+
       '<section class="wc-sec"><h4>상단 공지</h4>'+
         '<p class="wc-note">켜 두면 모든 사용자 화면 맨 위에 한 줄로 보여요. 사용자는 ×로 닫을 수 있어요.</p>'+
         '<div class="wc-row"><input class="wc-in" name="adm-ntext" maxlength="200" placeholder="공지 문구 (200자까지)" value="'+esc(ntext)+'" aria-label="공지 문구">'+
@@ -10798,7 +10841,7 @@ html.pm .wc-notice{display:none}
     var ua=navigator.userAgent||'', label=/iPad/.test(ua)?'iPad':(/iPhone/.test(ua)?'iPhone':(/Android/.test(ua)?'Android':(/Mac/.test(ua)?'Mac':(/Windows/.test(ua)?'Windows':'기기'))));
     adm('otp_verify',{code:code,label:label}).then(function(j){
       admBusy(false);
-      if(j.ok&&j.device_token){ setDevTok(j.device_token); C.trusted=true; C.adm.code=''; C.adm.cdUntil=0; admMsg('인증됐어요. 이 기기는 90일 동안 다시 묻지 않아요.','ok'); admLoad(); return; }
+      if(j.ok&&j.device_token){ setDevTok(j.device_token); C.trusted=true; C.admChecked=true; paintMaint(); C.adm.code=''; C.adm.cdUntil=0; admMsg('인증됐어요. 이 기기는 90일 동안 다시 묻지 않아요.','ok'); admLoad(); return; }
       if(j.error==='wrong') return admMsg('코드가 맞지 않아요. '+j.left+'번 더 틀리면 15분 동안 잠겨요.','err');
       if(j.error==='expired') return admMsg('코드가 만료됐거나 이미 쓴 코드예요. 새 코드를 받아 주세요.','err');
       if(j.error==='locked') return admMsg('5번 틀려서 '+hm(j.until)+'까지 잠겼어요.','err');
@@ -11401,7 +11444,7 @@ html.pm .wc-notice{display:none}
     noticeEl=document.createElement('div'); noticeEl.className='wc-notice'; noticeEl.setAttribute('data-gen',''); noticeEl.setAttribute('role','status');
     noticeEl.innerHTML='<p>'+esc(t)+'</p><button type="button" aria-label="공지 닫기">×</button>';
     noticeEl.querySelector('button').addEventListener('click',function(){ try{ sessionStorage.setItem('wsm-notice-x',t); }catch(_){} if(noticeEl&&noticeEl.parentNode) noticeEl.parentNode.removeChild(noticeEl); noticeEl=null; });
-    document.body.appendChild(noticeEl);
+    topsEl().appendChild(noticeEl);
   }
   function loadNotice(){
     if(!configured||!window.fetch) return;
@@ -11437,6 +11480,8 @@ html.pm .wc-notice{display:none}
     if(an==='adm-ttitle'){ C.adm.ttitle=e.target.value; return; }
     if(an==='adm-tcat'){ C.adm.tcat=e.target.value; return; }
     if(an==='adm-ntext'){ C.adm.ntext=e.target.value; return; }
+    if(an==='adm-unote'){ C.adm.unote=e.target.value; return; }
+    if(an==='adm-mtext'){ C.adm.mtext=e.target.value; return; }
     if(an==='sq-name'){ C.sq.name=e.target.value; return; }
     if(an==='sq-code'){ var cv=e.target.value, cu=cv.replace(/\s+/g,'').toUpperCase(); if(cu!==cv){ var cp=e.target.selectionStart; e.target.value=cu; try{ var d=cv.length-cu.length; e.target.setSelectionRange(Math.max(0,cp-d),Math.max(0,cp-d)); }catch(_){} } C.sq.code=cu; return; }
     if(e.target.name==='email'){ C.draftEmail=e.target.value; }
@@ -11447,6 +11492,7 @@ html.pm .wc-notice{display:none}
   function onChange(e){
     e.stopPropagation();
     if(e.target&&e.target.name==='adm-non'){ C.adm.non=!!e.target.checked; return; }
+    if(e.target&&e.target.name==='adm-mon'){ C.adm.mon=!!e.target.checked; return; }
     if(e.target&&e.target.name==='adm-appr'){ admAppr(!!e.target.checked); return; }
     if(e.target&&e.target.name==='sq-sel'){ C.sq.sel=e.target.value; C.sq.decks=null; C.sq.msg=''; render(); sqDecks(); return; }
     if(e.target&&e.target.name==='adm-tsel'){ C.adm.tsel=e.target.value; C.adm.tdecks=null; render(); admTeamDecks(); return; }
@@ -11608,6 +11654,8 @@ html.pm .wc-notice{display:none}
     if(a==='adm-send') return admSend();
     if(a==='adm-pub') return admPublish('');
     if(a==='adm-notice') return admNotice();
+    if(a==='adm-bump') return admBump();
+    if(a==='adm-maint') return admMaint();
     if(a==='adm-revoke') return admRevoke();
     if(a==='go-signup'){
       var e1=C.modal.querySelector('#wcE'); if(e1) C.draftEmail=e1.value.trim();
@@ -11639,10 +11687,201 @@ html.pm .wc-notice{display:none}
     if((id=t.getAttribute('data-ac'))) return admCopy(id);
   }
 
+
+  /* ══ v77 앱(PWA) · 설치 안내 · 업데이트 알림 · 긴급 점검 (완성본에서는 이 스크립트 전체가 빠짐) ══ */
+  var PW={tops:null,inst:null,upd:null,mbar:null,mov:null,bip:null,ver:null,note:'',maint:null,timer:0,busy:false,polledAt:0};
+  var INST_KEY='wsm-install-x', VER_KEY='wsm-app-ver';
+  function standalone(){ try{ return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true; }catch(_){ return false; } }
+  function onSite(){ return location.protocol==='https:'&&/\/web-slide-maker\//.test(location.pathname); }
+  function topsEl(){
+    if(PW.tops&&PW.tops.parentNode) return PW.tops;
+    PW.tops=document.createElement('div'); PW.tops.className='wc-tops'; PW.tops.setAttribute('data-gen','');
+    document.body.appendChild(PW.tops); return PW.tops;
+  }
+  var IC_APP='<svg class="pw-ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="3.75" width="14.5" height="9.5" rx="1.5"/><path d="M10 13.25v3M6.5 16.25h7"/></svg>';
+  var IC_SHARE='<svg class="pw-ic pw-ic-s" viewBox="0 0 20 20" aria-label="공유 버튼"><path d="M6.5 8H5.25A1.25 1.25 0 0 0 4 9.25v7.5A1.25 1.25 0 0 0 5.25 18h9.5A1.25 1.25 0 0 0 16 16.75v-7.5A1.25 1.25 0 0 0 14.75 8H13.5M10 12.5V2.5M7 5.25 10 2.25l3 3"/></svg>';
+  var IC_NEW='<svg class="pw-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M15.75 3.25v3.5h-3.5"/></svg>';
+  var IC_TOOL='<svg class="pw-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.75 17a1.6 1.6 0 0 0 2.25 2.25l5.6-5.55a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.1-.4-.4-2.1z"/></svg>';
+
+  /* ── 서비스 워커 (사이트에서만, 완성본·내려받은 파일에서는 등록 안 함) ── */
+  if(onSite()&&'serviceWorker' in navigator){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+  }
+
+  /* ── 설치 안내 바 (앱으로 실행 중이면 절대 안 띄움, 닫으면 24시간 숨김) ── */
+  function instHidden(){ try{ var t=+localStorage.getItem(INST_KEY)||0; return Date.now()-t<86400000; }catch(_){ return false; } }
+  function platform(){
+    var ua=navigator.userAgent||'';
+    var ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+    if(ios) return 'ios';
+    if(/Macintosh/.test(ua)&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua)) return 'macsafari';
+    return 'other';
+  }
+  function showInstall(){
+    if(standalone()||instHidden()||!onSite()) return hideInstall();
+    var pf=platform(), msg='', btn='';
+    if(PW.bip){ msg='앱으로 설치하면 주소창 없이 더 넓게 쓸 수 있어요'; btn='<button type="button" class="pw-go" data-pw="install">앱 설치</button>'; }
+    else if(pf==='ios') msg='아이패드·아이폰 앱으로 쓰기: 공유 버튼('+IC_SHARE+') → ‘홈 화면에 추가’';
+    else if(pf==='macsafari') msg='맥 앱으로 쓰기: Safari 메뉴의 파일 → ‘Dock에 추가’';
+    else return hideInstall();
+    if(!PW.inst){ PW.inst=document.createElement('div'); PW.inst.className='pw-inst'; PW.inst.setAttribute('data-gen',''); PW.inst.setAttribute('role','region'); PW.inst.setAttribute('aria-label','앱 설치 안내'); document.body.appendChild(PW.inst); }
+    PW.inst.innerHTML=IC_APP+'<p>'+msg+'</p>'+btn+'<button type="button" class="pw-x" data-pw="inst-x">닫기</button>';
+    document.documentElement.classList.add('pw-inst-on');
+  }
+  function hideInstall(){ if(PW.inst&&PW.inst.parentNode) PW.inst.parentNode.removeChild(PW.inst); PW.inst=null; document.documentElement.classList.remove('pw-inst-on'); }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); PW.bip=e; showInstall(); });
+  window.addEventListener('appinstalled',function(){ PW.bip=null; hideInstall(); });
+  try{ window.matchMedia('(display-mode: standalone)').addEventListener('change',function(){ if(standalone()) hideInstall(); }); }catch(_){}
+
+  /* ── 서버 설정(app_config) 읽기: 업데이트 버전 + 점검 모드 ── */
+  function cfgFetch(){
+    if(!configured||!window.fetch) return Promise.resolve(null);
+    var tokP=(C.sb&&C.user)?C.sb.auth.getSession().then(function(r){ return r&&r.data&&r.data.session&&r.data.session.access_token; },function(){ return null; }):Promise.resolve(null);
+    return tokP.then(function(tok){
+      var h={apikey:SB_ANON_KEY}; if(tok) h.Authorization='Bearer '+tok;
+      return fetch(SB_URL+'/rest/v1/app_config?key=in.(app_version,maintenance)&select=key,value',{headers:h,cache:'no-store'});
+    }).then(function(r){ return r.ok?r.json():null; }).then(function(a){
+      if(!a||!a.length) return null; var m={}; a.forEach(function(x){ m[x.key]=x.value; }); return m;
+    }).catch(function(){ return null; });
+  }
+  function verOf(v){ if(v==null) return null; if(typeof v==='number'||typeof v==='string') return Number(v)||0; return Number(v.version!=null?v.version:(v.v!=null?v.v:0))||0; }
+  function poll(){
+    if(PW.busy) return; PW.busy=true;
+    cfgFetch().then(function(m){
+      PW.busy=false; PW.polledAt=Date.now(); if(!m) return;
+      if('maintenance' in m){ var mv=m.maintenance||{}; PW.maint={on:!!mv.on, text:String(mv.text||mv.message||'')}; paintMaint(); }
+      if('app_version' in m){ var av=m.app_version; PW.ver=verOf(av); PW.note=String((av&&av.note)||''); checkVer(); }
+    });
+  }
+  function localVer(){ try{ var v=localStorage.getItem(VER_KEY); return v===null?null:(Number(v)||0); }catch(_){ return null; } }
+  function setLocalVer(v){ try{ localStorage.setItem(VER_KEY,String(v)); }catch(_){} }
+  function checkVer(){
+    if(PW.ver==null) return;
+    var lv=localVer();
+    if(lv===null){ setLocalVer(PW.ver); return; }
+    if(PW.ver>lv) showUpd(); else hideUpd();
+  }
+  function showUpd(){
+    try{ if(sessionStorage.getItem('wsm-upd-x')===String(PW.ver)) return; }catch(_){}
+    if(!PW.upd){ PW.upd=document.createElement('div'); PW.upd.className='pw-bar pw-upd'; PW.upd.setAttribute('role','status'); topsEl().appendChild(PW.upd); }
+    PW.upd.innerHTML=IC_NEW+'<p>새 기능이 업데이트됐어요'+(PW.note?' · '+esc(PW.note):'')+'</p><button type="button" class="pw-go" data-pw="apply">지금 반영</button><button type="button" class="pw-xx" data-pw="upd-x" aria-label="닫기">×</button>';
+  }
+  function hideUpd(){ if(PW.upd&&PW.upd.parentNode) PW.upd.parentNode.removeChild(PW.upd); PW.upd=null; }
+  function applyUpdate(){
+    if(PW.ver!=null) setLocalVer(PW.ver);
+    var b=PW.upd&&PW.upd.querySelector('[data-pw="apply"]'); if(b){ b.disabled=true; b.textContent='반영 중…'; }
+    var go=function(){ location.reload(); };
+    var jobs=[];
+    try{ if(window.caches&&caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(_){}
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.update().catch(function(){}); })); })); }catch(_){}
+    var flush=(C.cur&&C.user)?save():Promise.resolve();
+    Promise.all(jobs.concat([Promise.resolve(flush).catch(function(){})])).then(go,go);
+    setTimeout(go,4000);
+  }
+
+  /* ── 긴급 점검: 일반 사용자는 화면을 막고 저장을 멈춤, 인증된 관리자 기기는 얇은 표시만 ── */
+  function adminPass(){ return !!devTok()&&(!C.user||!C.admChecked||(C.admin&&C.trusted)); }
+  function maintOn(){ return !!(PW.maint&&PW.maint.on); }
+  function maintBlock(){ return maintOn()&&!adminPass(); }
+  function paintMaint(){
+    var on=maintOn(), pass=on&&adminPass();
+    if(on&&pass){
+      if(!PW.mbar){ PW.mbar=document.createElement('div'); PW.mbar.className='pw-bar pw-mbar'; PW.mbar.setAttribute('role','status'); topsEl().insertBefore(PW.mbar,topsEl().firstChild); }
+      PW.mbar.innerHTML=IC_TOOL+'<p>점검 모드 켜짐 · 다른 사용자는 지금 편집할 수 없어요</p><button type="button" class="pw-lk" data-pw="maint-admin">관리자 탭에서 끄기</button>';
+    } else if(PW.mbar){ PW.mbar.parentNode&&PW.mbar.parentNode.removeChild(PW.mbar); PW.mbar=null; }
+    if(on&&!pass){
+      if(!PW.mov){
+        PW.mov=document.createElement('div'); PW.mov.className='pw-maint'; PW.mov.setAttribute('data-gen',''); PW.mov.setAttribute('role','alertdialog'); PW.mov.setAttribute('aria-modal','true'); PW.mov.setAttribute('aria-labelledby','pwMtT');
+        document.body.appendChild(PW.mov);
+        try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(_){}
+      }
+      PW.mov.innerHTML='<div class="pw-mc">'+IC_TOOL+'<h3 id="pwMtT">지금 점검 중이에요</h3>'+
+        '<p class="pw-mt">'+esc(PW.maint.text||'잠시 기능 점검을 하고 있어요. 조금 뒤 다시 확인해 주세요.')+'</p>'+
+        '<p class="pw-mn">점검 동안에는 편집과 클라우드 저장을 멈춰요. 지금까지 작업한 내용은 이 기기에 남아 있어요.</p>'+
+        '<div class="pw-mr"><button type="button" class="pw-go" data-pw="recheck">다시 확인</button><span class="pw-ms" aria-live="polite">'+(PW.polledAt?hm(PW.polledAt)+'에 확인함':'')+'</span>'+
+        '<button type="button" class="pw-adm" data-pw="adm-login">관리자</button></div></div>';
+      document.documentElement.classList.add('pw-maint-on');
+    } else {
+      if(PW.mov&&PW.mov.parentNode){ PW.mov.parentNode.removeChild(PW.mov); }
+      PW.mov=null; document.documentElement.classList.remove('pw-maint-on');
+    }
+  }
+  function recheck(){
+    var s=PW.mov&&PW.mov.querySelector('.pw-ms'); if(s) s.textContent='확인 중…';
+    cfgFetch().then(function(m){
+      PW.polledAt=Date.now();
+      var mv=m&&m.maintenance;
+      if(m&&(!mv||!mv.on)){ location.reload(); return; }
+      if(mv) PW.maint={on:!!mv.on, text:String(mv.text||mv.message||'')};
+      paintMaint();
+      var s2=PW.mov&&PW.mov.querySelector('.pw-ms'); if(s2) s2.textContent=hm(Date.now())+'에 확인함 · 아직 점검 중이에요';
+    });
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-pw]'); if(!b) return;
+    var a=b.getAttribute('data-pw');
+    if(a==='install'&&PW.bip){ var ev=PW.bip; PW.bip=null; ev.prompt(); (ev.userChoice||Promise.resolve({})).then(function(c){ if(c&&c.outcome==='accepted') hideInstall(); else showInstall(); }); return; }
+    if(a==='inst-x'){ try{ localStorage.setItem(INST_KEY,String(Date.now())); }catch(_){} hideInstall(); return; }
+    if(a==='apply') return applyUpdate();
+    if(a==='upd-x'){ try{ sessionStorage.setItem('wsm-upd-x',String(PW.ver)); }catch(_){} hideUpd(); return; }
+    if(a==='recheck') return recheck();
+    if(a==='maint-admin'||a==='adm-login'){ C.tab=C.user?'admin':C.tab; if(C.modal) render(); else open(); return; }
+  });
+  /* 점검 중 일반 사용자의 키 입력·붙여넣기 차단 (화면이 덮여 있어도 포커스가 남은 경우 대비) */
+  ['keydown','paste','drop','beforeinput'].forEach(function(t){
+    document.addEventListener(t,function(e){ if(maintBlock()&&!(e.target.closest&&e.target.closest('.pw-maint,.wc-back'))){ e.preventDefault(); e.stopPropagation(); } },true);
+  });
+  function pwStart(){
+    showInstall(); poll();
+    clearInterval(PW.timer); PW.timer=setInterval(function(){ if(document.visibilityState==='visible') poll(); },60000);
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&Date.now()-PW.polledAt>5000) poll(); });
+  window.addEventListener('focus',function(){ if(Date.now()-PW.polledAt>5000) poll(); });
+
+  /* ── 관리자: 업데이트 알림 · 긴급 점검 ── */
+  function admUpdHTML(){
+    var A=C.adm, m=PW.maint||{on:false,text:''};
+    if(A.mon===null||A.mon===undefined) A.mon=!!m.on;
+    if(A.mtext===null||A.mtext===undefined) A.mtext=m.text||'';
+    return '<section class="wc-sec"><h4>앱 업데이트 알림</h4>'+
+        '<p class="wc-note">새 기능을 배포한 뒤 누르면, 사용자 화면 위에 [지금 반영] 한 줄이 떠요. 지금 서버 버전: '+(PW.ver==null?'확인 전':PW.ver)+'</p>'+
+        '<div class="wc-row"><input class="wc-in" name="adm-unote" maxlength="120" placeholder="짧은 변경 내용 (선택, 예: 실시간 커서 반영)" value="'+esc(A.unote||'')+'" aria-label="변경 내용">'+
+        '<button type="button" class="pri" data-wc="adm-bump"'+(A.busy?' disabled':'')+'>전 팀원에게 업데이트 알림 보내기</button></div>'+
+      '</section>'+
+      '<section class="wc-sec"><h4>긴급 점검 모드</h4>'+
+        '<p class="wc-note">켜면 다른 사용자 화면은 점검 안내로 덮이고 편집·저장이 멈춰요. 이 기기(인증된 관리자)는 그대로 쓸 수 있어요. 1분 안에 모두에게 반영돼요.</p>'+
+        '<div class="wc-row"><input class="wc-in" name="adm-mtext" maxlength="200" placeholder="안내 문구 (예: 16:30~16:40 기능 업데이트 점검 중입니다)" value="'+esc(A.mtext)+'" aria-label="점검 안내 문구">'+
+        '<label class="wc-chk"><input type="checkbox" name="adm-mon"'+(A.mon?' checked':'')+'> 점검 모드 켜기</label>'+
+        '<button type="button" class="pri" data-wc="adm-maint"'+(A.busy?' disabled':'')+'>저장</button></div>'+
+      '</section>';
+  }
+  function admBump(){
+    var note=String(C.adm.unote||'').trim().slice(0,120);
+    if(!confirm('모든 사용자에게 업데이트 알림을 보낼까요?'+(note?'\n\n'+note:''))) return;
+    admBusy(true); admMsg('보내는 중…','help');
+    adm('app_version_bump',{note:note}).then(function(j){
+      admBusy(false);
+      if(j.ok||j.version!=null){ var v=verOf(j.version!=null?j:(j.value||null)); if(v!=null&&v>0){ PW.ver=v; setLocalVer(v); } PW.note=note; C.adm.unote=''; admMsg('업데이트 알림을 보냈어요. 사용자 화면에는 다음 확인(1분 안) 때 떠요.','ok'); hideUpd(); return; }
+      if(admOld(j)) return admMsg('서버에 아직 업데이트 알림 기능이 없어요. 서버 작업 후 다시 눌러 주세요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admMaint(){
+    var on=!!C.adm.mon, text=String(C.adm.mtext||'').trim().slice(0,200);
+    if(on&&!text) return admMsg('점검 안내 문구를 넣어 주세요.','err');
+    admBusy(true); admMsg('저장 중…','help');
+    adm('maintenance_set',{on:on,text:text}).then(function(j){
+      admBusy(false);
+      if(j.ok){ PW.maint={on:on,text:text}; paintMaint(); admMsg(on?'점검 모드를 켰어요. 다른 사용자는 1분 안에 점검 안내가 떠요.':'점검 모드를 껐어요.','ok'); return; }
+      if(admOld(j)) return admMsg('서버에 아직 점검 모드 기능이 없어요. 서버 작업 후 다시 눌러 주세요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+
   /* ── 시작: 버튼 달기, 지난 세션이 있으면 SDK 불러오고 이어서 열기 안내 ── */
   var tries=0;
   (function mount(){ if(!mountBtn()&&tries++<50) setTimeout(mount,100); })();
-  loadNotice();
+  loadNotice(); pwStart();
   /* 로그인 기록이 없으면 접속할 때마다 시작 창을 띄움 (복구 배너 · 다른 창이 떠 있으면 건너뜀) */
   if(configured&&!(hasSession()||hasAuthUrl())&&location.search.indexOf('capture')<0) setTimeout(function(){ if(W.hooks.canStart&&W.hooks.canStart()) W.hooks.openStart(); },900);
   if(configured&&(hasSession()||hasAuthUrl())) loadSdk().then(function(){
