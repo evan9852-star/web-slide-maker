@@ -1,0 +1,16 @@
+{
+  "name": "웹 슬라이드 메이커",
+  "short_name": "슬라이드메이커",
+  "id": "/web-slide-maker/",
+  "start_url": "/web-slide-maker/",
+  "scope": "/web-slide-maker/",
+  "display": "standalone",
+  "theme_color": "#0E2A47",
+  "background_color": "#0E2A47",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
