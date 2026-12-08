@@ -2844,6 +2844,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     });
   }
   function toggleEdit(on,quiet){
+    if(window.WSM&&window.WSM.__ro&&(on===undefined?!edit:on)) return;
     edit=(on===undefined)?!edit:on; root.classList.toggle('edit',edit);
     document.getElementById('bEdit').setAttribute('aria-pressed',edit);
     if(edit&&!quiet){ slides.forEach(function(s){ s.classList.add('in'); }); }
@@ -4337,7 +4338,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.wc-tops,.pw-inst,.pw-maint,link[rel=manifest],link[rel=apple-touch-icon],link[href="icons/icon-192.png"],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.wc-tops,.pw-inst,.pw-maint,.pw-back,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[href="icons/icon-192.png"],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -9977,6 +9978,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       [].forEach.call(t.children,function(s){ if(s.id&&s.classList.contains('slide')){ m[s.id]=s.outerHTML; order.push(s.id); } });
       return {order:order, html:m, cfg:x[1]}; },
     rtCaretBlk:function(){ var fe=document.activeElement; if(!(edit&&fe&&deck.contains(fe))) return null; var b=blockOf(fe); if(b) return b; var sl=getSelection(), an=sl&&sl.rangeCount?sl.anchorNode:null; if(an&&an.nodeType===3) an=an.parentNode; return an&&fe.contains(an)?blockOf(an):null; },
+    restoreLocal:function(){ var go=function(r){ if(!r||!r.deck) return false; closeRecov(); AS.softRec=null; autoRestore(r); return true; }; if(AS.recRec) return Promise.resolve(go(AS.recRec)); return idbReq('docs','readonly',function(st){ return st.get(AS.key); }).then(go,function(){ return false; }); },
+    rtLock:function(on){ window.WSM.__ro=!!on; root.classList.toggle('rt-ro',!!on); if(on&&edit) toggleEdit(false,true); var b=document.getElementById('bEdit'); if(b){ b.disabled=!!on; b.title=on?'읽기 전용 · 6명이 편집 중이에요':''; } },
     editing:function(){ var fe=document.activeElement; return !!(edit&&fe&&fe!==document.body&&deck.contains(fe)&&fe.isContentEditable); },
     rtFocus:function(){ var b=window.WSM.rtCaretBlk(); if(!b&&selBlk&&deck.contains(selBlk)) b=selBlk; if(!b) return null;
       var sec=b.closest('section.slide'); return sec?{sid:sec.id, bi:blocksOf(b.parentNode).indexOf(b)}:null; },
@@ -10240,7 +10243,7 @@ html.pm .wc-notice{display:none}
 .rt-who[hidden]{display:none}
 .rt-pp{display:inline-flex;align-items:center;gap:5px}
 .rt-pp i,.rt-th i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
-.rt-lay{position:fixed;inset:0;pointer-events:none;z-index:9000}
+.rt-lay{position:fixed;inset:0;pointer-events:none;z-index:30}
 .rt-cur{position:absolute;left:0;top:0;will-change:transform;transition:opacity .4s}
 .rt-cur svg{display:block}
 .rt-cur span{position:absolute;left:12px;top:14px;padding:2px 6px;border-radius:4px;color:#fff;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap}
@@ -10285,6 +10288,58 @@ html.pw-inst-on .toast{bottom:64px}
 .pw-adm{flex:none;height:32px;padding:0 8px;border:0;background:none;color:#8A94A3;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 @media print{.wc-tops,.pw-inst,.pw-maint,.pw-bar{display:none!important}}
+
+/* v78 공지 팝업 · 점검 · 설치 팝업 */
+.pw-back{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(14,42,71,.38);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif}
+.pw-pop{width:min(460px,92vw);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:1px solid #DDE2E8;border-radius:12px;padding:24px;color:var(--navy,#0E2A47);box-shadow:0 12px 40px rgba(14,42,71,.18)}
+.pw-ph{display:flex;align-items:center;gap:8px;margin:-4px -8px 14px 0}
+.pw-ph>.pw-ic{width:22px;height:22px;color:var(--navy,#0E2A47)}
+.pw-lab{display:inline-block;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.4;background:var(--navy,#0E2A47);color:#fff}
+.pw-lab.orange{background:var(--orange,#F58220)}
+.pw-lab.amber{background:#B45309}
+.pw-k-maint .pw-ph>.pw-ic{color:#B45309}
+.pw-px{margin-left:auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:#55606E;cursor:pointer}
+.pw-px:hover{background:#F1F4F8}
+.pw-px .pw-ic{width:18px;height:18px}
+.pw-pop h3.pw-pt{margin:0 0 12px;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+.pw-meta{background:#F7F9FC;border:1px solid #E2E8F0;border-radius:8px;padding:12px 14px;margin:0 0 14px}
+.pw-k-maint .pw-meta{background:#FFFBEB;border-color:#F3D9A4}
+.pw-mt1{margin:0;font-size:12.5px;color:#55606E;font-variant-numeric:tabular-nums}
+.pw-k-maint .pw-mt1{color:#B45309;font-weight:700}
+.pw-mt2{margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.5;word-break:keep-all}
+.pw-pb{font-size:14.5px;line-height:1.65;color:#33404F;word-break:keep-all}
+.pw-pb p{margin:0 0 12px}
+.pw-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--navy,#0E2A47);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pw-more .pw-ic{width:16px;height:16px}
+.pw-detail{margin:4px 0 12px;padding:12px 0 0;border-top:1px solid #E2E8F0;white-space:pre-wrap;font-size:14.5px;line-height:1.65;color:#33404F;word-break:keep-all}
+.pw-pf{display:flex;align-items:center;gap:8px;margin-top:18px}
+.pw-pf button{min-height:44px;padding:0 18px;border-radius:8px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.pw-pf button:last-child{margin-left:auto}
+.pw-pf .pw-tx{border:0;background:none;color:#55606E;font-weight:600;padding:0 4px}
+.pw-pf .pw-tx:hover{color:var(--navy,#0E2A47);text-decoration:underline;text-underline-offset:3px}
+.pw-pf .pw-pri{border:0;background:var(--navy,#0E2A47);color:#fff}
+.pw-pf .pw-go.pw-big{height:auto;padding:0 22px}
+.pw-appic{display:block;width:56px;height:56px;border-radius:14px;margin:0 0 14px}
+.pw-pros{list-style:none;margin:0 0 6px;padding:0}
+.pw-pros li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px;color:#33404F}
+.pw-pros .pw-ic{width:18px;height:18px;color:var(--orange-ink,#B85A0C)}
+.pw-steps{list-style:none;margin:12px 0 0;padding:12px 14px;background:#F7F9FC;border:1px solid #E2E8F0;border-radius:8px}
+.pw-steps li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14.5px}
+.pw-sn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;background:var(--navy,#0E2A47);color:#fff;font-size:12px;font-weight:700;flex:none}
+.pw-fb{margin:10px 0 0;font-size:14px;color:#55606E}
+.wc-nbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:6px;border:1px solid var(--n200,#DDE2E8);border-radius:8px;background:#fff;color:var(--orange-ink,#B85A0C);cursor:pointer;flex:none}
+.wc-nbtn:hover{background:#FFF6EE}
+.wc-nbtn .pw-ic{width:18px;height:18px}
+.pw-rbar{background:#F7F9FC;color:var(--navy,#0E2A47);border-bottom:1px solid #E2E8F0}
+.pw-mbar{background:#FFFBEB;color:#B45309;border-bottom:1px solid #F3D9A4}
+.pw-lk{border-color:#F3D9A4;color:#B45309}
+.db-st.maint{color:#B45309;background:#FFFBEB}
+.wc-ta{width:100%;min-height:96px;resize:none;line-height:1.55;padding:10px 12px;font:inherit;box-sizing:border-box;margin-bottom:8px}
+.wc-cnt{font-size:12.5px;color:var(--n500,#6B7684);font-variant-numeric:tabular-nums;margin-right:auto}
+.wc-chk-l{display:flex;margin:0 0 8px}
+.rt-lay{z-index:30!important}
+@media (max-width:600px){.pw-pop{padding:20px}.pw-pf{flex-wrap:wrap}}
+@media print{.pw-back,.pw-inst,.wc-tops,.wc-nbtn,.rt-lay,.rt-who,.rt-th{display:none!important}}
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
@@ -10293,7 +10348,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v77', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v78', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10402,6 +10457,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(!C.cur){ W.setCloud(null); return; }
     if(kind==='saving') W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 저장하는 중이에요 · '+C.cur.title});
     else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 대기 · 기기에 보관됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장해요. 작업은 계속해도 돼요.'});
+    else if(kind==='maint') W.setCloud({cls:'maint',lab:'<span class="lg">점검 중 · 기기에 저장됨</span><span class="sh">점검 중</span>',tip:'서버 점검 중이라 이 기기에만 저장하고 있어요. 점검이 끝나면 클라우드에 자동 저장돼요.'});
     else if(C.cur.team) W.setCloud({cls:'ok',lab:'<span class="lg"><span class="wc-sdot" aria-hidden="true"></span>팀 덱 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 팀 덱</span>',tip:'팀 덱 「'+C.cur.title+'」 · 고칠 때마다 팀 자료에 자동 저장돼요'});
     else W.setCloud({cls:'ok',lab:'<span class="lg"><span class="wc-sdot" aria-hidden="true"></span>클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 고칠 때마다 자동 저장돼요. 눌러서 내 덱 보기'});
   }
@@ -10418,7 +10474,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   function sched(){ if(!C.cur||!C.user||C.status!=='active'||C.conflict) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
   function save(){
     if(!C.cur||!C.user||!C.sb||C.status!=='active'||C.conflict) return Promise.resolve();
-    if(maintBlock()) return Promise.resolve();
+    if(maintPaused()){ C.maintDirty=true; clearTimeout(C.t); badge('maint'); lsSet(MDIRTY_KEY,JSON.stringify({key:(C.cur.team?'t:':'')+C.cur.id,id:C.cur.id,title:C.cur.title,team:!!C.cur.team})); return Promise.resolve(); }
+    if(C.cur.team&&RT.ro) return Promise.resolve();
     if(C.cur.team) return saveTeam();
     if(C.lock){ C.again=true; return Promise.resolve(); }
     clearTimeout(C.t); C.lock=true; badge('saving');
@@ -10793,16 +10850,17 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       '<section class="wc-sec"><h4>공용 템플릿</h4>'+
         '<p class="wc-note">지금 열려 있는 덱을 팀 공용 템플릿으로 올려요. 로그인한 동료는 [팀 공용] 탭에서 복사해 쓸 수 있어요.</p>'+
         '<div class="wc-row"><input class="wc-in" name="adm-ttitle" placeholder="템플릿 제목" value="'+esc(A.ttitle||W.title()||'')+'" aria-label="템플릿 제목">'+
-        '<input class="wc-in wc-in-s" name="adm-tcat" placeholder="분류 (예: OT)" value="'+esc(A.tcat||'')+'" aria-label="분류">'+
+        '<input class="wc-in wc-in-s" name="adm-tcat" placeholder="분류" value="'+esc(A.tcat||'')+'" aria-label="분류">'+
         '<button type="button" class="pri" data-wc="adm-pub"'+(A.busy?' disabled':'')+'>새 템플릿으로 게시</button></div>'+
         (tpl===null?'<p class="wc-load">불러오는 중…</p>':(!tpl.length?'<p class="wc-empty">아직 게시한 템플릿이 없어요.</p>':
           '<ul class="wc-list">'+tpl.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없음')+'</b><span>'+esc(x.category||'공용')+' · '+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</span></div>'+
             '<button type="button" data-tu="'+esc(x.id)+'">현재 덱으로 바꾸기</button><button type="button" class="del" data-tx="'+esc(x.id)+'">삭제</button></li>'; }).join('')+'</ul>'))+
       '</section>'+
       admUpdHTML()+
-      '<section class="wc-sec"><h4>상단 공지</h4>'+
-        '<p class="wc-note">켜 두면 모든 사용자 화면 맨 위에 한 줄로 보여요. 사용자는 ×로 닫을 수 있어요.</p>'+
-        '<div class="wc-row"><input class="wc-in" name="adm-ntext" maxlength="200" placeholder="공지 문구 (200자까지)" value="'+esc(ntext)+'" aria-label="공지 문구">'+
+      '<section class="wc-sec"><h4>공지 팝업</h4>'+
+        '<p class="wc-note">켜 두면 모든 사용자에게 팝업으로 보여요. 첫 줄은 제목, 둘째 줄은 요약, 셋째 줄부터는 [자세히 보기]에 들어가요.</p>'+
+        '<textarea class="wc-in wc-ta" name="adm-ntext" maxlength="200" rows="4" placeholder="공지 내용" aria-label="공지 내용">'+esc(ntext)+'</textarea>'+
+        '<div class="wc-row"><span class="wc-cnt" aria-live="polite">'+String(ntext).length+'/200</span>'+
         '<label class="wc-chk"><input type="checkbox" name="adm-non"'+(A.non?' checked':'')+'> 공지 켜기</label>'+
         '<button type="button" class="pri" data-wc="adm-notice"'+(A.busy?' disabled':'')+'>저장</button></div>'+
       '</section>'+
@@ -10872,7 +10930,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     var text=String(C.adm.ntext||'').trim(), on=!!C.adm.non;
     if(on&&!text) return admMsg('공지 문구를 넣어 주세요.','err');
     admBusy(true);
-    adm('notice_set',{on:on,text:text}).then(function(j){ admBusy(false); if(j.ok){ admMsg(on?'공지를 켰어요. 다른 사용자는 다음에 열 때부터 보여요.':'공지를 껐어요.','ok'); showNotice({on:on,text:text},true); return; } admMsg(admErr(j),'err'); });
+    adm('notice_set',{on:on,text:text}).then(function(j){ admBusy(false); if(j.ok){ admMsg(on?'공지를 켰어요. 다른 사용자는 다음에 열 때부터 보여요.':'공지를 껐어요.','ok'); if(on&&text) ssSet(NSES_KEY,hash(text)); noticeApply({on:on,text:text}); return; } admMsg(admErr(j),'err'); });
   }
   function admRevoke(){
     if(!confirm('인증한 모든 기기의 관리자 상태를 풀까요? 이 기기도 인증코드를 다시 받아야 해요.')) return;
@@ -11283,8 +11341,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   function myName(){ return C.name||nick(me()); }
   function rtOn(){ return !!(RT.ch&&C.cur&&C.cur.team&&C.cur.id===RT.id); }
   function rtJoin(cur){
-    rtLeave(); if(!cur||!cur.team||!C.sb||!C.sb.channel||!W.rtSnap) return;
-    var id=cur.id; RT.id=id; RT.peers={}; RT.pend={}; RT.skip={}; RT.myAt=0; RT.keep=null; RT.stale=false; RT.fails=0; RT.last=W.rtSnap();
+    rtLeave(); if(!cur||!cur.team||!C.sb||!C.sb.channel||!W.rtSnap||maintPaused()) return;
+    var id=cur.id; RT.id=id; RT.joinAt=Date.now(); RT.ro=false; RT.peers={}; RT.pend={}; RT.skip={}; RT.myAt=0; RT.keep=null; RT.stale=false; RT.fails=0; RT.last=W.rtSnap();
     var go=function(){
       if(RT.id!==id||RT.ch) return;
       var ch=C.sb.channel('team-deck:'+id,{config:{private:true,broadcast:{self:false},presence:{key:C.user.id}}});
@@ -11292,7 +11350,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       ch.on('presence',{event:'sync'},function(){
         var st=ch.presenceState(), P={};
         Object.keys(st).forEach(function(k){ if(k===C.user.id) return; var a=st[k], m=a&&a[a.length-1]; if(m) P[k]=Object.assign({},RT.peers[k]||{},m,{uid:k}); });
-        RT.peers=P; rtWho();
+        RT.peers=P; rtWho(); rtCap(st);
       });
       ch.on('broadcast',{event:'cur'},function(m){ var p=m.payload||{}; if(!p.uid||p.uid===C.user.id) return; var q=RT.peers[p.uid]||(RT.peers[p.uid]={uid:p.uid,name:p.name}); q.cx=p.x; q.cy=p.y; q.cs=p.s; q.ct=Date.now(); });
       ch.on('broadcast',{event:'edit'},function(m){ rtRecv(m.payload||{}); });
@@ -11308,6 +11366,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   }
   function rtLeave(){
     if(RT.ch){ try{ C.sb.removeChannel(RT.ch); }catch(_){} }
+    if(RT.ro){ RT.ro=false; if(W.rtLock) W.rtLock(false); paintRO(false); }
     RT.ch=null; RT.id=''; RT.peers={}; RT.pend={}; RT.skip={}; RT.myAt=0; RT.keep=null; clearTimeout(RT.sendT);
     if(RT.raf){ cancelAnimationFrame(RT.raf); RT.raf=0; }
     if(RT.lay&&RT.lay.parentNode) RT.lay.parentNode.removeChild(RT.lay); RT.lay=null;
@@ -11316,18 +11375,18 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   }
   function rtTrack(){
     if(!RT.ch) return;
-    var f=W.rtFocus?W.rtFocus():null, st={name:myName(), color:colorOf(C.user.id), slide:W.curId?W.curId():'', sid:f?f.sid:'', bi:f?f.bi:-1, typing:!!(W.editing&&W.editing())};
+    var f=W.rtFocus?W.rtFocus():null, st={at:RT.joinAt||0, ro:!!RT.ro, name:myName(), color:colorOf(C.user.id), slide:W.curId?W.curId():'', sid:f?f.sid:'', bi:f?f.bi:-1, typing:!!(W.editing&&W.editing())};
     var k=JSON.stringify(st); if(k===RT.trackKey) return; RT.trackKey=k;
     try{ RT.ch.track(st); }catch(_){}
   }
   document.addEventListener('mousemove',function(e){
-    if(!RT.ch) return; var now=Date.now(); if(now-RT.lastCur<80) return;
+    if(!RT.ch||RT.ro) return; var now=Date.now(); if(now-RT.lastCur<80) return;
     var sec=e.target&&e.target.closest&&e.target.closest('#deck section.slide'); if(!sec) return;
     RT.lastCur=now; var r=sec.getBoundingClientRect(); if(!r.width||!r.height) return;
     try{ RT.ch.send({type:'broadcast',event:'cur',payload:{uid:C.user.id,name:myName(),s:sec.id,x:+((e.clientX-r.left)/r.width).toFixed(4),y:+((e.clientY-r.top)/r.height).toFixed(4)}}); }catch(_){}
   },{passive:true});
   document.addEventListener('focusout',function(){ setTimeout(rtFlush,160); });
-  function rtSchedSend(){ if(!rtOn()) return; RT.myAt=Date.now(); clearTimeout(RT.sendT); RT.sendT=setTimeout(rtSend,650); }
+  function rtSchedSend(){ if(!rtOn()||RT.ro) return; RT.myAt=Date.now(); clearTimeout(RT.sendT); RT.sendT=setTimeout(rtSend,650); }
   function rtSend(){
     clearTimeout(RT.sendT); RT.sendT=0; if(!rtOn()) return;
     var n=W.rtSnap(), o=RT.last||{order:[],html:{},cfg:''}, msg;
@@ -11397,11 +11456,25 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     RT.who.innerHTML=ps.length?ps.slice(0,4).map(function(p){ return '<span class="rt-pp" title="'+esc(p.name)+(p.typing?' · 편집 중':' · 보는 중')+'"><i style="background:'+esc(p.color||colorOf(p.uid))+'"></i>'+esc(p.name)+'</span>'; }).join('')+(ps.length>4?'<span class="rt-pp">+'+(ps.length-4)+'</span>':''):'';
     RT.who.hidden=!ps.length;
   }
+  var RT_MAX=6;
+  function rtCap(st){
+    var L=Object.keys(st).map(function(k){ var a=st[k], m=a&&a[a.length-1]; return {k:k, at:(k===C.user.id?RT.joinAt:(m&&m.at))||0}; });
+    if(!L.some(function(x){ return x.k===C.user.id; })) L.push({k:C.user.id, at:RT.joinAt||0});
+    L.sort(function(a,b){ return (a.at-b.at)||(a.k<b.k?-1:1); });
+    var idx=0; L.forEach(function(x,i){ if(x.k===C.user.id) idx=i; });
+    var ro=idx>=RT_MAX;
+    if(ro!==!!RT.ro){
+      RT.ro=ro; if(W.rtLock) W.rtLock(ro); paintRO(ro,RT_MAX);
+      if(!ro){ RT.last=W.rtSnap(); toast('편집 자리가 생겨서 이제 편집할 수 있어요.',2600); }
+      RT.trackKey='';
+    }
+  }
   function rtLoop(){
     RT.raf=0; if(!RT.ch) return;
     RT.raf=requestAnimationFrame(rtLoop);
     var now=Date.now(); if(now-RT.trackAt>400){ RT.trackAt=now; rtTrack(); }
     if(!RT.lay){ RT.lay=document.createElement('div'); RT.lay.className='rt-lay'; RT.lay.setAttribute('data-gen',''); RT.lay.setAttribute('aria-hidden','true'); document.body.appendChild(RT.lay); }
+    var mo=!!document.querySelector(MODALS); RT.lay.style.visibility=mo?'hidden':''; RT.lay.style.pointerEvents='none';
     var seen={};
     Object.keys(RT.peers).forEach(function(k){
       var p=RT.peers[k], col=p.color||colorOf(k), nm=p.name||'';
@@ -11479,9 +11552,10 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(an==='adm-code'){ C.adm.code=e.target.value; return; }
     if(an==='adm-ttitle'){ C.adm.ttitle=e.target.value; return; }
     if(an==='adm-tcat'){ C.adm.tcat=e.target.value; return; }
-    if(an==='adm-ntext'){ C.adm.ntext=e.target.value; return; }
+    if(an==='adm-ntext'){ C.adm.ntext=e.target.value; var cn=C.modal&&C.modal.querySelector('.wc-cnt'); if(cn) cn.textContent=e.target.value.length+'/200'; return; }
     if(an==='adm-unote'){ C.adm.unote=e.target.value; return; }
-    if(an==='adm-mtext'){ C.adm.mtext=e.target.value; return; }
+    if(an==='adm-mtime'){ C.adm.mtime=e.target.value; return; }
+    if(an==='adm-mwhy'){ C.adm.mwhy=e.target.value; return; }
     if(an==='sq-name'){ C.sq.name=e.target.value; return; }
     if(an==='sq-code'){ var cv=e.target.value, cu=cv.replace(/\s+/g,'').toUpperCase(); if(cu!==cv){ var cp=e.target.selectionStart; e.target.value=cu; try{ var d=cv.length-cu.length; e.target.setSelectionRange(Math.max(0,cp-d),Math.max(0,cp-d)); }catch(_){} } C.sq.code=cu; return; }
     if(e.target.name==='email'){ C.draftEmail=e.target.value; }
@@ -11688,73 +11762,191 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   }
 
 
-  /* ══ v77 앱(PWA) · 설치 안내 · 업데이트 알림 · 긴급 점검 (완성본에서는 이 스크립트 전체가 빠짐) ══ */
-  var PW={tops:null,inst:null,upd:null,mbar:null,mov:null,bip:null,ver:null,note:'',maint:null,timer:0,busy:false,polledAt:0};
-  var INST_KEY='wsm-install-x', VER_KEY='wsm-app-ver';
+  /* ══ v78 앱(PWA) · 공지 팝업 · 업데이트 알림 · 긴급 점검(로컬 전용 전환) · 설치 안내 (완성본에서는 이 스크립트 전체가 빠짐) ══ */
+  var PW={tops:null,inst:null,upd:null,mbar:null,rbar:null,nbtn:null,bip:null,ver:null,note:'',maint:null,notice:null,noticeAt:'',paused:false,timer:0,busy:false,polledAt:0};
+  var INST_KEY='wsm-install-x', INSTP_KEY='wsm-install-pop-x', VER_KEY='wsm-app-ver', NDAY_KEY='wsm-notice-day', NSES_KEY='wsm-notice-x', MSEEN_KEY='wsm-maint-seen', MDIRTY_KEY='wsm-maint-dirty';
+  var MODALS='.cm-back,.ime-back,.wc-back,.pw-back';
   function standalone(){ try{ return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true; }catch(_){ return false; } }
   function onSite(){ return location.protocol==='https:'&&/\/web-slide-maker\//.test(location.pathname); }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+  function lsSet(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){} }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(_){ return null; } }
+  function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(_){} }
+  function hash(t){ t=String(t||''); var h=5381; for(var i=0;i<t.length;i++){ h=((h<<5)+h+t.charCodeAt(i))|0; } return String(h>>>0); }
   function topsEl(){
     if(PW.tops&&PW.tops.parentNode) return PW.tops;
     PW.tops=document.createElement('div'); PW.tops.className='wc-tops'; PW.tops.setAttribute('data-gen','');
     document.body.appendChild(PW.tops); return PW.tops;
   }
-  var IC_APP='<svg class="pw-ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="3.75" width="14.5" height="9.5" rx="1.5"/><path d="M10 13.25v3M6.5 16.25h7"/></svg>';
-  var IC_SHARE='<svg class="pw-ic pw-ic-s" viewBox="0 0 20 20" aria-label="공유 버튼"><path d="M6.5 8H5.25A1.25 1.25 0 0 0 4 9.25v7.5A1.25 1.25 0 0 0 5.25 18h9.5A1.25 1.25 0 0 0 16 16.75v-7.5A1.25 1.25 0 0 0 14.75 8H13.5M10 12.5V2.5M7 5.25 10 2.25l3 3"/></svg>';
-  var IC_NEW='<svg class="pw-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M15.75 3.25v3.5h-3.5"/></svg>';
-  var IC_TOOL='<svg class="pw-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.75 17a1.6 1.6 0 0 0 2.25 2.25l5.6-5.55a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.1-.4-.4-2.1z"/></svg>';
+  var SVG=function(d,vb,cls){ return '<svg class="pw-ic'+(cls?' '+cls:'')+'" viewBox="'+(vb||'0 0 20 20')+'" aria-hidden="true">'+d+'</svg>'; };
+  var IC_APP=SVG('<rect x="2.75" y="3.75" width="14.5" height="9.5" rx="1.5"/><path d="M10 13.25v3M6.5 16.25h7"/>');
+  var IC_SHARE=SVG('<path d="M6.5 8H5.25A1.25 1.25 0 0 0 4 9.25v7.5A1.25 1.25 0 0 0 5.25 18h9.5A1.25 1.25 0 0 0 16 16.75v-7.5A1.25 1.25 0 0 0 14.75 8H13.5M10 12.5V2.5M7 5.25 10 2.25l3 3"/>','0 0 20 20','pw-ic-s');
+  var IC_PLUS=SVG('<rect x="3" y="3" width="14" height="14" rx="3"/><path d="M10 6.75v6.5M6.75 10h6.5"/>','0 0 20 20','pw-ic-s');
+  var IC_NEW=SVG('<path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M15.75 3.25v3.5h-3.5"/>');
+  var IC_TOOL=SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.75 17a1.6 1.6 0 0 0 2.25 2.25l5.6-5.55a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.1-.4-.4-2.1z"/>','0 0 24 24');
+  var IC_MEGA=SVG('<path d="M3.5 8.25v3.5a1 1 0 0 0 1 1H6l5.5 3.25V4L6 7.25H4.5a1 1 0 0 0-1 1zM6 12.75l.9 3.5M14.25 7.5a3.5 3.5 0 0 1 0 5M16.25 5.5a6.25 6.25 0 0 1 0 9"/>');
+  var IC_CHECK=SVG('<path d="M4.5 10.5l3.25 3.25L15.5 6"/>');
+  var IC_EYE=SVG('<path d="M1.75 10S4.75 4.5 10 4.5 18.25 10 18.25 10 15.25 15.5 10 15.5 1.75 10 1.75 10z"/><circle cx="10" cy="10" r="2.5"/>');
 
-  /* ── 서비스 워커 (사이트에서만, 완성본·내려받은 파일에서는 등록 안 함) ── */
+  /* ── 서비스 워커 (사이트에서만) ── */
   if(onSite()&&'serviceWorker' in navigator){
     window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
   }
 
-  /* ── 설치 안내 바 (앱으로 실행 중이면 절대 안 띄움, 닫으면 24시간 숨김) ── */
-  function instHidden(){ try{ var t=+localStorage.getItem(INST_KEY)||0; return Date.now()-t<86400000; }catch(_){ return false; } }
+  /* ── 팝업은 한 번에 하나: 긴급 점검(1회) > 읽지 않은 공지 > 앱 설치 > 시작 창 ── */
+  var POP={cur:null,q:{},ready:false,el:null,onEsc:null};
+  var RANK={maint:1,notice:2,install:3,start:4};
+  function otherModal(){ var n=document.querySelectorAll('.cm-back,.ime-back,.wc-back'); for(var i=0;i<n.length;i++){ if(n[i].offsetParent!==null||getComputedStyle(n[i]).display!=='none') return true; } return false; }
+  function popWant(kind,fn){ POP.q[kind]=fn; popNext(); }
+  function popDrop(kind){ delete POP.q[kind]; }
+  function popNext(){
+    if(!POP.ready||POP.cur) return;
+    var ks=Object.keys(POP.q).sort(function(a,b){ return RANK[a]-RANK[b]; }); if(!ks.length) return;
+    if(otherModal()){ clearTimeout(POP.wait); POP.wait=setTimeout(popNext,1200); return; }
+    var k=ks[0], fn=POP.q[k]; delete POP.q[k];
+    if(k==='start'){ fn(); setTimeout(popNext,0); return; }
+    POP.cur=k; fn();
+  }
+  function popClose(){
+    if(POP.el&&POP.el.parentNode) POP.el.parentNode.removeChild(POP.el);
+    POP.el=null; POP.cur=null; if(POP.onEsc){ document.removeEventListener('keydown',POP.onEsc,true); POP.onEsc=null; }
+    setTimeout(popNext,250);
+  }
+  /* o: {kind, label, tone:'orange'|'amber'|'', head(아이콘 html), title, meta(html), body(html), detail(text), foot:[[text,cls,fn]], onX, img} */
+  function popShow(o){
+    var el=document.createElement('div'); el.className='pw-back'; el.setAttribute('data-gen','');
+    var h='<div class="pw-pop pw-k-'+o.kind+'" role="dialog" aria-modal="true" aria-labelledby="pwPopT">';
+    h+='<div class="pw-ph">'+(o.head||'')+(o.label?'<span class="pw-lab'+(o.tone?' '+o.tone:'')+'">'+esc(o.label)+'</span>':'')+'<button type="button" class="pw-px" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button></div>';
+    if(o.img) h+='<img class="pw-appic" src="'+o.img+'" alt="" width="56" height="56">';
+    h+='<h3 id="pwPopT" class="pw-pt">'+esc(o.title)+'</h3>';
+    if(o.meta) h+='<div class="pw-meta">'+o.meta+'</div>';
+    if(o.body) h+='<div class="pw-pb">'+o.body+'</div>';
+    if(o.detail){ h+='<button type="button" class="pw-more" data-pp="more" aria-expanded="false">'+IC_EYE+'<span>자세히 보기</span></button><div class="pw-detail" hidden>'+esc(o.detail)+'</div>'; }
+    h+='<div class="pw-pf">'+(o.foot||[]).map(function(f,i){ return '<button type="button" class="'+f[1]+'" data-pp="f'+i+'">'+esc(f[0])+'</button>'; }).join('')+'</div></div>';
+    el.innerHTML=h; document.body.appendChild(el); POP.el=el;
+    el.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-pp]'); if(!b) return;
+      var a=b.getAttribute('data-pp');
+      if(a==='x'){ if(o.onX) o.onX(); popClose(); return; }
+      if(a==='more'){ var d=el.querySelector('.pw-detail'), open=d.hidden; d.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false'); b.querySelector('span').textContent=open?'접기':'자세히 보기'; return; }
+      var f=(o.foot||[])[+a.slice(1)]; if(f){ var keep=f[2]&&f[2](b)===false; if(!keep) popClose(); }
+    });
+    POP.onEsc=function(e){ if(e.key==='Escape'&&POP.el===el){ e.stopPropagation(); e.preventDefault(); if(o.onX) o.onX(); popClose(); } };
+    document.addEventListener('keydown',POP.onEsc,true);
+    var fb=el.querySelector('.pw-pf button:last-child'); if(fb) setTimeout(function(){ try{ fb.focus({preventScroll:true}); }catch(_){} },30);
+  }
+  function popReady(){ if(POP.ready) return; POP.ready=true; queueInstall(); popNext(); }
+
+  /* ── 공지 팝업 (첫 줄 제목 · 둘째 줄 요약 · 나머지 [자세히 보기]) ── */
+  function noticeParts(t){ var L=String(t||'').replace(/\r/g,'').split('\n'); return {title:(L[0]||'').trim(), sum:(L[1]||'').trim(), detail:L.slice(2).join('\n').trim()}; }
+  function noticeHidden(t){
+    if(ssGet(NSES_KEY)===hash(t)) return true;
+    try{ var d=JSON.parse(lsGet(NDAY_KEY)||'null'); if(d&&d.h===hash(t)&&d.until>Date.now()) return true; }catch(_){}
+    return false;
+  }
+  function ymdK(t){ var d=t?new Date(t):new Date(); if(isNaN(d)) d=new Date(); return (d.getMonth()+1)+'월 '+d.getDate()+'일'; }
+  function noticePop(force){
+    var v=PW.notice; if(!v||!v.on||!v.text) return;
+    var t=v.text, p=noticeParts(t);
+    var run=function(){
+      popShow({kind:'notice', head:IC_MEGA, label:'공지', tone:'orange', title:p.title||'공지',
+        meta:'<p class="pw-mt1">'+ymdK(PW.noticeAt)+' · 대상 전체 팀원</p>'+(p.sum?'<p class="pw-mt2">'+esc(p.sum)+'</p>':''),
+        detail:p.detail||'',
+        foot:[['오늘 하루 보지 않기','pw-tx',function(){ lsSet(NDAY_KEY,JSON.stringify({h:hash(t),until:Date.now()+86400000})); }],
+              ['확인','pw-pri',function(){ ssSet(NSES_KEY,hash(t)); }]],
+        onX:function(){ ssSet(NSES_KEY,hash(t)); }});
+    };
+    if(force){ if(POP.cur) return; POP.cur='notice'; run(); return; }
+    popWant('notice',run);
+  }
+  function noticeApply(v,at){
+    var prev=PW.notice&&PW.notice.on?PW.notice.text:'';
+    PW.notice={on:!!(v&&v.on), text:String((v&&v.text)||'')}; if(at) PW.noticeAt=at;
+    paintNoticeBtn();
+    if(!PW.notice.on||!PW.notice.text){ popDrop('notice'); return; }
+    if(PW.notice.text!==prev||!POP.ready){ if(!noticeHidden(PW.notice.text)) noticePop(false); }
+  }
+  function paintNoticeBtn(){
+    var on=!!(PW.notice&&PW.notice.on&&PW.notice.text);
+    if(!on){ if(PW.nbtn&&PW.nbtn.parentNode) PW.nbtn.parentNode.removeChild(PW.nbtn); PW.nbtn=null; return; }
+    if(!slot) return;
+    if(!PW.nbtn){ PW.nbtn=document.createElement('button'); PW.nbtn.type='button'; PW.nbtn.className='wc-nbtn'; PW.nbtn.setAttribute('aria-label','공지 다시 보기'); PW.nbtn.title='공지 다시 보기'; PW.nbtn.innerHTML=IC_MEGA;
+      PW.nbtn.addEventListener('click',function(e){ e.stopPropagation(); noticePop(true); }); }
+    if(PW.nbtn.parentNode!==slot) slot.insertBefore(PW.nbtn,btn||null);
+  }
+
+  /* ── 설치 안내: 첫 진입 팝업(24시간 건너뜀) + 얇은 설치 바 ── */
+  function instHidden(){ var t=+(lsGet(INST_KEY)||0); return Date.now()-t<86400000; }
   function platform(){
     var ua=navigator.userAgent||'';
-    var ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-    if(ios) return 'ios';
+    if(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return 'ios';
     if(/Macintosh/.test(ua)&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua)) return 'macsafari';
+    if(/Chrome\/|Chromium|Edg\//.test(ua)&&!/OPR\/|SamsungBrowser/.test(ua)) return 'chromium';
     return 'other';
   }
+  function canInstallHint(){ var pf=platform(); return !!PW.bip||pf==='ios'||pf==='macsafari'||pf==='chromium'; }
   function showInstall(){
-    if(standalone()||instHidden()||!onSite()) return hideInstall();
-    var pf=platform(), msg='', btn='';
-    if(PW.bip){ msg='앱으로 설치하면 주소창 없이 더 넓게 쓸 수 있어요'; btn='<button type="button" class="pw-go" data-pw="install">앱 설치</button>'; }
+    if(standalone()||instHidden()||!onSite()||PW.upd||!canInstallHint()) return hideInstall();
+    var pf=platform(), msg='', bt='';
+    if(PW.bip){ msg='앱으로 설치하면 주소창 없이 더 넓게 쓸 수 있어요'; bt='<button type="button" class="pw-go" data-pw="install">앱 설치</button>'; }
     else if(pf==='ios') msg='아이패드·아이폰 앱으로 쓰기: 공유 버튼('+IC_SHARE+') → ‘홈 화면에 추가’';
     else if(pf==='macsafari') msg='맥 앱으로 쓰기: Safari 메뉴의 파일 → ‘Dock에 추가’';
-    else return hideInstall();
+    else msg='앱으로 쓰기: 브라우저 주소창 오른쪽 설치 아이콘을 눌러 설치하세요';
     if(!PW.inst){ PW.inst=document.createElement('div'); PW.inst.className='pw-inst'; PW.inst.setAttribute('data-gen',''); PW.inst.setAttribute('role','region'); PW.inst.setAttribute('aria-label','앱 설치 안내'); document.body.appendChild(PW.inst); }
-    PW.inst.innerHTML=IC_APP+'<p>'+msg+'</p>'+btn+'<button type="button" class="pw-x" data-pw="inst-x">닫기</button>';
+    PW.inst.innerHTML=IC_APP+'<p>'+msg+'</p>'+bt+'<button type="button" class="pw-x" data-pw="inst-x">닫기</button>';
     document.documentElement.classList.add('pw-inst-on');
   }
   function hideInstall(){ if(PW.inst&&PW.inst.parentNode) PW.inst.parentNode.removeChild(PW.inst); PW.inst=null; document.documentElement.classList.remove('pw-inst-on'); }
+  function doPrompt(){
+    if(!PW.bip) return; var ev=PW.bip; PW.bip=null;
+    try{ ev.prompt(); }catch(_){}
+    (ev.userChoice||Promise.resolve({})).then(function(c){ if(c&&c.outcome==='accepted') hideInstall(); else showInstall(); },function(){ showInstall(); });
+  }
+  function queueInstall(){
+    if(standalone()||!onSite()||!canInstallHint()) return;
+    var t=+(lsGet(INSTP_KEY)||0); if(Date.now()-t<86400000) return;
+    popWant('install',function(){
+      var pf=platform(), skip=function(){ lsSet(INSTP_KEY,String(Date.now())); };
+      var pros='<ul class="pw-pros"><li>'+IC_CHECK+'주소창 없이 더 넓은 화면</li><li>'+IC_CHECK+'아이콘 한 번으로 1초 만에 실행</li><li>'+IC_CHECK+'클라우드 저장·실시간 협업 그대로</li></ul>';
+      var o={kind:'install', img:'icons/icon-192.png', title:'앱으로 설치해서 쓰세요', body:pros, onX:skip};
+      if(PW.bip) o.foot=[['일단 웹에서 계속하기','pw-tx',skip],['지금 앱 설치하기','pw-go pw-big',function(){ skip(); doPrompt(); }]];
+      else if(pf==='ios'){ o.body+='<ol class="pw-steps"><li><span class="pw-sn">1</span>화면의 공유 버튼 '+IC_SHARE+' 누르기</li><li><span class="pw-sn">2</span>‘홈 화면에 추가’ '+IC_PLUS+' 누르기</li></ol>'; o.foot=[['확인했어요 · 웹으로 계속','pw-pri',skip]]; }
+      else if(pf==='macsafari'){ o.body+='<ol class="pw-steps"><li><span class="pw-sn">1</span>Safari 메뉴에서 ‘파일’ 열기</li><li><span class="pw-sn">2</span>‘Dock에 추가’ 누르기</li></ol>'; o.foot=[['확인했어요 · 웹으로 계속','pw-pri',skip]]; }
+      else { o.body+='<p class="pw-fb">브라우저 주소창 오른쪽 설치 아이콘을 눌러 설치하세요.</p>'; o.foot=[['일단 웹에서 계속하기','pw-tx',skip],['확인','pw-pri',skip]]; }
+      popShow(o);
+    });
+  }
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); PW.bip=e; showInstall(); });
-  window.addEventListener('appinstalled',function(){ PW.bip=null; hideInstall(); });
-  try{ window.matchMedia('(display-mode: standalone)').addEventListener('change',function(){ if(standalone()) hideInstall(); }); }catch(_){}
+  window.addEventListener('appinstalled',function(){ PW.bip=null; hideInstall(); popDrop('install'); });
+  try{ window.matchMedia('(display-mode: standalone)').addEventListener('change',function(){ if(standalone()){ hideInstall(); popDrop('install'); if(POP.cur==='install') popClose(); } }); }catch(_){}
 
-  /* ── 서버 설정(app_config) 읽기: 업데이트 버전 + 점검 모드 ── */
+  /* ── 서버 설정(app_config) 읽기: 공지 · 업데이트 버전 · 점검 ── */
   function cfgFetch(){
     if(!configured||!window.fetch) return Promise.resolve(null);
     var tokP=(C.sb&&C.user)?C.sb.auth.getSession().then(function(r){ return r&&r.data&&r.data.session&&r.data.session.access_token; },function(){ return null; }):Promise.resolve(null);
     return tokP.then(function(tok){
       var h={apikey:SB_ANON_KEY}; if(tok) h.Authorization='Bearer '+tok;
-      return fetch(SB_URL+'/rest/v1/app_config?key=in.(app_version,maintenance)&select=key,value',{headers:h,cache:'no-store'});
+      var u=SB_URL+'/rest/v1/app_config?key=in.(notice,app_version,maintenance)&select=';
+      return fetch(u+'key,value,updated_at',{headers:h,cache:'no-store'}).then(function(r){ return r.ok?r:fetch(u+'key,value',{headers:h,cache:'no-store'}); });
     }).then(function(r){ return r.ok?r.json():null; }).then(function(a){
-      if(!a||!a.length) return null; var m={}; a.forEach(function(x){ m[x.key]=x.value; }); return m;
+      if(!a||!a.length) return null; var m={}; a.forEach(function(x){ m[x.key]=x.value; if(x.key==='notice'&&x.updated_at) m.__nat=x.updated_at; }); return m;
     }).catch(function(){ return null; });
   }
   function verOf(v){ if(v==null) return null; if(typeof v==='number'||typeof v==='string') return Number(v)||0; return Number(v.version!=null?v.version:(v.v!=null?v.v:0))||0; }
   function poll(){
     if(PW.busy) return; PW.busy=true;
     cfgFetch().then(function(m){
-      PW.busy=false; PW.polledAt=Date.now(); if(!m) return;
-      if('maintenance' in m){ var mv=m.maintenance||{}; PW.maint={on:!!mv.on, text:String(mv.text||mv.message||'')}; paintMaint(); }
-      if('app_version' in m){ var av=m.app_version; PW.ver=verOf(av); PW.note=String((av&&av.note)||''); checkVer(); }
+      PW.busy=false; PW.polledAt=Date.now();
+      if(m){
+        if('maintenance' in m){ var mv=m.maintenance||{}; PW.maint={on:!!mv.on, text:String(mv.text||mv.message||'')}; paintMaint(); }
+        if('notice' in m) noticeApply(m.notice,m.__nat||'');
+        if('app_version' in m){ var av=m.app_version; PW.ver=verOf(av); PW.note=String((av&&av.note)||''); checkVer(); }
+      }
+      popReady();
     });
   }
-  function localVer(){ try{ var v=localStorage.getItem(VER_KEY); return v===null?null:(Number(v)||0); }catch(_){ return null; } }
-  function setLocalVer(v){ try{ localStorage.setItem(VER_KEY,String(v)); }catch(_){} }
+  function localVer(){ var v=lsGet(VER_KEY); return v===null?null:(Number(v)||0); }
+  function setLocalVer(v){ lsSet(VER_KEY,String(v)); }
   function checkVer(){
     if(PW.ver==null) return;
     var lv=localVer();
@@ -11762,77 +11954,108 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(PW.ver>lv) showUpd(); else hideUpd();
   }
   function showUpd(){
-    try{ if(sessionStorage.getItem('wsm-upd-x')===String(PW.ver)) return; }catch(_){}
+    if(ssGet('wsm-upd-x')===String(PW.ver)) return;
     if(!PW.upd){ PW.upd=document.createElement('div'); PW.upd.className='pw-bar pw-upd'; PW.upd.setAttribute('role','status'); topsEl().appendChild(PW.upd); }
     PW.upd.innerHTML=IC_NEW+'<p>새 기능이 업데이트됐어요'+(PW.note?' · '+esc(PW.note):'')+'</p><button type="button" class="pw-go" data-pw="apply">지금 반영</button><button type="button" class="pw-xx" data-pw="upd-x" aria-label="닫기">×</button>';
+    hideInstall();
   }
-  function hideUpd(){ if(PW.upd&&PW.upd.parentNode) PW.upd.parentNode.removeChild(PW.upd); PW.upd=null; }
+  function hideUpd(){ var had=!!PW.upd; if(PW.upd&&PW.upd.parentNode) PW.upd.parentNode.removeChild(PW.upd); PW.upd=null; if(had) showInstall(); }
   function applyUpdate(){
     if(PW.ver!=null) setLocalVer(PW.ver);
     var b=PW.upd&&PW.upd.querySelector('[data-pw="apply"]'); if(b){ b.disabled=true; b.textContent='반영 중…'; }
-    var go=function(){ location.reload(); };
-    var jobs=[];
+    var go=function(){ location.reload(); }, jobs=[];
     try{ if(window.caches&&caches.keys) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); }catch(_){}
     try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.update().catch(function(){}); })); })); }catch(_){}
-    var flush=(C.cur&&C.user)?save():Promise.resolve();
+    var flush=(C.cur&&C.user&&!maintPaused())?save():Promise.resolve();
     Promise.all(jobs.concat([Promise.resolve(flush).catch(function(){})])).then(go,go);
     setTimeout(go,4000);
   }
 
-  /* ── 긴급 점검: 일반 사용자는 화면을 막고 저장을 멈춤, 인증된 관리자 기기는 얇은 표시만 ── */
+  /* ── 긴급 점검: 화면은 막지 않고 클라우드 쓰기·실시간 동기화만 멈춤. 끝나면 자동 업로드 ── */
   function adminPass(){ return !!devTok()&&(!C.user||!C.admChecked||(C.admin&&C.trusted)); }
   function maintOn(){ return !!(PW.maint&&PW.maint.on); }
-  function maintBlock(){ return maintOn()&&!adminPass(); }
+  function maintPaused(){ return maintOn()&&!adminPass(); }
+  function maintParts(t){ var L=String(t||'').replace(/\r/g,'').split('\n'); return {time:(L[0]||'').trim(), why:L.slice(1).join('\n').trim()}; }
   function paintMaint(){
-    var on=maintOn(), pass=on&&adminPass();
+    var on=maintOn(), pass=on&&adminPass(), paused=on&&!pass;
     if(on&&pass){
       if(!PW.mbar){ PW.mbar=document.createElement('div'); PW.mbar.className='pw-bar pw-mbar'; PW.mbar.setAttribute('role','status'); topsEl().insertBefore(PW.mbar,topsEl().firstChild); }
-      PW.mbar.innerHTML=IC_TOOL+'<p>점검 모드 켜짐 · 다른 사용자는 지금 편집할 수 없어요</p><button type="button" class="pw-lk" data-pw="maint-admin">관리자 탭에서 끄기</button>';
-    } else if(PW.mbar){ PW.mbar.parentNode&&PW.mbar.parentNode.removeChild(PW.mbar); PW.mbar=null; }
-    if(on&&!pass){
-      if(!PW.mov){
-        PW.mov=document.createElement('div'); PW.mov.className='pw-maint'; PW.mov.setAttribute('data-gen',''); PW.mov.setAttribute('role','alertdialog'); PW.mov.setAttribute('aria-modal','true'); PW.mov.setAttribute('aria-labelledby','pwMtT');
-        document.body.appendChild(PW.mov);
-        try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(_){}
-      }
-      PW.mov.innerHTML='<div class="pw-mc">'+IC_TOOL+'<h3 id="pwMtT">지금 점검 중이에요</h3>'+
-        '<p class="pw-mt">'+esc(PW.maint.text||'잠시 기능 점검을 하고 있어요. 조금 뒤 다시 확인해 주세요.')+'</p>'+
-        '<p class="pw-mn">점검 동안에는 편집과 클라우드 저장을 멈춰요. 지금까지 작업한 내용은 이 기기에 남아 있어요.</p>'+
-        '<div class="pw-mr"><button type="button" class="pw-go" data-pw="recheck">다시 확인</button><span class="pw-ms" aria-live="polite">'+(PW.polledAt?hm(PW.polledAt)+'에 확인함':'')+'</span>'+
-        '<button type="button" class="pw-adm" data-pw="adm-login">관리자</button></div></div>';
-      document.documentElement.classList.add('pw-maint-on');
-    } else {
-      if(PW.mov&&PW.mov.parentNode){ PW.mov.parentNode.removeChild(PW.mov); }
-      PW.mov=null; document.documentElement.classList.remove('pw-maint-on');
-    }
+      PW.mbar.innerHTML=IC_TOOL+'<p>점검 모드 켜짐 · 다른 사용자는 기기에만 저장 중이에요</p><button type="button" class="pw-lk" data-pw="maint-admin">관리자 탭에서 끄기</button>';
+    } else if(PW.mbar){ if(PW.mbar.parentNode) PW.mbar.parentNode.removeChild(PW.mbar); PW.mbar=null; }
+    if(paused&&!PW.paused){
+      PW.paused=true; document.documentElement.classList.add('pw-paused');
+      clearTimeout(C.t); try{ rtLeave(); }catch(_){}
+      if(C.cur) badge('maint');
+      var key=hash(PW.maint.text||'on');
+      if(lsGet(MSEEN_KEY)!==key) popWant('maint',function(){
+        lsSet(MSEEN_KEY,key); var mp=maintParts(PW.maint.text);
+        popShow({kind:'maint', head:IC_TOOL, label:'긴급 점검', tone:'amber', title:'지금 서버 점검 중이에요',
+          meta:(mp.time?'<p class="pw-mt1">예상 시간 · '+esc(mp.time)+'</p>':'<p class="pw-mt1">예상 시간 · 곧 끝나요</p>')+(mp.why?'<p class="pw-mt2">'+esc(mp.why)+'</p>':''),
+          body:'<p>편집과 발표는 그대로 가능하며, 점검이 끝나면 작업 내용이 클라우드에 자동 저장돼요.</p>',
+          foot:[['확인','pw-pri']]});
+      });
+    } else if(!paused&&PW.paused){
+      PW.paused=false; document.documentElement.classList.remove('pw-paused'); popDrop('maint');
+      maintResume();
+    } else if(paused&&C.cur) badge('maint');
   }
-  function recheck(){
-    var s=PW.mov&&PW.mov.querySelector('.pw-ms'); if(s) s.textContent='확인 중…';
-    cfgFetch().then(function(m){
-      PW.polledAt=Date.now();
-      var mv=m&&m.maintenance;
-      if(m&&(!mv||!mv.on)){ location.reload(); return; }
-      if(mv) PW.maint={on:!!mv.on, text:String(mv.text||mv.message||'')};
-      paintMaint();
-      var s2=PW.mov&&PW.mov.querySelector('.pw-ms'); if(s2) s2.textContent=hm(Date.now())+'에 확인함 · 아직 점검 중이에요';
-    });
+  function maintResume(){
+    var cur=C.cur, dirty=!!C.maintDirty; C.maintDirty=false;
+    if(!cur||!C.user){ return; }
+    C.afterMaint=true;
+    var p=dirty?Promise.resolve(save()):Promise.resolve();
+    p.then(function(){
+      C.afterMaint=false;
+      if(C.cur!==cur) return;
+      if(C.conflict) return;
+      lsSet(MDIRTY_KEY,null);
+      if(!dirty) badge('ok');
+      else toast('점검이 끝나 클라우드에 자동 저장됐어요.',3200);
+      if(cur.team) rtJoin(cur);
+    },function(){ C.afterMaint=false; });
   }
+
+  /* 점검 중 고친 덱이 있는데 새로 열었을 때: 클라우드(옛 저장본) 대신 이 기기 작업으로 이어서 */
+  function maintLocalOffer(md){
+    var cloudOpen=function(){
+      lsSet(MDIRTY_KEY,null);
+      if(md.team) return sqOpen(md.id,true);
+      C.sb.from('decks').select('id,title,updated_at').eq('id',md.id).single().then(function(r){ if(r.error||!r.data) return; C.list=[r.data]; openDeck(r.data.id,true); });
+    };
+    showBar('점검 중에 고친 「'+md.title+'」 작업이 이 기기에 남아 있어요.',[
+      ['이 기기 작업으로 이어서',function(){
+        if(!W.restoreLocal) return;
+        W.restoreLocal().then(function(okr){ if(!okr){ toast('이 기기 임시저장본을 찾지 못했어요. 클라우드 저장본을 열어 주세요.',3200); return; }
+        setTimeout(function(){
+          if(md.team){ showBar('팀 덱은 다른 팀원 수정과 겹칠 수 있어요. 지금 화면을 내 덱으로 복사해 둘까요?',[['내 덱으로 복사',function(){ lsSet(MDIRTY_KEY,null); curToMine(); }]]); return; }
+          attach(md.id,md.title); C.maintDirty=true;
+          if(maintPaused()){ badge('maint'); return; }
+          Promise.resolve(save()).then(function(){ if(!C.conflict&&C.cur&&C.cur.id===md.id){ C.maintDirty=false; lsSet(MDIRTY_KEY,null); toast('점검 중 작업을 클라우드에 저장했어요.',3000); } });
+        },400); });
+      }],
+      ['클라우드 저장본 열기',cloudOpen]
+    ]);
+  }
+
+  /* ── 동시 편집 인원 제한 바 (팀 덱 6명 초과 → 읽기 전용) ── */
+  function paintRO(on,n){
+    if(on){
+      if(!PW.rbar){ PW.rbar=document.createElement('div'); PW.rbar.className='pw-bar pw-rbar'; PW.rbar.setAttribute('role','status'); topsEl().appendChild(PW.rbar); }
+      PW.rbar.innerHTML=IC_EYE+'<p>현재 '+(n||6)+'명이 함께 편집 중이에요 · 읽기 전용</p>';
+    } else if(PW.rbar){ if(PW.rbar.parentNode) PW.rbar.parentNode.removeChild(PW.rbar); PW.rbar=null; }
+  }
+
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-pw]'); if(!b) return;
     var a=b.getAttribute('data-pw');
-    if(a==='install'&&PW.bip){ var ev=PW.bip; PW.bip=null; ev.prompt(); (ev.userChoice||Promise.resolve({})).then(function(c){ if(c&&c.outcome==='accepted') hideInstall(); else showInstall(); }); return; }
-    if(a==='inst-x'){ try{ localStorage.setItem(INST_KEY,String(Date.now())); }catch(_){} hideInstall(); return; }
+    if(a==='install') return doPrompt();
+    if(a==='inst-x'){ lsSet(INST_KEY,String(Date.now())); hideInstall(); return; }
     if(a==='apply') return applyUpdate();
-    if(a==='upd-x'){ try{ sessionStorage.setItem('wsm-upd-x',String(PW.ver)); }catch(_){} hideUpd(); return; }
-    if(a==='recheck') return recheck();
-    if(a==='maint-admin'||a==='adm-login'){ C.tab=C.user?'admin':C.tab; if(C.modal) render(); else open(); return; }
-  });
-  /* 점검 중 일반 사용자의 키 입력·붙여넣기 차단 (화면이 덮여 있어도 포커스가 남은 경우 대비) */
-  ['keydown','paste','drop','beforeinput'].forEach(function(t){
-    document.addEventListener(t,function(e){ if(maintBlock()&&!(e.target.closest&&e.target.closest('.pw-maint,.wc-back'))){ e.preventDefault(); e.stopPropagation(); } },true);
+    if(a==='upd-x'){ ssSet('wsm-upd-x',String(PW.ver)); hideUpd(); return; }
+    if(a==='maint-admin'){ C.tab=C.user?'admin':C.tab; if(C.modal) render(); else open(); return; }
   });
   function pwStart(){
-    showInstall(); poll();
+    showInstall(); poll(); setTimeout(popReady,3000);
     clearInterval(PW.timer); PW.timer=setInterval(function(){ if(document.visibilityState==='visible') poll(); },60000);
   }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&Date.now()-PW.polledAt>5000) poll(); });
@@ -11840,18 +12063,20 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 
   /* ── 관리자: 업데이트 알림 · 긴급 점검 ── */
   function admUpdHTML(){
-    var A=C.adm, m=PW.maint||{on:false,text:''};
+    var A=C.adm, m=PW.maint||{on:false,text:''}, mp=maintParts(m.text);
     if(A.mon===null||A.mon===undefined) A.mon=!!m.on;
-    if(A.mtext===null||A.mtext===undefined) A.mtext=m.text||'';
+    if(A.mtime===null||A.mtime===undefined) A.mtime=mp.time;
+    if(A.mwhy===null||A.mwhy===undefined) A.mwhy=mp.why;
     return '<section class="wc-sec"><h4>앱 업데이트 알림</h4>'+
         '<p class="wc-note">새 기능을 배포한 뒤 누르면, 사용자 화면 위에 [지금 반영] 한 줄이 떠요. 지금 서버 버전: '+(PW.ver==null?'확인 전':PW.ver)+'</p>'+
-        '<div class="wc-row"><input class="wc-in" name="adm-unote" maxlength="120" placeholder="짧은 변경 내용 (선택, 예: 실시간 커서 반영)" value="'+esc(A.unote||'')+'" aria-label="변경 내용">'+
+        '<div class="wc-row"><input class="wc-in" name="adm-unote" maxlength="120" placeholder="변경 내용" value="'+esc(A.unote||'')+'" aria-label="변경 내용">'+
         '<button type="button" class="pri" data-wc="adm-bump"'+(A.busy?' disabled':'')+'>전 팀원에게 업데이트 알림 보내기</button></div>'+
       '</section>'+
       '<section class="wc-sec"><h4>긴급 점검 모드</h4>'+
-        '<p class="wc-note">켜면 다른 사용자 화면은 점검 안내로 덮이고 편집·저장이 멈춰요. 이 기기(인증된 관리자)는 그대로 쓸 수 있어요. 1분 안에 모두에게 반영돼요.</p>'+
-        '<div class="wc-row"><input class="wc-in" name="adm-mtext" maxlength="200" placeholder="안내 문구 (예: 16:30~16:40 기능 업데이트 점검 중입니다)" value="'+esc(A.mtext)+'" aria-label="점검 안내 문구">'+
-        '<label class="wc-chk"><input type="checkbox" name="adm-mon"'+(A.mon?' checked':'')+'> 점검 모드 켜기</label>'+
+        '<p class="wc-note">켜면 다른 사용자는 편집·발표를 그대로 하되 기기에만 저장되고, 클라우드 저장과 팀 실시간 동기화가 멈춰요. 끄면 자동으로 클라우드에 올라가요. 1분 안에 모두에게 반영돼요.</p>'+
+        '<label class="wc-chk wc-chk-l"><input type="checkbox" name="adm-mon"'+(A.mon?' checked':'')+'> 긴급 점검 모드 켜기</label>'+
+        '<div class="wc-row"><input class="wc-in wc-in-s" name="adm-mtime" maxlength="40" placeholder="예상 시간" value="'+esc(A.mtime)+'" aria-label="예상 시간">'+
+        '<input class="wc-in" name="adm-mwhy" maxlength="150" placeholder="점검 안내" value="'+esc(A.mwhy)+'" aria-label="점검 안내">'+
         '<button type="button" class="pri" data-wc="adm-maint"'+(A.busy?' disabled':'')+'>저장</button></div>'+
       '</section>';
   }
@@ -11867,12 +12092,12 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     });
   }
   function admMaint(){
-    var on=!!C.adm.mon, text=String(C.adm.mtext||'').trim().slice(0,200);
-    if(on&&!text) return admMsg('점검 안내 문구를 넣어 주세요.','err');
+    var on=!!C.adm.mon, tm=String(C.adm.mtime||'').trim().slice(0,40), why=String(C.adm.mwhy||'').trim().slice(0,150);
+    var text=(tm||why)?(tm+'\n'+why).replace(/\n$/,''):'';
     admBusy(true); admMsg('저장 중…','help');
     adm('maintenance_set',{on:on,text:text}).then(function(j){
       admBusy(false);
-      if(j.ok){ PW.maint={on:on,text:text}; paintMaint(); admMsg(on?'점검 모드를 켰어요. 다른 사용자는 1분 안에 점검 안내가 떠요.':'점검 모드를 껐어요.','ok'); return; }
+      if(j.ok){ PW.maint={on:on,text:text}; paintMaint(); admMsg(on?'점검 모드를 켰어요. 다른 사용자는 1분 안에 기기 저장으로 바뀌어요.':'점검 모드를 껐어요. 다른 사용자는 1분 안에 클라우드에 자동 저장돼요.','ok'); return; }
       if(admOld(j)) return admMsg('서버에 아직 점검 모드 기능이 없어요. 서버 작업 후 다시 눌러 주세요.','err');
       admMsg(admErr(j),'err');
     });
@@ -11881,12 +12106,14 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   /* ── 시작: 버튼 달기, 지난 세션이 있으면 SDK 불러오고 이어서 열기 안내 ── */
   var tries=0;
   (function mount(){ if(!mountBtn()&&tries++<50) setTimeout(mount,100); })();
-  loadNotice(); pwStart();
+  pwStart();
   /* 로그인 기록이 없으면 접속할 때마다 시작 창을 띄움 (복구 배너 · 다른 창이 떠 있으면 건너뜀) */
-  if(configured&&!(hasSession()||hasAuthUrl())&&location.search.indexOf('capture')<0) setTimeout(function(){ if(W.hooks.canStart&&W.hooks.canStart()) W.hooks.openStart(); },900);
+  if(configured&&!(hasSession()||hasAuthUrl())&&location.search.indexOf('capture')<0) popWant('start',function(){ if(W.hooks.canStart&&W.hooks.canStart()) W.hooks.openStart(); });
   if(configured&&(hasSession()||hasAuthUrl())) loadSdk().then(function(){
     var last=''; try{ last=localStorage.getItem('wsm-cloud-cur')||''; }catch(_){}
     if(!C.user||!last) return;
+    var md=null; try{ md=JSON.parse(lsGet(MDIRTY_KEY)||'null'); }catch(_){}
+    if(md&&md.key===last){ maintLocalOffer(md); return; }
     if(last.indexOf('t:')===0) return C.sb.from('team_decks').select('id,title,updated_at').eq('id',last.slice(2)).single().then(function(r){
       if(r.error||!r.data||C.status!=='active') return;
       showBar('지난번 팀 덱 「'+r.data.title+'」 · '+when(r.data.updated_at)+' 저장본','이어서 열기',function(){ sqOpen(r.data.id,true); });
