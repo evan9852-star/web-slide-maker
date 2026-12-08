@@ -1413,7 +1413,20 @@ html.v65-printing body,html.v65-printing .deck,html.v65-printing #deck,html.v65-
 .st-c.pri{background:var(--orange-tint);border:1.5px solid var(--orange)}
 .st-c.pri b{color:var(--orange-ink)}
 .st-c.pri:hover{background:color-mix(in srgb,var(--orange) 18%,#fff)}
+.th-gap{position:relative;height:calc(6px + 28px * var(--open,0));transition:height .14s ease-out}
+.th-gap::before{content:'';position:absolute;left:4px;right:4px;top:50%;border-top:1px solid var(--orange);opacity:var(--open,0)}
+.th-gbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(calc(.92 + .08 * var(--open,0)));opacity:var(--open,0);pointer-events:none;
+  font:inherit;font-size:11.5px;font-weight:600;line-height:1.3;padding:3px 10px;border-radius:6px;background:#FFF7F0;border:1px solid var(--orange);color:var(--orange-ink);cursor:pointer;white-space:nowrap}
+.th-gap.live .th-gbtn{pointer-events:auto}
+.th-list.dragging .th-gap,.thumbs .th.dragging~.th-gap{--open:0}
+@media (hover:none),(pointer:coarse){.th-gap{display:none}}
+html.tool .gal-pop.at-th{left:var(--gx)!important;top:var(--gy)!important;bottom:auto;transform:none}
+@media print{.th-gap{display:none!important}}
 .st-c.st-wide{grid-column:1/-1;min-height:0}
+.tm-m{width:min(440px,94vw)}
+.tm-m .tm-big{margin:12px 0 10px;font-size:26px;font-weight:800;color:var(--orange-ink);letter-spacing:-.01em;line-height:1.3;font-variant-numeric:tabular-nums}
+.tm-foot{display:flex;justify-content:flex-end;margin-top:18px}
+.tm-foot button{font:inherit;font-size:14px;font-weight:700;height:40px;padding:0 22px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
 .st-foot{display:flex;justify-content:center;margin-top:16px}
 .st-foot button{font:inherit;font-size:13px;font-weight:700;color:var(--n500);background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
 .st-foot button:hover{background:var(--n050);color:var(--n900)}
@@ -3642,6 +3655,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     var sec=tplSlide(id); if(!sec) return;
     var at=CFG.slides.length, cid=(slides[docIndex()]||{}).id;
     for(var k=0;k<CFG.slides.length;k++){ if(CFG.slides[k].id===cid){ at=k+1; break; } }
+    if(galInsertAt!==null) at=Math.max(0,Math.min(CFG.slides.length,galInsertAt));
     addSlide(sec,at,sec.getAttribute('data-label')); closePops();
   }
   /* ── 장 배경색: 하단 바 [배경] → 지금 장(또는 모든 장) ── */
@@ -3683,7 +3697,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     BLK.forEach(function(b){ if(b[0]==='|'){ gi++; h+='<h5>'+groups[gi]+'</h5>'; } else h+='<button type="button" data-ins="'+b[0]+'">'+esc(b[1])+'</button>'; });
     return h+'</div>';
   }
-  function closePops(){ [gal,blkPop].forEach(function(p){ if(p) p.classList.remove('on'); });
+  var galInsertAt=null;
+  function closePops(){ [gal,blkPop].forEach(function(p){ if(p) p.classList.remove('on'); }); if(gal) gal.classList.remove('at-th'); galInsertAt=null;
     if(ins) [].forEach.call(ins.querySelectorAll('button'),function(b){ b.setAttribute('aria-expanded','false'); }); hidePeek(); }
   function togglePop(p,btn){ var on=!p.classList.contains('on'); closePops(); if(on){ p.classList.add('on'); btn.setAttribute('aria-expanded','true'); } }
   function buildIns(){
@@ -4354,7 +4369,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   function idbSave(){
     if(!TOOL||!AS.ready||!AS.on) return; clearTimeout(AS.t); AS.pend=false;
     var x=snap().split('\u0000'), rec={deck:x[0], cfg:x[1], font:document.getElementById('userfont').textContent, savedAt:Date.now(),
-      fileName:fileHandle?fileHandle.name:'', title:CFG.display.title||'', savedToFile:!!fileHandle&&HI===savedHI};
+      fileName:fileHandle?fileHandle.name:'', title:CFG.display.title||'', savedToFile:(!!fileHandle&&HI===savedHI)||AS.cloudHI===HI};
     idbReq('docs','readwrite',function(st){ return st.put(rec,AS.key); }).then(function(){ AS.ok=true; AS.idbAt=rec.savedAt; paintStatus(); })
       .catch(function(){ if(AS.ok!==false||!AS.warned){ AS.warned=true; toast('이 브라우저에 임시저장하지 못했어요 (사생활 보호 모드이거나 저장 공간 부족). 편집은 계속할 수 있고, ⌘/Ctrl+S로 파일에 저장하세요.',5200); } AS.ok=false; paintStatus(); });
   }
@@ -4468,7 +4483,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   /* ⌘/Ctrl+S = 작업본 저장(같은 파일에 덮어쓰기) · ⌘/Ctrl+Shift+S = 다른 이름으로 */
   addEventListener('keydown',function(e){
     if(!(e.metaKey||e.ctrlKey)||e.altKey||(e.key||'').toLowerCase()!=='s'||!document.getElementById('bEdit')) return;
-    e.preventDefault(); e.stopPropagation(); if(pm) return; saveHTML(false,e.shiftKey);
+    e.preventDefault(); e.stopPropagation(); if(pm) return; var ci=WSM_H.cloudInfo?WSM_H.cloudInfo():null; if(ci&&ci.user&&!e.shiftKey&&WSM_H.saveCloud) return WSM_H.saveCloud(); saveHTML(false,e.shiftKey);
   },true);
 
   /* ══ 작업 화면 v2: 왼쪽 썸네일 · 오른쪽 편집 도구 · 저장 상태 · 내 보관함 · 레이아웃 바꾸기 · 넘침 정리 ══ */
@@ -4527,7 +4542,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     docbar=document.createElement('div'); docbar.className='docbar'; docbar.setAttribute('data-gen','');
     docbar.innerHTML='<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><button type="button" class="db-st" aria-live="polite"></button>'+
       '<button type="button" data-d="start" title="시작 창 열기 (덱 만들기 · 클라우드 · OT 덱 · 빈 덱)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 7.25 8 2.5l5.75 4.75M3.75 6.5v6.25a1 1 0 0 0 1 1h6.5a1 1 0 0 0 1-1V6.5M6.5 13.75v-3.5h3v3.5"/></svg><span>시작</span></button>'+
-      '<button type="button" data-d="open" aria-haspopup="menu" aria-expanded="false" title="열기 (내 컴퓨터 · 클라우드)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button><button type="button" data-d="save" aria-haspopup="menu" aria-expanded="false" title="저장 (내 컴퓨터 · 클라우드 · ⌘/Ctrl+S)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.25v7.5M4.75 6.75 8 10l3.25-3.25M2.75 11.5v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V11.5"/></svg><span>저장</span></button>';
+      '<button type="button" data-d="open" aria-haspopup="menu" aria-expanded="false" title="열기 (내 컴퓨터 · 클라우드)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button>';
     body.appendChild(docbar);
     var tbar=document.createElement('div'); tbar.className='topbar'; tbar.setAttribute('data-gen',''); body.insertBefore(tbar,body.firstChild);
     var ti=docbar.querySelector('.db-title'); ti.value=CFG.display.title||'';
@@ -4573,6 +4588,17 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     if(!thumbs){
       thumbs=document.createElement('aside'); thumbs.className='thumbs'; thumbs.setAttribute('data-gen',''); thumbs.setAttribute('aria-label','슬라이드 목록'); body.appendChild(thumbs);
       thumbs.addEventListener('click',onThumb);
+      var gapRaf=0, gapY=0, gapOn=null, gapHot=null, fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+      var setOpen=function(g,t){ if(!g) return; g.style.setProperty('--open',t.toFixed(3)); g.classList.toggle('live',t>.35); };
+      thumbs.addEventListener('mousemove',function(e){ if(!fine) return; gapY=e.clientY; gapHot=e.target.closest&&e.target.closest('.th-gbtn')?e.target.closest('.th-gap'):null; if(gapRaf) return;
+        gapRaf=requestAnimationFrame(function(){ gapRaf=0;
+          if(thDrag>=0){ if(gapOn){ setOpen(gapOn,0); gapOn=null; } return; }
+          var best=null, bd=1e9; [].forEach.call(thumbs.querySelectorAll('.th-gap'),function(g){ var r=g.getBoundingClientRect(), d=Math.abs(gapY-(r.top+r.height/2)); if(d<bd){ bd=d; best=g; } });
+          var t=gapHot?1:Math.max(0,1-bd/38); if(gapHot) best=gapHot;
+          if(gapOn&&gapOn!==best) setOpen(gapOn,0);
+          gapOn=t>0?best:null; if(best) setOpen(best,t);
+        }); });
+      thumbs.addEventListener('mouseleave',function(){ if(gapOn){ setOpen(gapOn,0); gapOn=null; } });
       thumbs.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('th')){ e.preventDefault(); e.target.click(); } });
       thumbs.addEventListener('dragstart',function(e){ var t=e.target.closest('.th'); if(!t) return; thDrag=+t.getAttribute('data-ti'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',String(thDrag)); }catch(_){} t.classList.add('dragging'); });
       thumbs.addEventListener('dragover',function(e){ var t=e.target.closest('.th'); if(!t||thDrag<0) return; e.preventDefault(); [].forEach.call(thumbs.querySelectorAll('.th.drop'),function(x){ x.classList.remove('drop'); }); t.classList.add('drop'); });
@@ -4580,11 +4606,12 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       thumbs.addEventListener('dragend',function(){ thDrag=-1; [].forEach.call(thumbs.querySelectorAll('.drop,.dragging'),function(x){ x.classList.remove('drop','dragging'); }); });
     }
     var cid=(curSlide()||{}).id, n=0, sc=thumbs.scrollTop;
+    var GAP=function(i){ return '<div class="th-gap" data-gi="'+i+'"><button type="button" class="th-gbtn" data-ta="gadd" tabindex="-1">+ 장 추가</button></div>'; };
     thumbs.innerHTML='<p class="th-h">슬라이드</p><div class="th-list">'+CFG.slides.map(function(it,i){ var s=document.getElementById(it.id); if(!s) return ''; if(it.on) n++;
-      return '<div class="th'+(it.on?'':' off')+(it.id===cid?' cur':'')+'" tabindex="0" role="button" draggable="true" data-ti="'+i+'" data-id="'+it.id+'" title="'+esc(s.getAttribute('data-label')||'')+'">'+
+      return GAP(i)+'<div class="th'+(it.on?'':' off')+(it.id===cid?' cur':'')+'" tabindex="0" role="button" draggable="true" data-ti="'+i+'" data-id="'+it.id+'" title="'+esc(s.getAttribute('data-label')||'')+'">'+
         '<span class="th-n">'+(it.on?n:'–')+'</span><div class="th-pv"><div></div></div>'+
         '<div class="th-act"><button type="button" data-ta="dup" title="복제" aria-label="복제">'+ic('copy','ta-ic')+'</button><button type="button" data-ta="hide" title="'+(it.on?'숨기기':'다시 보이기')+'">'+(it.on?'<svg class="ta-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.75 8 3.75 14.5 8 14.5 8 12 12.25 8 12.25 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>':'<svg class="ta-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.75 8 3.75 14.5 8 14.5 8 12 12.25 8 12.25 1.5 8 1.5 8z"/><path d="M2.5 13.5l11-11"/></svg>')+'</button>'+(it.custom?'<button type="button" data-ta="del" title="삭제" aria-label="삭제">'+ic('x','ta-ic')+'</button>':'')+'</div></div>'; }).join('')+
-      '</div><button type="button" class="th-add" data-ta="add">+ 장 추가</button>';
+      GAP(CFG.slides.length)+'</div><button type="button" class="th-add" data-ta="add">+ 장 추가</button>';
     [].forEach.call(thumbs.querySelectorAll('.th'),function(t){ var s=document.getElementById(t.getAttribute('data-id')); if(!s) return; var h=t.querySelector('.th-pv>div'), c=cleanClone(s);
       if(!c.querySelector('.stage')) wrap(c); h.appendChild(c); });
     thumbs.scrollTop=sc;
@@ -4660,6 +4687,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     var b=e.target.closest('[data-ta]'), t=e.target.closest('.th');
     if(b){ e.stopPropagation(); var a=b.getAttribute('data-ta');
       if(a==='add'){ if(!ins) buildIns(); refreshGal(); return togglePop(gal,b); }
+      if(a==='gadd'){ if(!ins) buildIns(); refreshGal(); var gp=b.closest('.th-gap'); togglePop(gal,b);
+        if(gal.classList.contains('on')){ galInsertAt=+gp.getAttribute('data-gi'); var br=b.getBoundingClientRect(); gal.classList.add('at-th');
+          gal.style.setProperty('--gx',Math.round(br.right+10)+'px'); gal.style.setProperty('--gy',Math.round(Math.max(8,Math.min(innerHeight-gal.offsetHeight-8,br.top-24)))+'px'); }
+        return; }
       var i=+t.getAttribute('data-ti'), it=CFG.slides[i], s=document.getElementById(it.id);
       if(a==='dup'){ var cl=s.cloneNode(true); [].forEach.call(cl.querySelectorAll('[data-gen-slide],[data-gen]'),function(n){ n.parentNode.removeChild(n); }); return addSlide(cl,i+1,(s.getAttribute('data-label')||'')+' (복제)'); }
       if(a==='hide'){ it.on=!it.on; refresh(); return; }
@@ -4682,6 +4713,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     var b=e.target.closest&&e.target.closest('[data-lib]'); if(!b) return; e.stopPropagation();
     var sec=libSlide(b.getAttribute('data-lib')); if(!sec) return; var at=CFG.slides.length, cid=(curSlide()||{}).id;
     for(var k=0;k<CFG.slides.length;k++){ if(CFG.slides[k].id===cid){ at=k+1; break; } }
+    if(galInsertAt!==null) at=Math.max(0,Math.min(CFG.slides.length,galInsertAt));
     addSlide(sec,at,sec.getAttribute('data-label')); closePops(); hidePeek(); if(root.classList.contains('sp-open')) buildSlideList();
   },true);
   /* ── 내용 유지한 채 레이아웃 바꾸기 ── */
@@ -4880,7 +4912,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       '<button type="button" data-em="handout" aria-pressed="'+(exMode==='handout'?'true':'false')+'">배포용</button>'+
       '</div></div>'+
       '<button type="button" role="menuitem" data-x="final">완성본 파일 (HTML)<small>선택한 용도로 저장 · 편집 도구 없음</small></button>'+
-      '<button type="button" role="menuitem" data-x="pdf">PDF / 인쇄<small>양쪽 패널 자동 접힘 · PDF로 저장</small></button>';
+      '<button type="button" role="menuitem" data-x="pdf">PDF / 인쇄<small>양쪽 패널 자동 접힘 · PDF로 저장</small></button>'+
+      '<button type="button" role="menuitem" data-x="work">작업본 파일 백업 (.html)<small>편집할 수 있는 파일로 내 컴퓨터에 저장</small></button>';
     body.appendChild(exMenu); btn.setAttribute('aria-expanded','true');
     var r=btn.getBoundingClientRect(); exMenu.style.top=(r.bottom+6)+'px'; exMenu.style.left=Math.max(8,Math.min(innerWidth-exMenu.offsetWidth-8,r.right-exMenu.offsetWidth))+'px';
     exMenu.addEventListener('click',function(e){
@@ -4891,6 +4924,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         return;
       }
       var b=e.target.closest('[data-x]'); if(!b) return; var x=b.getAttribute('data-x'); closeEx();
+      if(x==='work') return saveHTML(false);
       if(x==='final'){
         var prev=CFG.display.mode; CFG.display.mode=exMode; refresh();
         Promise.resolve(saveHTML(true)).finally(function(){ CFG.display.mode=prev; refresh(); });
@@ -5896,7 +5930,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
             }).join('');
             var fp=[same?'* 모두 '+esc(pu.v.replace(' / ',' 보장 · ')):'', common?'* 공통 조건: '+esc(common.replace(/^\(|\)$/g,'')):'',
               ci===0&&hasWaive?'* 납입면제: 약관에서 정한 사유가 생기면 이후 보험료를 내지 않아도 보장이 유지됩니다 (사유와 범위는 약관 확인)':''].filter(Boolean);
-            out.push({dark:false, kind:'detail', label:sc(ck)+(gr.lab?' / '+gr.lab:'')+tag, step:'담보 상세', notes:'담보 이름은 화면용으로 줄였습니다. 원문: '+pg.map(function(x){ return x.raw; }).join(' / '),
+            out.push({dark:false, kind:'detail', cat:ck, label:sc(ck)+(gr.lab?' / '+gr.lab:'')+tag, step:'담보 상세', notes:'담보 이름은 화면용으로 줄였습니다. 원문: '+pg.map(function(x){ return x.raw; }).join(' / '),
               html:'<p class="sub r" style="--i:0">'+esc(gr.lab?sc(ck)+' / '+gr.lab:ck)+' · 월 '+comma(gSum)+'원'+tag+'</p>'+
                    '<h2 class="r" style="--i:1"><span class="hl">'+esc(gName)+'</span> 담보 '+gl.length+'개 · 월 '+comma(gSum)+'원</h2>'+
                    '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>담보</th><th class="num">'+(amtWon?'가입금액':esc(P.amtHead))+'</th>'+(same?'':'<th>만기 / 납기</th>')+'<th class="num">월 보험료</th></tr></thead><tbody>'+tb+'</tbody></table>'+
@@ -6229,7 +6263,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       if(ey>=sy+3&&ey<=ry+1) rejoinDate=endFmt;
       else rejoinDate=ry+'.'+('0'+smon).slice(-2);
     }
-    return {gen:gen, cycle:cycle, startDate:startFmt, endDate:endFmt, rejoinDate:rejoinDate, insurer:lrCleanInsurer(insurer||''), product:lrShortProd(product||'')};
+    return {gen:gen, cycle:cycle, startDate:startFmt, endDate:endFmt, rejoinDate:rejoinDate, rejoinYear:cycle>0?sy+cycle:null, insurer:lrCleanInsurer(insurer||''), product:lrShortProd(product||'')};
   }
   function beforeAfterSlides(rowsA,rowsB){
     var ra=normRows(rowsA), rb=normRows(rowsB); if(ra.length<2||rb.length<2) return [];
@@ -6569,9 +6603,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
     // 4-B. 실손의료비 세대 및 재가입(5세대 전환) 시점 추출 (Page 2 실손 계약 + 진단/분석 담보별 현황)
     (function(){
-      var best=null;
+      var best=null, bestC=null;
       lr.contracts.forEach(function(c){
         if(!best&&/실손/.test(c.productRaw)&&c.date){
+          bestC=c;
           var endIso='';
           var mYr=/(\d{1,2})년/.exec(c.insPeriod||'');
           var mSt=/(19\d{2}|20\d{2})-(\d{2})/.exec(c.date);
@@ -6596,7 +6631,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
               if(dts&&dts.length>=2){
                 var stD=dts[0], enD=dts[1];
                 var ins='', prod='';
-                lr.contracts.forEach(function(c){ if(!ins&&c.date===stD.replace(/\./g,'-')){ ins=c.insurerRaw; prod=c.productRaw; } });
+                lr.contracts.forEach(function(c){ if(!ins&&c.date===stD.replace(/\./g,'-')){ ins=c.insurerRaw; prod=c.productRaw; bestC=c; } });
                 best=buildSilsonInfo(stD, enD, ins, prod);
               }
             }
@@ -6604,6 +6639,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         });
       }
       lr.silson=best;
+      if(best&&bestC){ bestC.hasSilson=true; bestC.silsonInfo={gen:best.gen, startDate:best.startDate, rejoinDate:best.rejoinDate, rejoinYear:best.rejoinYear}; }
     })();
 
     // 5. Lapsed / Cancelled contract summary
@@ -6997,7 +7033,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           if(c.insPeriod&&c.insPeriod!=='0년') perParts.push(c.insPeriod+(c.insPeriod==='종신'?'':' 만기'));
           var perTxt=perParts.length?perParts.join(' · '):(c.isAuto?'단기·단체':'-');
           var pTxt=c.prem>0?(comma(c.prem)+'원'):'0원';
-          return '<tr><td>'+esc(c.insurer)+'</td><td>'+esc(c.product)+'</td><td style="white-space:nowrap">'+esc(perTxt)+'</td><td class="num"><b>'+esc(pTxt)+'</b></td></tr>';
+          var silTag=c.hasSilson&&c.silsonInfo?'<br><span style="display:inline-block;margin-top:2px;font-size:.78em;font-weight:600;color:var(--orange-ink)">실손 포함 · '+(c.silsonInfo.rejoinYear?c.silsonInfo.rejoinYear+'년 재가입 예정':'갱신형')+'</span>':'';
+          return '<tr><td>'+esc(c.insurer)+'</td><td>'+esc(c.product)+'</td><td style="white-space:nowrap">'+esc(perTxt)+silTag+'</td><td class="num"><b>'+esc(pTxt)+'</b></td></tr>';
         }).join('');
         if(isLast){
           trs+='<tr class="hero"><td>합계 ('+lr.contractCnt+'건)</td><td>당사 '+lr.oursCnt+'건 · 타사 '+lr.othersCnt+'건</td><td>월 합산 기준</td><td class="num">'+comma(lr.monthlyPrem)+'원</td></tr>';
@@ -7007,7 +7044,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
           :('현재 <span class="hl">'+lr.contractCnt+'건</span>의 유효 계약을 보유 중입니다');
         var cFoot='* '+srcFoot+(hasZeroOrDiff?' · 납입완료·자동차·실손 계약은 합산 보험료와 다를 수 있습니다.':'');
         out.push({dark:false, kind:'contracts', label:'보유계약 현황'+tg, step:'종합 진단',
-          notes:'보유계약 원문: '+pg.map(function(c){ return c.insurerRaw+' '+c.productRaw+' ('+comma(c.prem)+'원)'; }).join(' / '),
+          notes:'보유계약 원문: '+pg.map(function(c){ return c.insurerRaw+' '+c.productRaw+' ('+comma(c.prem)+'원)'; }).join(' / ')+
+            pg.filter(function(c){ return c.hasSilson&&c.silsonInfo; }).map(function(c){ var si=c.silsonInfo; return ' · 실손 안내: '+c.insurerRaw+' '+c.productRaw+' 계약에 실손의료비가 함께 들어 있습니다 ('+si.gen+', '+si.startDate+' 가입'+(si.rejoinYear?', '+si.rejoinYear+'년 재가입 예정':', 재가입 주기 없는 갱신형')+'). 종합보험을 정리할 때 실손이 같이 빠지지 않는지 꼭 확인합니다.'; }).join(''),
           html:'<p class="sub r" style="--i:0">보유계약 현황 · 총 '+lr.contractCnt+'건'+tg+'</p>'+
                '<h2 class="r" style="--i:1">'+cH2+'</h2>'+
                '<table class="ftbl t-zebra r" style="--i:2"><thead><tr><th>보험사</th><th>상품명</th><th>납입 · 만기</th><th class="num">월 보험료</th></tr></thead><tbody>'+trs+'</tbody></table>'+
@@ -7807,7 +7845,10 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     // 5. (선택, 기본 OFF) 제안 설계 전체 담보 상세 표
     if(on('prop_detail')){
       prop.forEach(function(s){
-        if(s.kind==='mix'||s.kind==='detail'){ var c=Object.assign({},s); c.step='보완 설계'; if(c.html.indexOf('fineprint')<0) c.html+='<p class="fineprint r" style="--i:5">* 출처: '+esc(prodShort)+' 가입설계서 · 세부 지급 조건은 약관 확인.</p>'; out.push(c); }
+        if(s.kind==='mix'||s.kind==='detail'){ var c=Object.assign({},s); c.step='보완 설계';
+          if(s.cat==='수술 · 입원 · 골절'&&lr&&lr.silson){ var sil=lr.silson, silT=sil.rejoinYear?'실손 '+sil.rejoinYear+'년 재가입 예정':'보유 실손(갱신형) 병행';
+            c.html=c.html.replace('</p>',' · <b style="color:var(--orange-ink)">'+esc(silT)+'</b></p>');
+            c.notes=(c.notes||'')+' 보유 실손: '+sil.gen+' ('+sil.startDate+' 가입'+(sil.rejoinYear?', '+sil.rejoinYear+'년에 재가입하면 그때 약관으로 바뀝니다':', 재가입 주기가 없는 갱신형')+'). 실손은 실제 쓴 치료비를 돌려받고, 이 장의 정액 수술·입원비는 정해진 금액을 따로 받는 보장이라 함께 준비합니다.'; } if(c.html.indexOf('fineprint')<0) c.html+='<p class="fineprint r" style="--i:5">* 출처: '+esc(prodShort)+' 가입설계서 · 세부 지급 조건은 약관 확인.</p>'; out.push(c); }
       });
     }
 
@@ -9121,8 +9162,34 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       var cOn=set.filter(function(c){ return state[c[0]]!==false; }).length, cOpen=impEl&&impEl.getAttribute('data-cdopen')==='1';
       return '<details class="rv-cd"'+(cOpen?' open':'')+'><summary>세부 장 선택 · '+cOn+'/'+set.length+'장 <span class="cd-ar" aria-hidden="true">▾</span></summary><div class="rv-cards">'+set.map(function(c){ return '<label><input type="checkbox" '+attr+'="'+c[0]+'"'+(state[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>'; }).join('')+'</div></details>';
     }
+    function termCheck(){
+      RV.srcs.forEach(function(s){
+        if(s.mode!=='A'||s.termChecked||!s.sheets||!s.sheets[s.cur]) return; s.termChecked=true;
+        var rows=normRows(srcRowsOf(s)); if(rows.length<2) return;
+        var it=(proposalItems(rows[0],rows.slice(1)).items)||[]; if(!it.length) return;
+        var main=it.filter(function(x){ return /^(주계약|주보험)/.test(x.nm)||/주계약|주보험/.test(x.raw); })[0], per, pay, basis;
+        if(main){ per=main.per; pay=main.pay; basis='주계약'; } else { per=modeOf(it.map(function(x){ return x.per; })).v; pay=modeOf(it.map(function(x){ return x.pay; })).v; basis='대부분의 담보'; }
+        per=String(per||'').trim(); pay=String(pay||'').trim();
+        if(!per||per==='-'||/종신/.test(per)) return;
+        var perT=/세/.test(per)?per.replace(/\s*만기$/,'')+' 만기':per+' 만기', payT=pay&&pay!=='-'?(/납/.test(pay)?pay:pay+'납'):'';
+        termAlert(s.name||'가입설계서', basis, (payT?payT+' / ':'')+perT);
+      });
+    }
+    function termAlert(fname,basis,txt){
+      var bk=document.createElement('div'); bk.className='cm-back'; bk.setAttribute('data-gen','');
+      bk.innerHTML='<div class="st-m tm-m" role="alertdialog" aria-labelledby="tmT" tabindex="-1"><header><h3 id="tmT">종신이 아닌 설계예요</h3></header>'+
+        '<p class="tm-big">'+esc(txt)+'</p>'+
+        '<p class="ot-sub">'+esc(fname)+' · '+esc(basis)+' 기준이에요. 보통은 종신으로 설계하니, 보험기간이 맞는지 가입설계서를 다시 확인해 주세요.</p>'+
+        '<div class="tm-foot"><button type="button" class="pri" data-tm>확인</button></div></div>';
+      document.body.appendChild(bk);
+      var ok=bk.querySelector('[data-tm]'); ok.focus();
+      function cl(){ if(bk.parentNode) bk.parentNode.removeChild(bk); }
+      ok.addEventListener('click',cl);
+      bk.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); cl(); } });
+    }
     function renderReview(){
       var box=impEl&&impEl.querySelector('#impRv'); if(!box) return;
+      setTimeout(termCheck,0);
       var hf=RV.srcs.length>0, dpb=impEl.querySelector('#impDrop b');
       impEl.querySelector('.imp-m').classList.toggle('has-files',hf);
       if(dpb) dpb.textContent=hf?'+ 파일 추가하기':'파일을 여기에 끌어다 놓거나 눌러서 선택하십시오';
@@ -9847,6 +9914,9 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     snapshot:function(){ var x=snap().split('\u0000'); return {cfg:JSON.parse(x[1]), html:x[0], userFont:document.getElementById('userfont').textContent}; },
     title:function(){ return CFG.display.title||''; },
     slideCount:function(){ return (CFG.slides||[]).length; },
+    hi:function(){ return HI; },
+    touched:function(){ return HI>0; },
+    markCloud:function(h){ if(h===HI){ AS.cloudHI=HI; idbSave(); } },
     docbar:function(){ return docbar; },
     topbar:function(){ return document.querySelector('.topbar'); },
     toast:toast, esc:esc,
@@ -9950,6 +10020,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
 .wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .wc-card{border:1px solid var(--n200);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fff}
 .wc-card.cur{border-color:var(--navy)}
+.wc-sdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
 .wc-tt{font-size:15px;font-weight:800;color:var(--n900);word-break:keep-all;line-height:1.35}
 .wc-tt em{font-style:normal;font-size:12px;font-weight:700;color:var(--navy);margin-left:8px}
 .wc-meta{font-size:13px;color:var(--n500);font-variant-numeric:tabular-nums}
@@ -10020,7 +10091,7 @@ html.pm .wc-notice{display:none}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v71', DEBOUNCE=2500, BIG=2*1024*1024;
+  var VERSION='v72', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10061,6 +10132,7 @@ html.pm .wc-notice{display:none}
         return;
       }
       if(!u&&was){ detach(); }
+      if(ev==='SIGNED_IN'&&u&&!was&&!C.cur&&W.touched()) schedCreate();
       paintBtn();
       if(C.modal&&C.view!=='recovery'&&!C.busy&&!C.deferRender) render();
     });
@@ -10119,8 +10191,8 @@ html.pm .wc-notice{display:none}
   function badge(kind){
     if(!C.cur){ W.setCloud(null); return; }
     if(kind==='saving') W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 저장하는 중이에요 · '+C.cur.title});
-    else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 · 브라우저 임시저장됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장해요. 작업은 계속해도 돼요.'});
-    else W.setCloud({cls:'ok',lab:'<span class="lg">✓ 클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 고칠 때마다 자동 저장돼요. 눌러서 내 덱 보기'});
+    else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 대기 · 기기에 보관됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장해요. 작업은 계속해도 돼요.'});
+    else W.setCloud({cls:'ok',lab:'<span class="lg"><span class="wc-sdot" aria-hidden="true"></span>클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 고칠 때마다 자동 저장돼요. 눌러서 내 덱 보기'});
   }
 
   /* ── 저장 ── */
@@ -10137,12 +10209,12 @@ html.pm .wc-notice{display:none}
     if(!C.cur||!C.user||!C.sb) return Promise.resolve();
     if(C.lock){ C.again=true; return Promise.resolve(); }
     clearTimeout(C.t); C.lock=true; badge('saving');
-    var cur=C.cur, p=payload(); sizeCheck(p);
+    var cur=C.cur, p=payload(), hiAt=W.hi(); sizeCheck(p);
     var row={title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p, updated_at:new Date().toISOString()};
     return C.sb.from('decks').update(row).eq('id',cur.id).select('id,updated_at').single().then(function(r){
       C.lock=false;
       if(r.error) throw r.error;
-      if(C.cur===cur){ cur.updated=r.data.updated_at; cur.title=row.title; cur.savedAt=Date.now(); C.err=false; badge('ok'); }
+      if(C.cur===cur){ cur.updated=r.data.updated_at; cur.title=row.title; cur.savedAt=Date.now(); C.err=false; badge('ok'); W.markCloud(hiAt); }
       if(C.again){ C.again=false; sched(); }
     }).catch(function(err){ C.lock=false; C.again=false; fail(err); });
   }
@@ -10151,8 +10223,23 @@ html.pm .wc-notice{display:none}
     C.err=true; badge('off');
     clearTimeout(C.retryT); C.retryT=setTimeout(function(){ if(C.err&&navigator.onLine!==false) save(); },20000);
   }
-  addEventListener('online',function(){ if(C.err&&C.cur) save(); });
-  W.hooks.change=function(){ if(C.cur&&C.user){ if(C.lock){ C.again=true; } else sched(); } };
+  addEventListener('online',function(){ if(C.err&&C.cur) save(); else if(!C.cur&&C.createErr&&C.user) createAuto(); });
+  W.hooks.change=function(){ if(!C.user) return; if(C.cur){ if(C.lock){ C.again=true; } else sched(); } else schedCreate(); };
+  function schedCreate(){ if(!C.user||!C.sb||C.cur) return; clearTimeout(C.ct); C.ct=setTimeout(createAuto,DEBOUNCE); }
+  function offBadge(){ W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 대기 · 기기에 보관됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 클라우드에 자동으로 저장해요. 작업은 이 기기에 보관돼요.'}); }
+  function createAuto(){
+    if(!C.user||!C.sb||C.cur||C.creating) return; C.creating=true; clearTimeout(C.ct);
+    var hi=W.hi(), p=payload(), row={user_id:C.user.id, title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p};
+    W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 새 덱으로 저장하는 중이에요'});
+    return C.sb.from('decks').insert(row).select('id,title,updated_at').single().then(function(r){
+      C.creating=false;
+      if(r.error) throw r.error;
+      C.createErr=false; attach(r.data.id,r.data.title,r.data.updated_at); sizeCheck(p); W.markCloud(hi);
+      if(W.hi()!==hi) sched();
+      if(C.modal&&C.user) fetchList().then(render,function(){});
+    }).catch(function(e){ C.creating=false; C.createErr=true; offBadge(); try{ console.warn('cloud',e); }catch(_){}
+      clearTimeout(C.ct); C.ct=setTimeout(function(){ if(!C.cur&&navigator.onLine!==false) createAuto(); },20000); });
+  }
   W.hooks.detach=function(){ detach(); };
   W.hooks.badge=function(){ C.afterLogin=''; open(); };
   W.hooks.cloudInfo=function(){ return {user:!!C.user, cur:C.cur}; };
@@ -10178,7 +10265,7 @@ html.pm .wc-notice{display:none}
     if(!skipAsk&&!confirm('「'+((it&&it.title)||'클라우드 덱')+'」을 열까요? 지금 화면의 덱은 이 덱으로 바뀌어요. (⌘/Ctrl+Z로 되돌릴 수 있어요)')) return;
     return C.sb.from('decks').select('id,title,payload,updated_at').eq('id',id).single().then(function(r){
       if(r.error) throw r.error;
-      detach(); W.load(r.data.payload||{}); attach(r.data.id,r.data.title,r.data.updated_at); close();
+      detach(); W.load(r.data.payload||{}); attach(r.data.id,r.data.title,r.data.updated_at); W.markCloud(W.hi()); close();
       toast('클라우드 덱 「'+r.data.title+'」을 열었어요. 고칠 때마다 자동으로 저장돼요.',3200);
     }).catch(function(e){ toast('덱을 불러오지 못했어요. 인터넷을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
   }
@@ -10385,7 +10472,7 @@ html.pm .wc-notice{display:none}
     m.innerHTML=head+
       '<div class="wc-body">'+
         '<div class="wc-top">'+
-          '<button type="button" class="pri" data-wc="savecur">'+(C.cur?'지금 클라우드에 저장':'+ 현재 덱 클라우드에 저장')+'</button>'+
+          '<button type="button" data-wc="newdeck">+ 새 덱</button>'+
           '<input type="search" class="wc-q" placeholder="제목 검색" value="'+esc(C.q)+'" aria-label="제목 검색">'+
           '<span class="wc-me" title="'+esc(C.user.email||'')+'">'+esc(C.user.email||'')+'</span>'+
           '<button type="button" data-wc="logout">로그아웃</button>'+
@@ -10592,13 +10679,13 @@ html.pm .wc-notice{display:none}
     var q=(C.q||'').trim().toLowerCase();
     var L=C.list.filter(function(x){ return !q||String(x.title||'').toLowerCase().indexOf(q)>=0; });
     if(!L.length){
-      g.innerHTML='<p class="wc-empty">'+(C.list.length?'검색 결과가 없어요.':'아직 저장한 덱이 없어요. [+ 현재 덱 클라우드에 저장]으로 시작해 보세요.')+'</p>';
+      g.innerHTML='<p class="wc-empty">'+(C.list.length?'검색 결과가 없어요.':'아직 저장한 덱이 없어요. 덱을 만들거나 고치면 자동으로 여기에 저장돼요.')+'</p>';
       return;
     }
     g.innerHTML=L.map(function(x){
       var curOn=C.cur&&C.cur.id===x.id;
       return '<div class="wc-card'+(curOn?' cur':'')+'">'+
-        '<div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?'<em>현재 열림</em>':'')+'</div>'+
+        '<div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?'<em>편집 중</em>':'')+'</div>'+
         '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</div>'+
         '<div class="wc-acts">'+
           '<button type="button" class="'+(curOn?'':'pri')+'" data-wo="'+x.id+'">열기</button>'+
@@ -10788,6 +10875,7 @@ html.pm .wc-notice{display:none}
       return;
     }
     if(a==='savecur') return saveCurrentNew();
+    if(a==='newdeck'){ close(); if(W.hooks.openStart) W.hooks.openStart(); return; }
     var id;
     if((id=t.getAttribute('data-wo'))) return openDeck(id);
     if((id=t.getAttribute('data-wd'))) return dupDeck(id);
