@@ -3294,8 +3294,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     function up(){ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); root.classList.remove('dragging'); hideSz(); if(tools) tools.style.visibility=''; placeTools(); }
     addEventListener('pointermove',mv); addEventListener('pointerup',up);
   }
-  /* 칸(블록) 아무 곳이나 눌러 끌면 이동. 그냥 누르면 지금처럼 글자 고치기.
-     글자 일부를 끌어서 고르고 싶을 때는 그 칸을 두 번 누른 뒤 끌면 됨 (다른 곳을 누르면 다시 이동 모드) */
+  /* 칸(블록): 글자 위에서 끌면 글자 고르기, 칸의 빈 곳이나 이동 손잡이를 끌면 이동. 그냥 누르면 글자 고치기.
+     두 번 누른 칸은 어디를 끌어도 글자 고르기 (다른 곳을 누르면 원래대로) */
   var typingBlk=null, pend=null;
   deck.addEventListener('dblclick',function(e){ if(!edit) return; var b=blockOf(e.target); if(b&&!b.classList.contains('blk-img')) typingBlk=b; });
   deck.addEventListener('pointerdown',function(e){
@@ -3308,8 +3308,26 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     if(b.getAttribute('data-block')==='chart'||b.classList.contains('blk-img')){ if(b!==selBlk) selectBlk(b); return startDrag('mv',e); }
     /* 표 칸 안(칸 고르기·폭 조절), 두 번 눌러 글자 고르는 중이면 그대로 둠 */
     if(b===typingBlk||(e.target.closest&&e.target.closest('td,th'))||e.altKey) return;
+    /* v83: 글자 위에서 누르고 끌면 글자 고르기, 칸의 빈 곳에서 끌면 이동 (터치는 예전처럼 이동) */
+    if(e.pointerType!=='touch'&&onGlyph(b,e.clientX,e.clientY)) return;
     pend={b:b,x:e.clientX,y:e.clientY,id:e.pointerId};
   });
+  function onGlyph(b,x,y){
+    try{
+      var node=null, off=0;
+      if(document.caretPositionFromPoint){ var cp=document.caretPositionFromPoint(x,y); if(cp){ node=cp.offsetNode; off=cp.offset; } }
+      else if(document.caretRangeFromPoint){ var cr=document.caretRangeFromPoint(x,y); if(cr){ node=cr.startContainer; off=cr.startOffset; } }
+      if(!node||node.nodeType!==3||!b.contains(node)) return false;
+      var len=node.length, pad=3;
+      for(var k=Math.max(0,off-1);k<=Math.min(len-1,off);k++){
+        if(!/\S/.test(node.data.charAt(k))) continue;
+        var r=document.createRange(); r.setStart(node,k); r.setEnd(node,k+1);
+        var rs=r.getClientRects();
+        for(var j=0;j<rs.length;j++){ var q=rs[j]; if(x>=q.left-pad&&x<=q.right+pad&&y>=q.top-pad&&y<=q.bottom+pad) return true; }
+      }
+    }catch(_){}
+    return false;
+  }
   addEventListener('pointermove',function(e){
     if(!pend||e.pointerId!==pend.id) return;
     if(Math.abs(e.clientX-pend.x)+Math.abs(e.clientY-pend.y)<6) return;
@@ -5401,6 +5419,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   /* ── 시작 창: 자료로 덱 만들기 · 클라우드 · OT 덱 · 빈 덱 (v69) ── */
   var startModal=null;
   function closeStart(){ if(startModal&&startModal.parentNode) startModal.parentNode.removeChild(startModal); startModal=null; }
+  var ST_ARR='<svg class="st-arr" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>';
   function openStart(){
     closeStart(); closeFileMenu(); closeEx(); closeMore();
     var ci=WSM_H.cloudInfo?WSM_H.cloudInfo():null, inn=!!(ci&&ci.user);
@@ -5408,17 +5427,17 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     startModal.innerHTML='<div class="st-m" role="dialog" aria-labelledby="stTitle" tabindex="-1">'+
       '<header><h3 id="stTitle">무엇부터 시작할까요?</h3><button type="button" class="ot-x" data-st="close" aria-label="닫기 (로그인 없이 계속)" title="닫기">×</button></header>'+
       '<p class="ot-sub">'+(inn?'저장해 둔 덱을 열거나, 새 덱을 바로 만들 수 있어요.':'로그인하면 내 덱이 어느 기기에서나 이어져요. 로그인 없이도 쓸 수 있어요.')+'</p>'+
-      '<div class="st-grid">'+
-        '<button type="button" class="st-c pri" data-st="import"><b>자료로 덱 만들기</b><span>보장분석 · 가입설계서 · 엑셀 · 마크다운으로 바로 만들어요</span></button>'+
-        '<button type="button" class="st-c" data-st="cloud"><b>'+(inn?'클라우드 내 덱 열기':'로그인 · 클라우드 내 덱')+'</b><span>'+(inn?'저장해 둔 내 덱을 열어요':'로그인하고 저장해 둔 내 덱을 열어요')+'</span></button>'+
-        '<button type="button" class="st-c" data-st="ot"><b>OT 덱 바로 열기</b><span>OT 14장 기본 덱으로 시작해요</span></button>'+
-        '<button type="button" class="st-c" data-st="blank"><b>빈 덱으로 시작</b><span>표지 · 본문 · Q&amp;A 3장짜리 빈 덱이에요</span></button>'+
-        (inn?'<button type="button" class="st-c st-wide" data-st="team"><b>팀 공용 템플릿</b><span>관리자가 올려 둔 공용 덱을 내 화면에 복사해 바로 써요</span></button>':'')+
+      '<button type="button" class="st-main" data-st="import"><span class="st-t">자료로 덱 만들기</span><span class="st-d">보장분석 · 가입설계서 · 엑셀 · 마크다운을 넣으면 바로 만들어요</span>'+ST_ARR+'</button>'+
+      '<div class="st-list">'+
+        '<button type="button" class="st-row" data-st="cloud"><span class="st-t">'+(inn?'내 덱 열기':'로그인하고 내 덱 열기')+'</span><span class="st-d">클라우드에 저장해 둔 덱</span>'+ST_ARR+'</button>'+
+        (inn?'<button type="button" class="st-row" data-st="team"><span class="st-t">팀 공용 템플릿</span><span class="st-d">관리자가 올려 둔 덱을 복사해서 시작</span>'+ST_ARR+'</button>':'')+
+        '<button type="button" class="st-row" data-st="ot"><span class="st-t">OT 덱</span><span class="st-d">재테크 OT 기본 14장</span>'+ST_ARR+'</button>'+
+        '<button type="button" class="st-row" data-st="blank"><span class="st-t">빈 덱</span><span class="st-d">표지 · 본문 · Q&amp;A 3장</span>'+ST_ARR+'</button>'+
       '</div>'+
       (inn?'':'<div class="st-foot"><button type="button" data-st="close">로그인 없이 계속</button></div>')+
       '</div>';
     body.appendChild(startModal);
-    var first=startModal.querySelector('.st-c'); if(first) first.focus();
+    var first=startModal.querySelector('.st-m'); if(first) first.focus();
     startModal.addEventListener('mousedown',function(e){ if(e.target===startModal) closeStart(); });
     startModal.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeStart(); });
     startModal.addEventListener('click',function(e){
@@ -10355,6 +10374,39 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 .wc-edrow .wc-row{flex-wrap:wrap}
 .wc-edrow .wc-in{flex:1 1 220px;min-width:0}
 .wc-gate label{display:block;margin:4px 0 6px;font-weight:700}
+/* v83: 공지 팝업 · 시작 창 */
+.pw-pop.pw-plain .pw-ph{margin:-6px -8px 10px 0;justify-content:space-between}
+.pw-kick{margin:0;font-size:13px;font-weight:700;color:var(--orange-ink,#B4570B);font-variant-numeric:tabular-nums}
+.pw-pop.pw-plain h3.pw-pt{font-size:21px;margin:0 0 8px;color:var(--navy,#0A3A78)}
+.pw-sum{margin:0;font-size:15px;line-height:1.6;color:#33404F;word-break:keep-all}
+.pw-pop.pw-plain .pw-pb{margin:0}
+.pw-pop.pw-plain .pw-pf{margin-top:22px;padding-top:16px;border-top:1px solid #E6EAF0}
+.pw-pop.pw-plain.pw-wide .pw-dbody{margin-top:14px;padding-top:14px;border-top:1px solid #E6EAF0}
+.pw-pf .pw-sec{margin-left:auto}
+.pw-pf .pw-sec+button:last-child{margin-left:0}
+.pw-pf button:focus{outline:none}
+.pw-pf button:focus-visible{outline:2px solid rgba(10,58,120,.35);outline-offset:2px}
+.st-m{width:min(520px,94vw);padding:26px 26px 18px}
+.st-m h3{font-size:21px;color:var(--navy)}
+.st-m .ot-sub{margin:4px 0 18px}
+.st-main{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:16px 48px 16px 18px;font:inherit;text-align:left;color:#fff;background:var(--navy);border:0;border-radius:10px;cursor:pointer;word-break:keep-all}
+.st-main .st-t{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.st-main .st-d{font-size:13px;line-height:1.5;color:rgba(255,255,255,.78)}
+.st-main:hover{background:color-mix(in srgb,var(--navy) 88%,#000)}
+.st-main .st-arr{position:absolute;right:16px;top:50%;margin-top:-9px;color:rgba(255,255,255,.8)}
+.st-list{margin-top:10px}
+.st-row{position:relative;display:flex;align-items:baseline;gap:10px;width:100%;min-height:52px;padding:14px 40px 14px 4px;font:inherit;text-align:left;color:var(--n900);background:none;border:0;border-bottom:1px solid var(--n100);cursor:pointer;word-break:keep-all}
+.st-row:last-child{border-bottom:0}
+.st-row .st-t{flex:0 0 auto;font-size:15px;font-weight:700}
+.st-row .st-d{flex:1 1 auto;min-width:0;font-size:13px;color:var(--n500)}
+.st-row .st-arr{position:absolute;right:6px;top:50%;margin-top:-9px;color:var(--n400)}
+.st-row:hover .st-t{color:var(--navy)}
+.st-row:hover .st-arr{color:var(--navy)}
+.st-main:focus-visible,.st-row:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.st-m .st-foot{margin-top:6px;border-top:1px solid var(--n100);padding-top:10px}
+@media (max-width:480px){.st-row{flex-direction:column;gap:2px;align-items:flex-start}}
+.wc-tbl .wc-dn .wc-self{margin-left:2px;font-size:inherit;font-weight:inherit;color:var(--n500)}
+.wc-tbl .wc-em .wc-self{margin-left:2px;color:var(--n500)}
 /* v82: 아이패드 자동 링크 밑줄 제거 */
 .wc-m a[x-apple-data-detectors],.wc-m a[href^="mailto:"],.wc-m a[href^="tel:"],.wc-bar a[x-apple-data-detectors],.rt-who a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;pointer-events:none}
 .wc-tbl td,.wc-tbl .wc-em,.wc-tbl .wc-dn,.wc-self,.wc-emh,.wc-m .wc-note b,.wc-m abbr{text-decoration:none!important;-webkit-text-decoration:none!important}
@@ -10445,7 +10497,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v82', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v83', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -11335,7 +11387,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
         var acts=(st==='pending'?'<button type="button" class="pri" data-mst="'+u+'|active"'+dis+'>승인</button>':'')+
           '<button type="button" class="wc-mpb'+(opn?' on':'')+'" data-mpn="'+u+'" aria-expanded="'+(opn?'true':'false')+'">관리</button>';
         var teams=(x.teams||[]).join(', ');
-        return '<tr class="st-'+st+'"><td class="em" title="'+esc(x.email||'')+'">'+(x.display_name?'<b class="wc-dn">'+esc(x.display_name)+'</b>':'')+'<span class="wc-em">'+esc(x.email||'(이메일 없음)')+'</span>'+(self?'<span class="wc-self">나</span>':'')+'</td>'+
+        return '<tr class="st-'+st+'"><td class="em" title="'+esc(x.email||'')+'">'+(x.display_name?'<b class="wc-dn">'+esc(x.display_name)+(self?'<span class="wc-self">(나)</span>':'')+'</b>':'')+'<span class="wc-em">'+esc(x.email||'(이메일 없음)')+(!x.display_name&&self?'<span class="wc-self">(나)</span>':'')+'</span></td>'+
           '<td class="st">'+(ST_LAB[st]||st)+'</td><td>'+ymd(x.created_at)+'</td><td>'+(last?when(last):'-')+'</td>'+
           '<td class="tm" title="'+esc(teams)+'">'+(teams?esc(teams):'-')+'</td><td class="n">'+(x.deck_count||0)+'</td><td class="ac">'+acts+'</td></tr>'+memEditRow(x);
       }).join('')+'</tbody></table></div></section>';
@@ -12022,14 +12074,16 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   /* o: {kind, label, tone:'orange'|'amber'|'', head(아이콘 html), title, meta(html), body(html), detail(text), foot:[[text,cls,fn]], onX, img} */
   function popShow(o){
     var el=document.createElement('div'); el.className='pw-back'; el.setAttribute('data-gen','');
-    var h='<div class="pw-pop pw-k-'+o.kind+'" role="dialog" aria-modal="true" aria-labelledby="pwPopT">';
+    var h='<div class="pw-pop pw-k-'+o.kind+(o.kick?' pw-plain':'')+'" role="dialog" aria-modal="true" aria-labelledby="pwPopT">';
     if(o.raw) h+=o.raw+'</div>'; else {
-    h+='<div class="pw-ph">'+(o.head||'')+(o.label?'<span class="pw-lab'+(o.tone?' '+o.tone:'')+'">'+esc(o.label)+'</span>':'')+'<button type="button" class="pw-px" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button></div>';
+    h+='<div class="pw-ph">'+(o.kick?'<p class="pw-kick">'+esc(o.kick)+'</p>':(o.head||'')+(o.label?'<span class="pw-lab'+(o.tone?' '+o.tone:'')+'">'+esc(o.label)+'</span>':''))+'<button type="button" class="pw-px" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button></div>';
     if(o.img) h+='<img class="pw-appic" src="'+o.img+'" alt="" width="56" height="56">';
     h+='<h3 id="pwPopT" class="pw-pt">'+esc(o.title)+'</h3>';
     if(o.meta) h+='<div class="pw-meta">'+o.meta+'</div>';
     if(o.body) h+='<div class="pw-pb">'+o.body+'</div>';
-    h+='<div class="pw-pf">'+(o.detail?'<button type="button" class="pw-sec" data-pp="more" aria-haspopup="dialog">자세히 보기</button>':'')+(o.foot||[]).map(function(f,i){ return '<button type="button" class="'+f[1]+'" data-pp="f'+i+'">'+esc(f[0])+'</button>'; }).join('')+'</div></div>';
+    var fb2=(o.foot||[]).map(function(f,i){ return '<button type="button" class="'+f[1]+'" data-pp="f'+i+'">'+esc(f[0])+'</button>'; });
+    if(o.detail) fb2.splice(Math.max(0,fb2.length-1),0,'<button type="button" class="pw-sec" data-pp="more" aria-haspopup="dialog">자세히 보기</button>');
+    h+='<div class="pw-pf">'+fb2.join('')+'</div></div>';
     }
     el.innerHTML=h; document.body.appendChild(el); POP.el=el;
     el.addEventListener('click',function(e){
@@ -12045,9 +12099,9 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   }
   function popDetail(el,o){
     var pp=el.querySelector('.pw-pop'); if(!pp) return;
-    pp.className='pw-pop pw-k-'+o.kind+' pw-wide'; pp.setAttribute('aria-labelledby','pwPopT');
-    pp.innerHTML='<div class="pw-ph">'+(o.head||'')+(o.label?'<span class="pw-lab'+(o.tone?' '+o.tone:'')+'">'+esc(o.label)+'</span>':'')+'<button type="button" class="pw-px" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button></div>'+
-      '<h3 id="pwPopT" class="pw-pt">'+esc(o.title)+'</h3>'+(o.meta?'<div class="pw-meta">'+o.meta+'</div>':'')+
+    pp.className='pw-pop pw-k-'+o.kind+(o.kick?' pw-plain':'')+' pw-wide'; pp.setAttribute('aria-labelledby','pwPopT');
+    pp.innerHTML='<div class="pw-ph">'+(o.kick?'<p class="pw-kick">'+esc(o.kick)+'</p>':(o.head||'')+(o.label?'<span class="pw-lab'+(o.tone?' '+o.tone:'')+'">'+esc(o.label)+'</span>':''))+'<button type="button" class="pw-px" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button></div>'+
+      '<h3 id="pwPopT" class="pw-pt">'+esc(o.title)+'</h3>'+(o.meta?'<div class="pw-meta">'+o.meta+'</div>':'')+(o.body&&o.kick?'<div class="pw-pb">'+o.body+'</div>':'')+
       '<div class="pw-dbody" tabindex="0">'+esc(o.detail)+'</div>'+
       '<div class="pw-pf">'+(o.dfoot||[]).map(function(f,i){ return '<button type="button" class="'+f[1]+'" data-pp="d'+i+'">'+esc(f[0])+'</button>'; }).join('')+'</div>';
     var fb=pp.querySelector('.pw-pf button:last-child'); if(fb) setTimeout(function(){ try{ fb.focus({preventScroll:true}); }catch(_){} },30);
@@ -12066,8 +12120,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     var v=PW.notice; if(!v||!v.on||!v.text) return;
     var t=v.text, p=noticeParts(t);
     var run=function(){
-      popShow({kind:'notice', head:IC_MEGA, label:'공지', tone:'orange', title:p.title||'공지',
-        meta:'<p class="pw-mt1">'+ymdK(PW.noticeAt)+' · 대상 전체 팀원</p>'+(p.sum?'<p class="pw-mt2">'+esc(p.sum)+'</p>':''),
+      popShow({kind:'notice', kick:'공지 · '+ymdK(PW.noticeAt), title:p.title||'공지',
+        body:p.sum?'<p class="pw-sum">'+esc(p.sum)+'</p>':'',
         detail:p.detail||'',
         foot:[['오늘 하루 보지 않기','pw-tx',function(){ lsSet(NDAY_KEY,JSON.stringify({h:hash(t),until:Date.now()+86400000})); }],
               ['확인','pw-pri',function(){ ssSet(NSES_KEY,hash(t)); }]],
