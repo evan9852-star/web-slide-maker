@@ -4,16 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
-<title>웹 슬라이드 메이커</title>
+<title>Webby</title>
 <meta name="color-scheme" content="only light">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=webby1">
 <meta name="theme-color" content="#0E2A47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="슬라이드메이커">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Webby">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=webby1">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=webby1">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=webby1">
 
 <!-- ============================================================
   ① 설정값: 화면 오른쪽 위 [설정] 버튼으로 바꾸는 게 가장 쉽습니다.
@@ -39,7 +40,7 @@
     "note": "* 기준일: 2026. 12. 07 · 세법 및 상품 조건은 가입 시점 기준에 따라 달라질 수 있으며, 실적배당형 상품은 원금 손실이 발생할 수 있습니다."
   },
   "display": {
-    "title": "웹 슬라이드 메이커",
+    "title": "Webby",
     "mode": "present",
     "ratio": "16:9",
     "fontScale": 1,
@@ -1154,6 +1155,8 @@ html.tool .topbar::-webkit-scrollbar{display:none}
 html.tool .topbar>.docbar,html.tool .topbar>.toolbar{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
   height:100%;flex-wrap:nowrap!important;max-width:none!important;flex-shrink:0;z-index:auto}
 html.tool .topbar>.docbar{flex:0 1 auto;min-width:min-content}
+html.tool .topbar>.docbar .db-brand{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:0 10px 0 2px;margin-right:2px;border-right:1px solid var(--n200);color:#0E2A47;font-weight:800;font-size:14.5px;letter-spacing:-.02em;user-select:none;white-space:nowrap}
+html.tool .topbar>.docbar .db-bic{width:19px;height:19px;display:block;flex-shrink:0}
 html.tool .topbar>.toolbar{margin-left:auto}
 html.tool .topbar>.docbar .db-title{min-width:80px!important;max-width:180px!important;width:13ch;flex:0 1 auto!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 html.tool .topbar button{flex-shrink:0;white-space:nowrap}
@@ -1447,6 +1450,8 @@ html.tool .gal-pop.at-th{left:var(--gx)!important;top:var(--gy)!important;bottom
 #bMore{display:none}
 html.tool.is-mob .topbar{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);gap:4px}
 html.tool.is-mob .topbar>.docbar{padding:0 2px 0 6px;gap:4px}
+html.tool.is-mob .topbar>.docbar .db-brand{gap:4px;padding:0 6px 0 0;margin-right:0;font-size:13px}
+html.tool.is-mob .topbar>.docbar .db-bic{width:17px;height:17px}
 html.tool.is-mob .topbar>.toolbar{padding:0 2px;gap:4px}
 html.tool.is-mob .docbar .db-title,html.tool.is-mob .docbar .db-st:not(.danger),
 html.tool.is-mob #bHelp,html.tool.is-mob #bImport,html.tool.is-mob #bCalc,html.tool.is-mob #bAudit,
@@ -2503,7 +2508,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     });
     [].forEach.call(document.querySelectorAll('[data-k]'),function(n){ var k=n.getAttribute('data-k'); if(k in v && !(n===editingK&&isCaretIn(n))) n.textContent=v[k]; });
     renderBlocks(deck);
-    document.title=d.title||'웹 슬라이드 메이커';
+    document.title=d.title||'Webby';
     buildDots(); observe(); fitDoc(); if(pm){ fit(); show(cur); }
     schedThumbs(); commit();
     if(edit){ setEditable(true); placeTools(); }
@@ -4318,7 +4323,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   /* ── 작업본 불러오기: 내 컴퓨터의 작업본 파일을 브라우저 안에서만 읽어 지금 도구(최신 버전)로 이어서 편집 ── */
   /* 작업본 파일 핸들: ⌘S 때 같은 파일에 덮어쓰기 위해 기억 (크롬 · 엣지) */
   var fileHandle=null, canFS=!!(window.showSaveFilePicker&&window.showOpenFilePicker);
-  var FS_TYPES=[{description:'웹 슬라이드 메이커 HTML',accept:{'text/html':['.html','.htm']}}];
+  var FS_TYPES=[{description:'Webby HTML',accept:{'text/html':['.html','.htm']}}];
   function loadWorkText(text,name){
     try{
       var doc=new DOMParser().parseFromString(text,'text/html'), cf=doc.getElementById('cfg'), dk=doc.getElementById('deck');
@@ -4337,7 +4342,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       AS.fileErr=false; AS.fileAt=fileHandle?Date.now():0; if(fileHandle) autoKeepHandle(fileHandle); cloudDetach(); recovHard(); idbSave();
       toast('"'+name+'"을 불러왔어요. '+(fileHandle?(AS.on?'고칠 때마다 이 파일에 자동으로 저장돼요.':'⌘/Ctrl+S로 이 파일에 바로 저장돼요.'):'이어서 편집하세요.'),4600);
       return true;
-    }catch(err){ toast('웹 슬라이드 메이커로 저장한 작업본(또는 완성본) 파일을 골라주세요.',4200); return false; }
+    }catch(err){ toast('Webby로 저장한 작업본(또는 완성본) 파일을 골라주세요.',4200); return false; }
   }
   function openWork(){
     if(canFS){
@@ -4357,7 +4362,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.wc-tops,.pw-inst,.pw-maint,.pw-back,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[href="icons/icon-192.png"],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -4580,13 +4585,14 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
   function buildDocbar(){
     docbar=document.createElement('div'); docbar.className='docbar'; docbar.setAttribute('data-gen','');
-    docbar.innerHTML='<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><button type="button" class="db-st" aria-live="polite"></button>'+
+    docbar.innerHTML='<span class="db-brand" aria-label="Webby"><svg class="db-bic" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wb-bg" x1="32" y1="9" x2="32" y2="55" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFA000"/><stop offset="50%" stop-color="#F58220"/><stop offset="100%" stop-color="#FF5500"/></linearGradient></defs><path d="M12.5 18 Q24 31 32 53 Q40 31 51.5 18" fill="none" stroke="url(#wb-bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 18 C18.5 25.5 28.5 25 32 14 C35.5 25 45.5 25.5 51.5 18" fill="none" stroke="url(#wb-bg)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 31.8 C25.2 35.4 29.8 34.8 32 29.5 C34.2 34.8 38.8 35.4 42.2 31.8" fill="none" stroke="url(#wb-bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="11" x2="32" y2="53" stroke="url(#wb-bg)" stroke-width="3.8" stroke-linecap="round"/></svg><span class="db-bname">Webby</span></span>'+
+      '<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><button type="button" class="db-st" aria-live="polite"></button>'+
       '<button type="button" data-d="start" title="시작 창 열기 (덱 만들기 · 클라우드 · OT 덱 · 빈 덱)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 7.25 8 2.5l5.75 4.75M3.75 6.5v6.25a1 1 0 0 0 1 1h6.5a1 1 0 0 0 1-1V6.5M6.5 13.75v-3.5h3v3.5"/></svg><span>시작</span></button>'+
       '<button type="button" data-d="open" aria-haspopup="menu" aria-expanded="false" title="열기 (내 컴퓨터 · 클라우드)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button>';
     body.appendChild(docbar);
     var tbar=document.createElement('div'); tbar.className='topbar'; tbar.setAttribute('data-gen',''); body.insertBefore(tbar,body.firstChild);
     var ti=docbar.querySelector('.db-title'); ti.value=CFG.display.title||'';
-    ti.addEventListener('input',function(){ CFG.display.title=ti.value; document.title=ti.value||'웹 슬라이드 메이커'; clearTimeout(typingT); typingT=setTimeout(commit,500); });
+    ti.addEventListener('input',function(){ CFG.display.title=ti.value; document.title=ti.value||'Webby'; clearTimeout(typingT); typingT=setTimeout(commit,500); });
     ti.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Enter') ti.blur(); });
     docbar.addEventListener('click',function(e){
       if(e.target.closest('.db-st')) return autoBadge();
@@ -10498,7 +10504,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v85', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v86', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10755,12 +10761,12 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     C.modal.addEventListener('change',onChange);
     C.modal.addEventListener('submit',onSubmit);
     if(!configured){ render(); return; }
-    box().innerHTML='<header><h3 id="wcT">클라우드 로그인</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header><p class="wc-load">불러오는 중…</p>';
+    box().innerHTML='<header><h3 id="wcT">Webby 로그인</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header><p class="wc-load">불러오는 중…</p>';
     loadSdk().then(function(){
       if(C.user&&C.view!=='recovery') return fetchList().then(render,function(){ render(); toast('목록을 불러오지 못했어요.',2400); });
       render();
     }).catch(function(){
-      box().innerHTML='<header><h3 id="wcT">클라우드 로그인</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
+      box().innerHTML='<header><h3 id="wcT">Webby 로그인</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
         '<p class="wc-nomsg">연결하지 못했어요. 인터넷을 확인해 주세요. 작업은 이 기기에 계속 저장돼요.</p>';
     });
   }
@@ -10812,7 +10818,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     var m=box(); if(!m) return;
     if(!configured){
       m.className='wc-m is-auth';
-      m.innerHTML='<header><h3 id="wcT">클라우드 로그인</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
+      m.innerHTML='<header><h3 id="wcT">Webby 로그인</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
         '<p class="wc-nomsg">클라우드 저장소 연결 정보가 아직 비어 있어요. 지금은 이 기기에만 저장돼요.</p>';
       return;
     }
@@ -10857,7 +10863,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       }
 
       var isSign=C.view==='signup';
-      var titleTxt=isSign?'클라우드 회원가입':'클라우드 로그인';
+      var titleTxt=isSign?'Webby 회원가입':'Webby 로그인';
       var subTxt=isSign
         ?'이름(실명)·이메일·비밀번호로 만들어요. 가입 후 메일의 인증 링크를 눌러 주세요. 내 덱은 나만 볼 수 있어요.'
         :'같은 계정으로 로그인하면 맥북·아이패드·휴대폰에서 같은 덱을 이어서 고칠 수 있어요.';
@@ -11019,6 +11025,10 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       '<section class="wc-sec"><h4>사용 현황</h4>'+
         (stats?'<dl class="wc-stats"><div><dt>전체 덱</dt><dd>'+stats.decks+'</dd></div><div><dt>최근 7일 수정</dt><dd>'+stats.decks_7d+'</dd></div><div><dt>공용 템플릿</dt><dd>'+stats.templates+'</dd></div></dl>':'<p class="wc-load">불러오는 중…</p>')+
         '<p class="wc-note">숫자만 보여요. 동료의 덱 내용은 관리자도 볼 수 없어요.</p>'+
+      '</section>'+
+      '<section class="wc-sec"><h4>베타 서버</h4>'+
+        '<p class="wc-note">출시 전 새 기능을 먼저 시험해 보는 관리자 전용 환경이에요. 운영 데이터와 분리된 별도 서버로 연결되며, 이 관리자 탭에서만 들어갈 수 있어요.</p>'+
+        '<div class="wc-row"><button type="button" class="pri" data-wc="adm-beta"'+(A.busy?' disabled':'')+'>Webby Beta 열기 ↗</button></div>'+
       '</section>'+
       '<section class="wc-sec"><h4>기기 관리</h4>'+
         '<p class="wc-note">기기를 잃어버렸거나 공용 PC에서 인증했다면, 인증한 모든 기기의 관리자 상태를 한 번에 풀어요. 이 기기도 다시 인증해야 해요.</p>'+
@@ -11979,6 +11989,13 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(a==='adm-bump') return admBump();
     if(a==='adm-maint') return admMaint();
     if(a==='adm-revoke') return admRevoke();
+    if(a==='adm-beta'){
+      if(!C.admin||!C.trusted) return;
+      try{ window.localStorage.setItem('wsm-beta-gate',String(Date.now())); }catch(_){}
+      var bw=window.open('beta/','_blank');
+      if(!bw) location.href='beta/';
+      return;
+    }
     if(a==='go-signup'){
       var e1=C.modal.querySelector('#wcE'); if(e1) C.draftEmail=e1.value.trim();
       C.view='signup'; C.msgText=''; C.msgKind=''; render(); return;
@@ -12121,7 +12138,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     var v=PW.notice; if(!v||!v.on||!v.text) return;
     var t=v.text, p=noticeParts(t);
     var run=function(){
-      popShow({kind:'notice', kick:'공지 · '+ymdK(PW.noticeAt), title:p.title||'공지',
+      popShow({kind:'notice', kick:'Webby 공지 · '+ymdK(PW.noticeAt), title:p.title||'공지',
         body:p.sum?'<p class="pw-sum">'+esc(p.sum)+'</p>':'',
         detail:p.detail||'',
         foot:[['오늘 하루 보지 않기','pw-tx',function(){ lsSet(NDAY_KEY,JSON.stringify({h:hash(t),until:Date.now()+86400000})); }],
@@ -12162,10 +12179,10 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   function showInstall(){
     if(standalone()||instHidden()||!onSite()||PW.upd||!canInstallHint()) return hideInstall();
     var pf=platform(), msg='', bt='';
-    if(PW.bip){ msg='앱으로 설치하면 주소창 없이 더 넓게 쓸 수 있어요'; bt='<button type="button" class="pw-go" data-pw="install">앱 설치</button>'; }
-    else if(pf==='ios') msg='아이패드·아이폰 앱으로 쓰기: 공유 버튼('+IC_SHARE+') → ‘홈 화면에 추가’';
-    else if(pf==='macsafari') msg='맥 앱으로 쓰기: Safari 메뉴의 파일 → ‘Dock에 추가’';
-    else msg='앱으로 쓰기: 브라우저 주소창 오른쪽 설치 아이콘을 눌러 설치하세요';
+    if(PW.bip){ msg='Webby를 앱으로 설치하면 주소창 없이 더 넓게 쓸 수 있어요'; bt='<button type="button" class="pw-go" data-pw="install">앱 설치</button>'; }
+    else if(pf==='ios') msg='Webby 아이패드·아이폰 앱으로 쓰기: 공유 버튼('+IC_SHARE+') → ‘홈 화면에 추가’';
+    else if(pf==='macsafari') msg='Webby 맥 앱으로 쓰기: Safari 메뉴의 파일 → ‘Dock에 추가’';
+    else msg='Webby 앱으로 쓰기: 브라우저 주소창 오른쪽 설치 아이콘을 눌러 설치하세요';
     if(!PW.inst){ PW.inst=document.createElement('div'); PW.inst.className='pw-inst'; PW.inst.setAttribute('data-gen',''); PW.inst.setAttribute('role','region'); PW.inst.setAttribute('aria-label','앱 설치 안내'); document.body.appendChild(PW.inst); }
     PW.inst.innerHTML=IC_APP+'<p>'+msg+'</p>'+bt+'<button type="button" class="pw-x" data-pw="inst-x">닫기</button>';
     document.documentElement.classList.add('pw-inst-on');
@@ -12182,7 +12199,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     popWant('install',function(){
       var pf=platform(), skip=function(){ lsSet(INSTP_KEY,String(Date.now())); };
       var top='<div class="pw-ih"><button type="button" class="pw-ix" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button>'+
-        '<p class="pw-iw">웹 슬라이드 메이커</p><h3 id="pwPopT" class="pw-it">브라우저 없이,<br><span>발표 전용 앱</span>으로</h3>'+
+        '<p class="pw-iw">Webby</p><h3 id="pwPopT" class="pw-it">브라우저 없이,<br><span>발표 전용 앱</span>으로</h3>'+
         '<p class="pw-is">주소창이 사라지고 홈 화면에서 바로 열립니다.</p></div>';
       var bot, o={kind:'install', onX:skip};
       if(PW.bip){ bot='<button type="button" class="pw-ibtn or" data-pp="f0" data-focus>앱 설치</button><button type="button" class="pw-ilink" data-pp="f1">오늘은 브라우저로 보기</button>';
@@ -12267,7 +12284,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       var key=hash(PW.maint.text||'on');
       if(lsGet(MSEEN_KEY)!==key) popWant('maint',function(){
         lsSet(MSEEN_KEY,key); var mp=maintParts(PW.maint.text);
-        popShow({kind:'maint', head:IC_TOOL, label:'긴급 점검', tone:'amber', title:'지금 서버 점검 중이에요',
+        popShow({kind:'maint', head:IC_TOOL, label:'Webby 긴급 점검', tone:'amber', title:'지금 서버 점검 중이에요',
           meta:(mp.time?'<p class="pw-mt1">예상 시간 · '+esc(mp.time)+'</p>':'<p class="pw-mt1">예상 시간 · 곧 끝나요</p>')+(mp.why?'<p class="pw-mt2">'+esc(mp.why)+'</p>':''),
           body:'<p>편집과 발표는 그대로 가능하며, 점검이 끝나면 작업 내용이 클라우드에 자동 저장돼요.</p>',
           foot:[['확인','pw-pri']]});
