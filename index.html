@@ -9275,84 +9275,190 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 })();
 </script>
 <style id="wsm-cloud-css">
-/* 클라우드 · 내 덱 (완성본에는 들어가지 않음) */
+/* 클라우드 · 내 덱 (완성본에는 들어가지 않음, v64 UI/UX 개선) */
 html.tool .docbar .wc-btn{display:inline-flex;align-items:center;gap:5px}
-html.tool .docbar .wc-btn.on{color:var(--navy)}
-.wc-back{position:fixed;inset:0;z-index:110;background:rgba(12,26,46,.42);display:flex;align-items:center;justify-content:center;padding:16px;
-  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
-.wc-m{background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(12,26,46,.3);width:min(860px,94vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
-.wc-m header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--n200)}
-.wc-m h3{margin:0;font-size:17px;font-weight:800;color:var(--n900);flex:1}
-.wc-m button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;color:var(--n700);border-radius:6px;padding:8px 12px;cursor:pointer;min-height:36px}
+html.tool .docbar .wc-btn.on{color:var(--navy);font-weight:800}
+.wc-back{position:fixed;inset:0;z-index:110;background:rgba(12,26,46,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  animation:wcFade .16s ease-out}
+@keyframes wcFade{from{opacity:0}to{opacity:1}}
+@keyframes wcPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes wcSpin{to{transform:rotate(360deg)}}
+.wc-m{background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(10,30,66,.28);width:min(860px,94vw);max-height:88vh;
+  display:flex;flex-direction:column;overflow:hidden;animation:wcPop .18s ease-out;transition:width .2s ease}
+.wc-m.is-auth{width:min(440px,92vw)}
+.wc-m header{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid #E6ECF4;background:#fff}
+.wc-hico{width:34px;height:34px;border-radius:10px;background:#EEF3FA;color:var(--navy);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.wc-hico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wc-htxt{flex:1;min-width:0}
+.wc-m h3{margin:0;font-size:17px;font-weight:800;color:#0F1E36;letter-spacing:-.02em;line-height:1.25}
+.wc-hsub{margin:2px 0 0;font-size:12px;color:#64748B;font-weight:500}
+.wc-m button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid #D8E1EE;background:#fff;color:#334155;border-radius:9px;
+  padding:8px 13px;cursor:pointer;min-height:38px;transition:background .12s,border-color .12s,color .12s,transform .08s}
+.wc-m button:hover:not(:disabled){background:#F5F8FC;border-color:#B8C7DC}
+.wc-m button:active:not(:disabled){transform:translateY(1px)}
+.wc-m button:disabled{opacity:.55;cursor:not-allowed}
+.wc-m button.wc-x{border:none;background:transparent;color:#64748B;width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;
+  font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.wc-m button.wc-x:hover{background:#F1F5F9;color:#0F1E36}
 .wc-m button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
-.wc-m button.del{color:var(--danger,#B42318)}
-.wc-body{padding:16px 20px 20px;overflow-y:auto}
-.wc-sub{margin:0 0 14px;font-size:13.5px;color:var(--n500);line-height:1.55}
-.wc-auth{display:flex;flex-direction:column;gap:12px;max-width:380px}
-.wc-auth label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--n700)}
-.wc-auth input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--n200);border-radius:6px}
-.wc-auth input:focus{outline:2px solid var(--navy);border-color:transparent}
-.wc-row{display:flex;gap:8px}
-.wc-msg{margin:0;font-size:13px;color:var(--n500);line-height:1.5;min-height:1.5em}
-.wc-msg.err{color:var(--danger,#B42318)}
-.wc-load,.wc-empty{color:var(--n500);font-size:13.5px;margin:8px 0}
+.wc-m button.pri:hover:not(:disabled){background:#082E61;border-color:#082E61}
+.wc-m button.acc{background:var(--orange,#F58220);border-color:var(--orange,#F58220);color:#fff}
+.wc-m button.acc:hover:not(:disabled){background:#DF6F12;border-color:#DF6F12}
+.wc-m button.del{color:#B42318;border-color:#F3D2CF}
+.wc-m button.del:hover:not(:disabled){background:#FEF3F2;border-color:#E7A9A3}
+.wc-body{padding:20px 22px 22px;overflow-y:auto}
+/* 로그인/회원가입 세그먼트 탭 */
+.wc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F1F5F9;padding:4px;border-radius:10px;margin-bottom:16px}
+.wc-tabs button{border:none;background:transparent;color:#64748B;font-size:13.5px;font-weight:700;padding:8px 10px;min-height:36px;border-radius:7px;box-shadow:none}
+.wc-tabs button:hover{background:rgba(255,255,255,.55);color:#1E293B}
+.wc-tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(15,30,54,.1)}
+.wc-benefit{display:flex;flex-wrap:wrap;gap:6px 14px;background:#F6F9FD;border:1px solid #E2EBF6;border-radius:10px;padding:10px 13px;margin-bottom:16px;
+  font-size:12px;color:#475569;font-weight:600}
+.wc-benefit span{display:inline-flex;align-items:center;gap:5px}
+.wc-benefit i{width:6px;height:6px;border-radius:50%;background:var(--orange,#F58220);display:inline-block}
+/* 인증 폼 */
+.wc-auth{display:flex;flex-direction:column;gap:14px}
+.wc-field{display:flex;flex-direction:column;gap:6px}
+.wc-field label{font-size:12.5px;font-weight:700;color:#334155;display:flex;align-items:center;justify-content:space-between}
+.wc-inp-wrap{position:relative;display:flex;align-items:center}
+.wc-auth input{width:100%;font:inherit;font-size:14.5px;padding:11px 13px;border:1.5px solid #D8E1EE;border-radius:9px;background:#fff;color:#0F1E36;
+  transition:border-color .14s,box-shadow .14s}
+.wc-auth input.has-eye{padding-right:58px}
+.wc-auth input::placeholder{color:#94A3B8}
+.wc-auth input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(10,58,120,.12)}
+.wc-auth input.invalid{border-color:#D92D20;box-shadow:0 0 0 3px rgba(217,45,32,.1)}
+.wc-eye{position:absolute;right:6px;border:none!important;background:transparent!important;color:#64748B!important;font-size:12px!important;
+  font-weight:700!important;padding:5px 8px!important;min-height:28px!important;border-radius:6px!important}
+.wc-eye:hover{background:#F1F5F9!important;color:#0F1E36!important}
+.wc-hint{font-size:11.5px;color:#64748B;margin:0;min-height:1em}
+.wc-hint.ok{color:#0F766E;font-weight:600}
+.wc-hint.err{color:#B42318;font-weight:600}
+.wc-submit{width:100%;min-height:44px!important;font-size:14.5px!important;border-radius:10px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}
+.wc-spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:wcSpin .7s linear infinite;display:inline-block}
+.wc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;font-size:12.5px;color:#64748B}
+.wc-link{border:none!important;background:transparent!important;padding:2px 4px!important;min-height:auto!important;color:var(--navy)!important;
+  font-size:12.5px!important;font-weight:700!important;text-decoration:underline;text-underline-offset:3px}
+.wc-link:hover{color:#072854!important;background:transparent!important}
+.wc-alert{border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.5;font-weight:600;display:none}
+.wc-alert.show{display:block}
+.wc-alert.err{background:#FEF3F2;border:1px solid #FECDCA;color:#B42318}
+.wc-alert.ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.wc-alert.info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.wc-sent-card{background:#F6FAFF;border:1px solid #C8DCF5;border-radius:12px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.wc-sent-card h4{margin:0;font-size:15.5px;font-weight:800;color:var(--navy)}
+.wc-sent-card p{margin:0;font-size:13px;color:#475569;line-height:1.55}
+.wc-sent-card .wc-em-pill{background:#fff;border:1px solid #D8E1EE;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:#0F1E36}
+/* 로그인 후 내 덱 목록 */
+.wc-accbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#F6F9FD;border:1px solid #E2EBF6;
+  border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.wc-acc-l{display:flex;align-items:center;gap:9px;min-width:0}
+.wc-avatar{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.wc-me{font-size:13px;font-weight:700;color:#0F1E36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.wc-cnt{font-size:12px;color:#64748B;font-weight:600;background:#fff;border:1px solid #DCE5F2;border-radius:999px;padding:2px 9px}
 .wc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.wc-q{flex:1 1 160px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--n200);border-radius:6px;min-width:0}
-.wc-me{font-size:12.5px;color:var(--n500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
-.wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wc-card{border:1px solid var(--n200);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#fff}
-.wc-card.cur{border-color:var(--navy)}
-.wc-tt{font-size:14.5px;font-weight:800;color:var(--n900);word-break:keep-all;line-height:1.35}
-.wc-tt em{font-style:normal;font-size:12px;font-weight:800;color:var(--navy);margin-left:6px}
-.wc-meta{font-size:12.5px;color:var(--n500);font-variant-numeric:tabular-nums}
-.wc-acts{display:flex;gap:6px;margin-top:2px}
-.wc-acts button{padding:6px 10px!important;min-height:32px!important;font-size:12.5px!important}
+.wc-q{flex:1 1 200px;font:inherit;font-size:13.5px;padding:9px 12px;border:1.5px solid #D8E1EE;border-radius:9px;min-width:0;color:#0F1E36}
+.wc-q:focus{outline:none;border-color:var(--navy)}
+.wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wc-card{border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:#fff;
+  transition:border-color .14s,box-shadow .14s}
+.wc-card:hover{border-color:#B7C9E2;box-shadow:0 6px 18px rgba(10,58,120,.06)}
+.wc-card.cur{border-color:var(--navy);background:#F9FBFF;box-shadow:0 0 0 1px rgba(10,58,120,.15)}
+.wc-tt{font-size:14.5px;font-weight:800;color:#0F1E36;word-break:keep-all;line-height:1.38;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wc-tt em{font-style:normal;font-size:11px;font-weight:800;color:var(--navy);background:#E6EFFA;border-radius:999px;padding:2px 8px;white-space:nowrap;flex-shrink:0}
+.wc-meta{font-size:12px;color:#64748B;font-variant-numeric:tabular-nums}
+.wc-acts{display:flex;gap:6px;margin-top:4px;padding-top:8px;border-top:1px solid #F1F5F9}
+.wc-acts button{padding:6px 11px!important;min-height:32px!important;font-size:12.5px!important;border-radius:7px!important}
+.wc-acts button.del{margin-left:auto}
+.wc-load{color:#64748B;font-size:13.5px;text-align:center;padding:28px 0;margin:0}
+.wc-empty{grid-column:1/-1;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:28px 20px;text-align:center;color:#64748B;font-size:13.5px;line-height:1.6}
+.wc-empty b{display:block;color:#0F1E36;font-size:15px;margin-bottom:4px}
 .wc-bar{position:fixed;left:50%;top:calc(var(--hdr,52px) + 12px);transform:translateX(-50%);z-index:94;display:flex;align-items:center;gap:10px;max-width:min(640px,94vw);
-  padding:10px 12px 10px 16px;background:#fff;border:1px solid var(--n200);border-left:4px solid var(--navy);border-radius:10px;box-shadow:0 12px 32px rgba(12,26,46,.18);
-  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;color:var(--n700)}
+  padding:10px 12px 10px 16px;background:#fff;border:1px solid #D8E1EE;border-left:4px solid var(--navy);border-radius:10px;box-shadow:0 12px 32px rgba(12,26,46,.18);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13px;color:#334155}
 .wc-bar p{margin:0;flex:1;line-height:1.45}
-.wc-bar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+.wc-bar button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid #D8E1EE;background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer}
 .wc-bar button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
-.wc-bar button.x{border:none;font-size:20px;line-height:1;padding:2px 6px;color:var(--n500)}
+.wc-bar button.x{border:none;font-size:20px;line-height:1;padding:2px 6px;color:#64748B}
 @media (max-width:640px){
   .wc-back{padding:0;align-items:stretch}
-  .wc-m{width:100vw;max-height:none;height:100%;border-radius:0}
+  .wc-m,.wc-m.is-auth{width:100vw;max-height:none;height:100%;border-radius:0}
   .wc-grid{grid-template-columns:1fr}
-  .wc-me{order:3;flex-basis:100%;max-width:none}
+  .wc-me{max-width:170px}
 }
 @media print{.wc-back,.wc-bar{display:none!important}}
-
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
    완성본 내보내기에는 이 스크립트와 스타일이 들어가지 않음. 미로그인 · 오프라인이면 아무것도 하지 않음 ══ */
 (function(){
-  var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';        /* 예: https://xxxx.supabase.co */
-  var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';   /* Supabase 프로젝트의 anon public key */
+  var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
+  var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v63', DEBOUNCE=2500, BIG=2*1024*1024;
+  var VERSION='v64', DEBOUNCE=2500, BIG=2*1024*1024;
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
-  var C={sb:null, user:null, cur:null /* {id,title,updated} */, t:0, lock:false, again:false, err:false, retryT:0, bigWarned:'', list:[], q:'', modal:null, bar:null, sdkP:null};
+  var C={
+    sb:null, user:null, cur:null, t:0, lock:false, again:false, err:false, retryT:0, bigWarned:'',
+    list:[], q:'', modal:null, bar:null, sdkP:null,
+    view:'login', /* 'login' | 'signup' | 'reset' | 'sent' | 'recovery' */
+    draftEmail:'', sentKind:'', busy:false
+  };
   var esc=W.esc, toast=W.toast;
   function hm(t){ var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
   function when(t){ var d=new Date(t), n=new Date(); return (d.toDateString()===n.toDateString()?'오늘 ':(d.getMonth()+1)+'월 '+d.getDate()+'일 ')+hm(t); }
   function ICO(){ return '<svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 12.75h7a2.75 2.75 0 0 0 .4-5.47A3.75 3.75 0 0 0 4.66 6.1 3.25 3.25 0 0 0 4.5 12.75z"/></svg>'; }
   function hasSession(){ try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i)||''; if(/^sb-.*-auth-token$/.test(k)) return true; } }catch(_){} return false; }
+
+  function koAuthErr(raw){
+    var m=String(raw||'');
+    if(/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.';
+    if(/Email not confirmed/i.test(m)) return '이메일 인증이 아직 완료되지 않았습니다. 받은 편지함에서 확인 링크를 눌러 주세요.';
+    if(/already registered|already been registered/i.test(m)) return '이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요.';
+    if(/at least 6 characters|weak password/i.test(m)) return '비밀번호는 6자 이상으로 입력해 주세요.';
+    if(/Unable to validate email|invalid email/i.test(m)) return '올바른 이메일 형식을 입력해 주세요.';
+    if(/rate limit|For security purposes|too many/i.test(m)) return '잠시 요청이 많았습니다. 1분 정도 뒤에 다시 시도해 주세요.';
+    if(/Failed to fetch|network/i.test(m)) return '네트워크 연결을 확인해 주세요.';
+    return '처리하지 못했습니다: '+m;
+  }
+
   function loadSdk(){
     if(C.sdkP) return C.sdkP;
     C.sdkP=new Promise(function(res,rej){
       if(window.supabase&&window.supabase.createClient) return res();
       var sc=document.createElement('script'); sc.src=SDK_SRC; sc.async=true; sc.setAttribute('data-gen','');
-      sc.onload=function(){ window.supabase&&window.supabase.createClient?res():rej(new Error('sdk')); }; sc.onerror=function(){ C.sdkP=null; rej(new Error('sdk')); };
+      sc.onload=function(){ window.supabase&&window.supabase.createClient?res():rej(new Error('sdk')); };
+      sc.onerror=function(){ C.sdkP=null; rej(new Error('sdk')); };
       document.head.appendChild(sc);
     }).then(function(){
-      if(!C.sb){ C.sb=window.supabase.createClient(SB_URL,SB_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-        C.sb.auth.onAuthStateChange(function(ev,ses){ var u=ses&&ses.user||null; var was=C.user&&C.user.id; C.user=u; if(!u&&was){ detach(); } paintBtn(); if(C.modal) render(); }); }
-      return C.sb.auth.getSession().then(function(r){ C.user=r&&r.data&&r.data.session?r.data.session.user:null; paintBtn(); return C.sb; });
+      if(!C.sb){
+        C.sb=window.supabase.createClient(SB_URL,SB_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+        C.sb.auth.onAuthStateChange(function(ev,ses){
+          var u=ses&&ses.user||null;
+          var was=C.user&&C.user.id;
+          C.user=u;
+          if(ev==='PASSWORD_RECOVERY'){
+            C.view='recovery';
+            if(!C.modal) open();
+            else render();
+            return;
+          }
+          if(!u&&was){ detach(); }
+          paintBtn();
+          if(C.modal&&C.view!=='recovery') render();
+        });
+      }
+      return C.sb.auth.getSession().then(function(r){
+        C.user=r&&r.data&&r.data.session?r.data.session.user:null;
+        paintBtn();
+        return C.sb;
+      });
     });
     return C.sdkP;
   }
+
   /* ── 상단 버튼 ── */
   var btn=null;
   function mountBtn(){
@@ -9362,18 +9468,30 @@ html.tool .docbar .wc-btn.on{color:var(--navy)}
     btn.addEventListener('click',function(e){ e.stopPropagation(); open(); });
     paintBtn(); return true;
   }
-  function paintBtn(){ if(!btn) return; btn.innerHTML=ICO()+'<span>'+(C.user?'내 덱':'클라우드')+'</span>'; btn.title=C.user?('클라우드 내 덱 · '+(C.user.email||'')):'클라우드에 로그인하고 기기 간 동기화'; btn.classList.toggle('on',!!C.user); }
+  function paintBtn(){
+    if(!btn) return;
+    btn.innerHTML=ICO()+'<span>'+(C.user?'내 덱':'클라우드')+'</span>';
+    btn.title=C.user?('클라우드 내 덱 · '+(C.user.email||'')):'클라우드 로그인 및 기기 간 동기화';
+    btn.classList.toggle('on',!!C.user);
+  }
+
   /* ── 상태 배지 ── */
   function badge(kind){
     if(!C.cur){ W.setCloud(null); return; }
-    if(kind==='saving') W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중…</span><span class="sh">저장 중</span>',tip:'클라우드에 저장하는 중이에요 · '+C.cur.title});
-    else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">⚠ 오프라인 · 브라우저 임시저장됨</span><span class="sh">⚠ 오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장해요. 작업은 계속해도 돼요.'});
-    else W.setCloud({cls:'ok',lab:'<span class="lg">✓ 클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">✓ 클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 고칠 때마다 자동 저장돼요. 눌러서 내 덱 보기'});
+    if(kind==='saving') W.setCloud({cls:'new',lab:ICO()+'<span class="lg">클라우드 저장 중...</span><span class="sh">저장 중</span>',tip:'클라우드에 저장하는 중입니다 · '+C.cur.title});
+    else if(kind==='off') W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 · 브라우저 임시저장됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 자동으로 다시 클라우드에 저장합니다.'});
+    else W.setCloud({cls:'ok',lab:'<span class="lg">클라우드 저장됨'+(C.cur.savedAt?' · '+hm(C.cur.savedAt):'')+'</span><span class="sh">클라우드</span>',tip:'클라우드 덱 「'+C.cur.title+'」 · 수정할 때마다 자동 저장됩니다.'});
   }
+
   /* ── 저장 ── */
   function payload(){ var s=W.snapshot(); return {cfg:s.cfg, html:s.html, userFont:s.userFont, version:VERSION}; }
-  function sizeCheck(p){ var n=0; try{ n=new Blob([JSON.stringify(p)]).size; }catch(_){ n=JSON.stringify(p).length; }
-    if(n>BIG&&C.bigWarned!==(C.cur&&C.cur.id)){ C.bigWarned=C.cur&&C.cur.id; toast('이 덱은 '+(n/1048576).toFixed(1)+'MB예요. 사진이 많으면 저장·불러오기가 느려질 수 있어요. 큰 사진을 줄이거나 빼 주세요.',5200); } }
+  function sizeCheck(p){
+    var n=0; try{ n=new Blob([JSON.stringify(p)]).size; }catch(_){ n=JSON.stringify(p).length; }
+    if(n>BIG&&C.bigWarned!==(C.cur&&C.cur.id)){
+      C.bigWarned=C.cur&&C.cur.id;
+      toast('이 덱은 '+(n/1048576).toFixed(1)+'MB입니다. 사진이 많으면 저장·불러오기가 느려질 수 있습니다.',5200);
+    }
+  }
   function sched(){ if(!C.cur||!C.user) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
   function save(){
     if(!C.cur||!C.user||!C.sb) return Promise.resolve();
@@ -9399,45 +9517,60 @@ html.tool .docbar .wc-btn.on{color:var(--navy)}
   W.hooks.badge=function(){ open(); };
   function detach(){ clearTimeout(C.t); clearTimeout(C.retryT); C.cur=null; C.err=false; try{ localStorage.removeItem('wsm-cloud-cur'); }catch(_){} hideBar(); W.setCloud(null); }
   function attach(id,title,updated){ C.cur={id:id,title:title||'제목 없는 덱',updated:updated,savedAt:Date.now()}; C.err=false; try{ localStorage.setItem('wsm-cloud-cur',id); }catch(_){} badge('ok'); }
+
   /* ── 목록 · 열기 · 복제 · 삭제 ── */
-  function fetchList(){ return C.sb.from('decks').select('id,title,slide_count,updated_at').order('updated_at',{ascending:false}).then(function(r){ if(r.error) throw r.error; C.list=r.data||[]; return C.list; }); }
+  function fetchList(){
+    return C.sb.from('decks').select('id,title,slide_count,updated_at').order('updated_at',{ascending:false}).then(function(r){
+      if(r.error) throw r.error;
+      C.list=r.data||[];
+      return C.list;
+    });
+  }
   function openDeck(id,skipAsk){
     var it=C.list.filter(function(x){ return x.id===id; })[0];
-    if(!skipAsk&&!confirm('「'+((it&&it.title)||'클라우드 덱')+'」을 열까요? 지금 화면의 덱은 이 덱으로 바뀌어요. (⌘/Ctrl+Z로 되돌릴 수 있어요)')) return;
+    if(!skipAsk&&!confirm('「'+((it&&it.title)||'클라우드 덱')+'」을 열까요? 현재 화면의 덱이 이 덱으로 바뀝니다. (실행 취소로 되돌릴 수 있습니다)')) return;
     return C.sb.from('decks').select('id,title,payload,updated_at').eq('id',id).single().then(function(r){
-      if(r.error) throw r.error; detach(); W.load(r.data.payload||{}); attach(r.data.id,r.data.title,r.data.updated_at); close();
-      toast('클라우드 덱 「'+r.data.title+'」을 열었어요. 고칠 때마다 자동으로 저장돼요.',3200);
-    }).catch(function(e){ toast('덱을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
+      if(r.error) throw r.error;
+      detach(); W.load(r.data.payload||{}); attach(r.data.id,r.data.title,r.data.updated_at); close();
+      toast('클라우드 덱 「'+r.data.title+'」을 열었습니다. 수정 시 자동 저장됩니다.',3200);
+    }).catch(function(e){ toast('덱을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
   }
   function saveCurrentNew(){
-    if(C.cur) return save().then(function(){ toast('클라우드에 저장했어요.',1600); render(); });
+    if(C.cur) return save().then(function(){ toast('클라우드에 저장했습니다.',1600); return fetchList().then(render); });
     var p=payload(); var row={user_id:C.user.id, title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p};
     return C.sb.from('decks').insert(row).select('id,title,updated_at').single().then(function(r){
-      if(r.error) throw r.error; attach(r.data.id,r.data.title,r.data.updated_at); sizeCheck(p);
-      toast('「'+r.data.title+'」을 클라우드에 저장했어요. 이제 고칠 때마다 자동으로 저장돼요.',3600); return fetchList().then(render);
-    }).catch(function(e){ toast('클라우드에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
+      if(r.error) throw r.error;
+      attach(r.data.id,r.data.title,r.data.updated_at); sizeCheck(p);
+      toast('「'+r.data.title+'」을 클라우드에 저장했습니다. 이제 수정 시 자동 저장됩니다.',3600);
+      return fetchList().then(render);
+    }).catch(function(e){ toast('클라우드에 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.',3600); try{ console.warn(e); }catch(_){} });
   }
   function dupDeck(id){
     return C.sb.from('decks').select('title,slide_count,payload').eq('id',id).single().then(function(r){
       if(r.error) throw r.error;
       return C.sb.from('decks').insert({user_id:C.user.id,title:(r.data.title||'제목 없는 덱')+' (복제)',slide_count:r.data.slide_count,payload:r.data.payload}).select('id').single();
-    }).then(function(r){ if(r.error) throw r.error; toast('복제했어요.',1400); return fetchList().then(render); })
-      .catch(function(){ toast('복제하지 못했어요.',2400); });
+    }).then(function(r){ if(r.error) throw r.error; toast('복제했습니다.',1400); return fetchList().then(render); })
+      .catch(function(){ toast('복제하지 못했습니다.',2400); });
   }
   function delDeck(id){
     var it=C.list.filter(function(x){ return x.id===id; })[0];
-    if(!confirm('「'+((it&&it.title)||'이 덱')+'」을 클라우드에서 삭제할까요? 되돌릴 수 없어요.')) return;
-    return C.sb.from('decks').delete().eq('id',id).then(function(r){ if(r.error) throw r.error;
-      if(C.cur&&C.cur.id===id) detach(); toast('삭제했어요.',1400); return fetchList().then(render); })
-      .catch(function(){ toast('삭제하지 못했어요.',2400); });
+    if(!confirm('「'+((it&&it.title)||'이 덱')+'」을 클라우드에서 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.')) return;
+    return C.sb.from('decks').delete().eq('id',id).then(function(r){
+      if(r.error) throw r.error;
+      if(C.cur&&C.cur.id===id) detach();
+      toast('삭제했습니다.',1400);
+      return fetchList().then(render);
+    }).catch(function(){ toast('삭제하지 못했습니다.',2400); });
   }
+
   /* ── 다른 기기에서 고친 최신본 확인 ── */
   function checkRemote(){
     if(!C.cur||!C.user||!C.sb||document.visibilityState!=='visible') return;
     var cur=C.cur;
     C.sb.from('decks').select('updated_at,title').eq('id',cur.id).single().then(function(r){
       if(r.error||C.cur!==cur||!r.data) return;
-      if(Date.parse(r.data.updated_at)>Date.parse(cur.updated||0)+1000) showBar('다른 기기에서 수정된 최신본이 있습니다','불러오기',function(){ C.list=[{id:cur.id,title:r.data.title}]; openDeck(cur.id,true); });
+      if(Date.parse(r.data.updated_at)>Date.parse(cur.updated||0)+1000)
+        showBar('다른 기기에서 수정된 최신본이 있습니다','불러오기',function(){ C.list=[{id:cur.id,title:r.data.title}]; openDeck(cur.id,true); });
     },function(){});
   }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkRemote(); });
@@ -9448,79 +9581,334 @@ html.tool .docbar .wc-btn.on{color:var(--navy)}
     document.body.appendChild(b); C.bar=b;
   }
   function hideBar(){ if(C.bar&&C.bar.parentNode) C.bar.parentNode.removeChild(C.bar); C.bar=null; }
+
   /* ── 모달 ── */
   function open(){
     if(C.modal) return;
+    if(!C.user&&C.view!=='recovery') C.view='login';
+    C.busy=false;
     C.modal=document.createElement('div'); C.modal.className='wc-back'; C.modal.setAttribute('data-gen','');
-    C.modal.innerHTML='<div class="wc-m" role="dialog" aria-label="클라우드 내 덱"><header><h3>클라우드 · 내 덱</h3><button type="button" class="wc-x" data-wc="x">닫기</button></header><div class="wc-body"></div></div>';
+    C.modal.innerHTML='<div class="wc-m is-auth" role="dialog" aria-label="클라우드 내 덱">'+
+      '<header>'+
+        '<span class="wc-hico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.91A6 6 0 0 0 6.8 8.3 4.5 4.5 0 0 0 6.5 19z"/></svg></span>'+
+        '<div class="wc-htxt"><h3 id="wcTitle">클라우드 동기화</h3><p class="wc-hsub" id="wcSub">기기 간 슬라이드 자동 저장</p></div>'+
+        '<button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button>'+
+      '</header>'+
+      '<div class="wc-body"></div></div>';
     document.body.appendChild(C.modal);
     C.modal.addEventListener('click',onClick);
     C.modal.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') close(); });
-    C.modal.addEventListener('input',function(e){ e.stopPropagation(); if(e.target.classList.contains('wc-q')){ C.q=e.target.value; paintList(); } });
-    C.modal.addEventListener('submit',function(e){ e.preventDefault(); auth('login'); });
+    C.modal.addEventListener('input',onInput);
+    C.modal.addEventListener('submit',onSubmit);
     if(!configured){ render(); return; }
-    body().innerHTML='<p class="wc-load">불러오는 중…</p>';
-    loadSdk().then(function(){ if(C.user) return fetchList().then(render,function(){ render(); toast('목록을 불러오지 못했어요.',2400); }); render(); })
-      .catch(function(){ body().innerHTML='<p class="wc-msg err">클라우드에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 작업은 이 기기에 계속 임시저장돼요.</p>'; });
+    body().innerHTML='<p class="wc-load">클라우드 상태를 확인하는 중...</p>';
+    loadSdk().then(function(){
+      if(C.user&&C.view!=='recovery') return fetchList().then(render,function(){ render(); toast('목록을 불러오지 못했습니다.',2400); });
+      render();
+    }).catch(function(){
+      body().innerHTML='<div class="wc-alert err show">클라우드에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요. 작업 내용은 이 기기에 계속 임시저장됩니다.</div>';
+    });
   }
-  function close(){ if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; }
-  function body(){ return C.modal.querySelector('.wc-body'); }
+  function close(){ if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; C.busy=false; }
+  function modalEl(){ return C.modal&&C.modal.querySelector('.wc-m'); }
+  function body(){ return C.modal&&C.modal.querySelector('.wc-body'); }
+
+  function setHeader(title, sub, isAuth){
+    var m=modalEl(); if(!m) return;
+    m.classList.toggle('is-auth',!!isAuth);
+    var t=m.querySelector('#wcTitle'), s=m.querySelector('#wcSub');
+    if(t) t.textContent=title;
+    if(s) s.textContent=sub;
+  }
+
+  function showAlert(text, kind){
+    var a=C.modal&&C.modal.querySelector('.wc-alert');
+    if(!a) return;
+    if(!text){ a.className='wc-alert'; a.textContent=''; return; }
+    a.className='wc-alert show '+(kind||'info');
+    a.textContent=text;
+  }
+
+  function setBusy(on, label){
+    C.busy=!!on;
+    var btnS=C.modal&&C.modal.querySelector('.wc-submit');
+    if(!btnS) return;
+    btnS.disabled=!!on;
+    if(on) btnS.innerHTML='<span class="wc-spin" aria-hidden="true"></span><span>'+esc(label||'처리 중...')+'</span>';
+    else btnS.textContent=btnS.getAttribute('data-lbl')||'확인';
+  }
+
+  function updateSignupHints(){
+    var f=C.modal&&C.modal.querySelector('.wc-auth'); if(!f) return;
+    var pw=f.pw?f.pw.value:'';
+    var pw2=f.pw2?f.pw2.value:'';
+    var h1=f.querySelector('[data-h="pw"]'), h2=f.querySelector('[data-h="pw2"]');
+    if(h1){
+      if(!pw){ h1.className='wc-hint'; h1.textContent='영문·숫자 조합 6자 이상 권장'; }
+      else if(pw.length<6){ h1.className='wc-hint err'; h1.textContent=(6-pw.length)+'자 더 입력해 주세요 (최소 6자)'; }
+      else { h1.className='wc-hint ok'; h1.textContent='사용 가능한 비밀번호 길이입니다 ('+pw.length+'자)'; }
+    }
+    if(h2&&f.pw2){
+      if(!pw2){ h2.className='wc-hint'; h2.textContent=''; f.pw2.classList.remove('invalid'); }
+      else if(pw!==pw2){ h2.className='wc-hint err'; h2.textContent='비밀번호가 일치하지 않습니다.'; f.pw2.classList.add('invalid'); }
+      else { h2.className='wc-hint ok'; h2.textContent='비밀번호가 일치합니다.'; f.pw2.classList.remove('invalid'); }
+    }
+  }
+
   function render(){
     if(!C.modal) return;
-    if(!configured){ body().innerHTML='<p class="wc-msg">클라우드 저장소 연결 정보가 아직 비어 있어요. Supabase 프로젝트 주소와 공개 키를 넣으면 로그인할 수 있어요. 지금은 이 기기에만 저장돼요.</p>'; return; }
-    if(!C.user){
-      body().innerHTML='<p class="wc-sub">로그인하면 맥북 · 아이패드 · 휴대폰에서 같은 덱을 이어서 편집할 수 있어요. 각자 계정의 덱은 본인만 볼 수 있어요.</p>'+
-        '<form class="wc-auth"><label>이메일<input type="email" name="em" autocomplete="username" required></label>'+
-        '<label>비밀번호<input type="password" name="pw" autocomplete="current-password" minlength="6" required></label>'+
-        '<div class="wc-row"><button type="submit" class="pri">로그인</button><button type="button" data-wc="signup">회원가입</button></div>'+
-        '<p class="wc-msg" aria-live="polite"></p></form>';
-      var em=C.modal.querySelector('input[name="em"]'); if(em) setTimeout(function(){ try{ em.focus(); }catch(_){} },30);
+    if(!configured){
+      setHeader('클라우드 동기화','연결 설정 필요',true);
+      body().innerHTML='<div class="wc-alert info show">클라우드 저장소 연결 정보가 비어 있습니다. Supabase 프로젝트 주소와 공개 키를 입력하면 로그인할 수 있습니다.</div>';
       return;
     }
-    body().innerHTML='<div class="wc-top"><button type="button" class="pri" data-wc="savecur">'+(C.cur?'지금 클라우드에 저장':'+ 현재 덱 클라우드에 저장')+'</button>'+
-      '<input type="search" class="wc-q" placeholder="제목 검색" value="'+esc(C.q)+'" aria-label="제목 검색"><span class="wc-me">'+esc(C.user.email||'')+'</span><button type="button" data-wc="logout">로그아웃</button></div>'+
+
+    /* 비밀번호 재설정 링크로 돌아온 경우 */
+    if(C.view==='recovery'){
+      setHeader('새 비밀번호 설정','계정 비밀번호를 변경합니다',true);
+      body().innerHTML=
+        '<form class="wc-auth" data-mode="recovery" novalidate>'+
+          '<div class="wc-alert" role="alert"></div>'+
+          '<div class="wc-field"><label for="wcPw">새 비밀번호</label>'+
+            '<div class="wc-inp-wrap"><input id="wcPw" type="password" name="pw" class="has-eye" placeholder="6자 이상 입력" autocomplete="new-password" minlength="6" required>'+
+            '<button type="button" class="wc-eye" data-eye="wcPw">보기</button></div>'+
+            '<p class="wc-hint" data-h="pw">영문·숫자 조합 6자 이상 권장</p></div>'+
+          '<div class="wc-field"><label for="wcPw2">새 비밀번호 확인</label>'+
+            '<div class="wc-inp-wrap"><input id="wcPw2" type="password" name="pw2" class="has-eye" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password" minlength="6" required>'+
+            '<button type="button" class="wc-eye" data-eye="wcPw2">보기</button></div>'+
+            '<p class="wc-hint" data-h="pw2"></p></div>'+
+          '<button type="submit" class="pri wc-submit" data-lbl="비밀번호 변경 저장">비밀번호 변경 저장</button>'+
+        '</form>';
+      return;
+    }
+
+    /* 미로그인 상태: 로그인 / 회원가입 / 비밀번호 찾기 / 메일 발송 완료 */
+    if(!C.user){
+      if(C.view==='sent'){
+        var isReset=C.sentKind==='reset';
+        setHeader(isReset?'재설정 메일 발송 완료':'가입 확인 메일 발송 완료','메일함을 확인해 주세요',true);
+        body().innerHTML=
+          '<div class="wc-sent-card">'+
+            '<span class="wc-em-pill">'+esc(C.draftEmail)+'</span>'+
+            '<h4>'+(isReset?'비밀번호 재설정 링크를 보냈습니다':'이메일 인증 링크를 보냈습니다')+'</h4>'+
+            '<p>'+(isReset
+              ?'받은 편지함(또는 스팸함)에서 재설정 링크를 클릭하면 바로 새 비밀번호를 설정할 수 있습니다.'
+              :'받은 편지함(또는 스팸함)에서 확인 링크를 누른 뒤 아래 버튼으로 돌아와 로그인해 주세요.')+'</p>'+
+            '<button type="button" class="pri wc-submit" data-wc="go-login">로그인 화면으로 이동</button>'+
+          '</div>';
+        return;
+      }
+
+      if(C.view==='reset'){
+        setHeader('비밀번호 재설정','가입한 이메일로 재설정 링크를 보냅니다',true);
+        body().innerHTML=
+          '<form class="wc-auth" data-mode="reset" novalidate>'+
+            '<div class="wc-alert" role="alert"></div>'+
+            '<div class="wc-field"><label for="wcEm">가입한 이메일</label>'+
+              '<input id="wcEm" type="email" name="em" value="'+esc(C.draftEmail)+'" placeholder="name@example.com" autocomplete="username" required></div>'+
+            '<button type="submit" class="pri wc-submit" data-lbl="재설정 메일 보내기">재설정 메일 보내기</button>'+
+            '<div class="wc-foot"><span>비밀번호가 기억나셨나요?</span><button type="button" class="wc-link" data-wc="go-login">로그인으로 돌아가기</button></div>'+
+          '</form>';
+        focusEmail();
+        return;
+      }
+
+      var isSign=C.view==='signup';
+      setHeader(isSign?'클라우드 회원가입':'클라우드 로그인','맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집',true);
+      body().innerHTML=
+        '<div class="wc-tabs" role="tablist">'+
+          '<button type="button" role="tab" aria-selected="'+(!isSign)+'" class="'+(!isSign?'on':'')+'" data-tab="login">로그인</button>'+
+          '<button type="button" role="tab" aria-selected="'+isSign+'" class="'+(isSign?'on':'')+'" data-tab="signup">회원가입</button>'+
+        '</div>'+
+        '<div class="wc-benefit"><span><i></i>기기 간 자동 동기화</span><span><i></i>내 계정 전용 비공개 저장</span></div>'+
+        '<form class="wc-auth" data-mode="'+(isSign?'signup':'login')+'" novalidate>'+
+          '<div class="wc-alert" role="alert"></div>'+
+          '<div class="wc-field"><label for="wcEm">이메일</label>'+
+            '<input id="wcEm" type="email" name="em" value="'+esc(C.draftEmail)+'" placeholder="name@example.com" autocomplete="username" required></div>'+
+          '<div class="wc-field"><label for="wcPw"><span>비밀번호</span>'+(!isSign?'<button type="button" class="wc-link" data-wc="go-reset">비밀번호 찾기</button>':'')+'</label>'+
+            '<div class="wc-inp-wrap"><input id="wcPw" type="password" name="pw" class="has-eye" placeholder="'+(isSign?'6자 이상 입력':'비밀번호 입력')+'" autocomplete="'+(isSign?'new-password':'current-password')+'" minlength="6" required>'+
+            '<button type="button" class="wc-eye" data-eye="wcPw">보기</button></div>'+
+            (isSign?'<p class="wc-hint" data-h="pw">영문·숫자 조합 6자 이상 권장</p>':'')+'</div>'+
+          (isSign
+            ?('<div class="wc-field"><label for="wcPw2">비밀번호 확인</label>'+
+                '<div class="wc-inp-wrap"><input id="wcPw2" type="password" name="pw2" class="has-eye" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password" minlength="6" required>'+
+                '<button type="button" class="wc-eye" data-eye="wcPw2">보기</button></div>'+
+                '<p class="wc-hint" data-h="pw2"></p></div>')
+            :'')+
+          '<button type="submit" class="pri wc-submit" data-lbl="'+(isSign?'이메일로 회원가입':'로그인')+'">'+(isSign?'이메일로 회원가입':'로그인')+'</button>'+
+          '<div class="wc-foot"><span>'+(isSign?'이미 계정이 있으신가요?':'처음이신가요?')+'</span>'+
+            '<button type="button" class="wc-link" data-tab="'+(isSign?'login':'signup')+'">'+(isSign?'로그인하기':'무료 회원가입')+'</button></div>'+
+        '</form>';
+      focusEmail();
+      return;
+    }
+
+    /* 로그인 완료: 클라우드 내 덱 목록 */
+    var emTxt=C.user.email||'';
+    var ini=(emTxt.charAt(0)||'U').toUpperCase();
+    setHeader('클라우드 · 내 덱','저장된 덱을 어느 기기에서나 바로 이어서 편집합니다',false);
+    body().innerHTML=
+      '<div class="wc-accbar">'+
+        '<div class="wc-acc-l"><span class="wc-avatar">'+esc(ini)+'</span><span class="wc-me" title="'+esc(emTxt)+'">'+esc(emTxt)+'</span><span class="wc-cnt">총 '+C.list.length+'개</span></div>'+
+        '<button type="button" data-wc="logout">로그아웃</button>'+
+      '</div>'+
+      '<div class="wc-top">'+
+        '<button type="button" class="'+(C.cur?'acc':'pri')+'" data-wc="savecur">'+(C.cur?'지금 클라우드에 동기화':'+ 현재 덱 클라우드에 저장')+'</button>'+
+        '<input type="search" class="wc-q" placeholder="저장된 덱 제목 검색..." value="'+esc(C.q)+'" aria-label="제목 검색">'+
+      '</div>'+
       '<div class="wc-grid"></div>';
     paintList();
   }
+
+  function focusEmail(){
+    var em=C.modal&&C.modal.querySelector('#wcEm');
+    if(em) setTimeout(function(){ try{ em.focus(); }catch(_){} },40);
+  }
+
   function paintList(){
     var g=C.modal&&C.modal.querySelector('.wc-grid'); if(!g) return;
-    var q=(C.q||'').trim().toLowerCase(), L=C.list.filter(function(x){ return !q||String(x.title||'').toLowerCase().indexOf(q)>=0; });
-    if(!L.length){ g.innerHTML='<p class="wc-empty">'+(C.list.length?'검색 결과가 없어요.':'아직 저장한 덱이 없어요. [+ 현재 덱 클라우드에 저장]으로 시작하세요.')+'</p>'; return; }
-    g.innerHTML=L.map(function(x){ var curOn=C.cur&&C.cur.id===x.id;
-      return '<div class="wc-card'+(curOn?' cur':'')+'"><div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?' <em>현재 열림</em>':'')+'</div>'+
-        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</div>'+
-        '<div class="wc-acts"><button type="button" data-wo="'+x.id+'">열기</button><button type="button" data-wd="'+x.id+'">복제</button><button type="button" class="del" data-wx="'+x.id+'">삭제</button></div></div>'; }).join('');
+    var q=(C.q||'').trim().toLowerCase();
+    var L=C.list.filter(function(x){ return !q||String(x.title||'').toLowerCase().indexOf(q)>=0; });
+    if(!L.length){
+      g.innerHTML='<div class="wc-empty">'+(C.list.length
+        ?'<b>검색 결과가 없습니다</b>다른 키워드로 다시 검색해 보세요.'
+        :'<b>아직 클라우드에 저장한 덱이 없습니다</b>상단의 [+ 현재 덱 클라우드에 저장] 버튼을 누르면 자동 동기화가 시작됩니다.')+'</div>';
+      return;
+    }
+    g.innerHTML=L.map(function(x){
+      var curOn=C.cur&&C.cur.id===x.id;
+      return '<div class="wc-card'+(curOn?' cur':'')+'">'+
+        '<div class="wc-tt"><span>'+esc(x.title||'제목 없는 덱')+'</span>'+(curOn?'<em>현재 열림</em>':'')+'</div>'+
+        '<div class="wc-meta">'+(x.slide_count||0)+'장 · 최종 수정 '+when(x.updated_at)+'</div>'+
+        '<div class="wc-acts">'+
+          '<button type="button" class="'+(curOn?'':'pri')+'" data-wo="'+x.id+'">열기</button>'+
+          '<button type="button" data-wd="'+x.id+'">복제</button>'+
+          '<button type="button" class="del" data-wx="'+x.id+'">삭제</button>'+
+        '</div></div>';
+    }).join('');
   }
-  function msg(t,err){ var m=C.modal&&C.modal.querySelector('.wc-msg'); if(m){ m.textContent=t; m.classList.toggle('err',!!err); } }
-  function auth(kind){
-    var f=C.modal.querySelector('.wc-auth'); if(!f) return; var em=f.em.value.trim(), pw=f.pw.value;
-    if(!em||pw.length<6) return msg('이메일과 6자 이상 비밀번호를 넣어 주세요.',true);
-    msg(kind==='login'?'로그인 중…':'가입 중…');
-    var p=kind==='login'?C.sb.auth.signInWithPassword({email:em,password:pw}):C.sb.auth.signUp({email:em,password:pw});
+
+  function onInput(e){
+    e.stopPropagation();
+    if(e.target.classList.contains('wc-q')){ C.q=e.target.value; paintList(); return; }
+    if(e.target.name==='em'){ C.draftEmail=e.target.value; }
+    if(e.target.name==='pw'||e.target.name==='pw2'){ updateSignupHints(); }
+  }
+
+  function onSubmit(e){
+    e.preventDefault();
+    if(C.busy) return;
+    var f=e.target.closest('.wc-auth'); if(!f) return;
+    var mode=f.getAttribute('data-mode')||'login';
+    showAlert('');
+
+    if(mode==='recovery'){
+      var npw=f.pw.value, npw2=f.pw2.value;
+      if(npw.length<6) return showAlert('새 비밀번호는 6자 이상 입력해 주세요.','err');
+      if(npw!==npw2) return showAlert('비밀번호 확인이 일치하지 않습니다.','err');
+      setBusy(true,'비밀번호 변경 중...');
+      C.sb.auth.updateUser({password:npw}).then(function(r){
+        setBusy(false);
+        if(r.error) return showAlert(koAuthErr(r.error.message),'err');
+        toast('비밀번호가 변경되었습니다.',2800);
+        C.view='login';
+        return fetchList().then(render,render);
+      }).catch(function(){ setBusy(false); showAlert('네트워크 연결을 확인해 주세요.','err'); });
+      return;
+    }
+
+    var em=(f.em?f.em.value:'').trim();
+    C.draftEmail=em;
+    if(!em||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return showAlert('올바른 이메일 주소를 입력해 주세요.','err');
+
+    if(mode==='reset'){
+      setBusy(true,'메일 발송 중...');
+      var redir=location.protocol.indexOf('http')===0?(location.origin+location.pathname):undefined;
+      C.sb.auth.resetPasswordForEmail(em, redir?{redirectTo:redir}:undefined).then(function(r){
+        setBusy(false);
+        if(r.error) return showAlert(koAuthErr(r.error.message),'err');
+        C.sentKind='reset'; C.view='sent'; render();
+      }).catch(function(){ setBusy(false); showAlert('네트워크 연결을 확인해 주세요.','err'); });
+      return;
+    }
+
+    var pw=f.pw?f.pw.value:'';
+    if(pw.length<6) return showAlert('비밀번호는 6자 이상 입력해 주세요.','err');
+    if(mode==='signup'){
+      var pw2=f.pw2?f.pw2.value:'';
+      if(pw!==pw2) return showAlert('비밀번호와 비밀번호 확인이 일치하지 않습니다.','err');
+    }
+
+    setBusy(true, mode==='login'?'로그인 중...':'회원가입 처리 중...');
+    var p=mode==='login'
+      ?C.sb.auth.signInWithPassword({email:em,password:pw})
+      :C.sb.auth.signUp({email:em,password:pw});
     p.then(function(r){
-      if(r.error){ var m=String(r.error.message||''); return msg(/Invalid login/i.test(m)?'이메일 또는 비밀번호가 맞지 않아요.':/registered/i.test(m)?'이미 가입된 이메일이에요. 로그인해 주세요.':'처리하지 못했어요: '+m,true); }
-      if(kind==='signup'&&!(r.data&&r.data.session)) return msg('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.');
-      C.user=r.data.user||(r.data.session&&r.data.session.user); paintBtn(); return fetchList().then(render);
-    }).catch(function(){ msg('연결하지 못했어요. 인터넷 연결을 확인해 주세요.',true); });
+      setBusy(false);
+      if(r.error) return showAlert(koAuthErr(r.error.message),'err');
+      if(mode==='signup'&&!(r.data&&r.data.session)){
+        C.sentKind='signup'; C.view='sent'; render(); return;
+      }
+      C.user=r.data.user||(r.data.session&&r.data.session.user);
+      paintBtn();
+      toast(mode==='login'?'클라우드에 로그인했습니다.':'회원가입 및 로그인을 완료했습니다.',2400);
+      return fetchList().then(render,render);
+    }).catch(function(){
+      setBusy(false);
+      showAlert('연결하지 못했습니다. 인터넷 연결을 확인해 주세요.','err');
+    });
   }
+
   function onClick(e){
     e.stopPropagation();
     if(e.target===C.modal) return close();
     var t=e.target.closest('button'); if(!t) return;
+
+    var eyeId=t.getAttribute('data-eye');
+    if(eyeId){
+      var inp=C.modal.querySelector('#'+eyeId);
+      if(inp){
+        var show=inp.type==='password';
+        inp.type=show?'text':'password';
+        t.textContent=show?'숨김':'보기';
+        inp.focus();
+      }
+      return;
+    }
+
+    var tab=t.getAttribute('data-tab');
+    if(tab){
+      var emEl=C.modal.querySelector('input[name="em"]');
+      if(emEl) C.draftEmail=emEl.value.trim();
+      C.view=tab;
+      render();
+      return;
+    }
+
     var a=t.getAttribute('data-wc');
     if(a==='x') return close();
-    if(a==='signup') return auth('signup');
-    if(a==='logout'){ detach(); C.sb.auth.signOut().then(function(){ C.user=null; C.list=[]; paintBtn(); render(); }); return; }
+    if(a==='go-reset'){
+      var emE=C.modal.querySelector('input[name="em"]');
+      if(emE) C.draftEmail=emE.value.trim();
+      C.view='reset'; render(); return;
+    }
+    if(a==='go-login'){ C.view='login'; render(); return; }
+    if(a==='logout'){
+      detach();
+      C.sb.auth.signOut().then(function(){ C.user=null; C.list=[]; C.view='login'; paintBtn(); render(); toast('로그아웃했습니다.',1600); });
+      return;
+    }
     if(a==='savecur') return saveCurrentNew();
     var id;
     if((id=t.getAttribute('data-wo'))) return openDeck(id);
     if((id=t.getAttribute('data-wd'))) return dupDeck(id);
     if((id=t.getAttribute('data-wx'))) return delDeck(id);
   }
+
   /* ── 시작: 버튼 달기, 지난 세션이 있으면 SDK 불러오고 이어서 열기 안내 ── */
   var tries=0;
   (function mount(){ if(!mountBtn()&&tries++<50) setTimeout(mount,100); })();
-  if(configured&&hasSession()) loadSdk().then(function(){
+  if(configured&&(hasSession()||/type=recovery/.test(location.hash||''))) loadSdk().then(function(){
     var last=''; try{ last=localStorage.getItem('wsm-cloud-cur')||''; }catch(_){}
     if(!C.user||!last) return;
     return C.sb.from('decks').select('id,title,updated_at').eq('id',last).single().then(function(r){
@@ -9529,7 +9917,6 @@ html.tool .docbar .wc-btn.on{color:var(--navy)}
     });
   }).catch(function(){});
 })();
-
 </script>
 </body>
 </html>
