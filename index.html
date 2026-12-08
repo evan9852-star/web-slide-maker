@@ -1413,6 +1413,7 @@ html.v65-printing body,html.v65-printing .deck,html.v65-printing #deck,html.v65-
 .st-c.pri{background:var(--orange-tint);border:1.5px solid var(--orange)}
 .st-c.pri b{color:var(--orange-ink)}
 .st-c.pri:hover{background:color-mix(in srgb,var(--orange) 18%,#fff)}
+.st-c.st-wide{grid-column:1/-1;min-height:0}
 .st-foot{display:flex;justify-content:center;margin-top:16px}
 .st-foot button{font:inherit;font-size:13px;font-weight:700;color:var(--n500);background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
 .st-foot button:hover{background:var(--n050);color:var(--n900)}
@@ -4301,7 +4302,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,#sp,template,#wsm-cloud,#wsm-cloud-css'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -5354,6 +5355,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         '<button type="button" class="st-c" data-st="cloud"><b>'+(inn?'클라우드 내 덱 열기':'로그인 · 클라우드 내 덱')+'</b><span>'+(inn?'저장해 둔 내 덱을 열어요':'로그인하고 저장해 둔 내 덱을 열어요')+'</span></button>'+
         '<button type="button" class="st-c" data-st="ot"><b>OT 덱 바로 열기</b><span>OT 14장 기본 덱으로 시작해요</span></button>'+
         '<button type="button" class="st-c" data-st="blank"><b>빈 덱으로 시작</b><span>표지 · 본문 · Q&amp;A 3장짜리 빈 덱이에요</span></button>'+
+        (inn?'<button type="button" class="st-c st-wide" data-st="team"><b>팀 공용 템플릿</b><span>관리자가 올려 둔 공용 덱을 내 화면에 복사해 바로 써요</span></button>':'')+
       '</div>'+
       (inn?'':'<div class="st-foot"><button type="button" data-st="close">로그인 없이 계속</button></div>')+
       '</div>';
@@ -5368,6 +5370,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       else if(k==='cloud'){ if(WSM_H.openList) WSM_H.openList(); }
       else if(k==='ot') loadPresetDeck('ot');
       else if(k==='blank') loadPresetDeck('blank',true);
+      else if(k==='team'){ if(WSM_H.openTeam) WSM_H.openTeam(); }
     });
   }
   WSM_H.openStart=openStart;
@@ -9967,6 +9970,48 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
   .wc-me{order:3;flex-basis:100%;max-width:none}
 }
 @media print{.wc-back,.wc-bar{display:none!important}}
+/* v71 탭 · 팀 공용 · 관리자 · 공지 */
+.wc-tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--n200)}
+.wc-tabs button{font:inherit;font-size:14px;font-weight:700;color:var(--n500);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 12px 10px;cursor:pointer}
+.wc-tabs button:hover{color:var(--n900)}
+.wc-tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.wc-note{margin:0 0 12px;font-size:13px;line-height:1.6;color:var(--n500);word-break:keep-all}
+.wc-sec{padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid var(--n100)}
+.wc-sec:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.wc-sec h4{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--n900)}
+.wc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.wc-row button,.wc-list button{font:inherit;font-size:13.5px;font-weight:700;height:40px;padding:0 14px;border:1px solid var(--n200);border-radius:8px;background:#fff;color:var(--n700);cursor:pointer;white-space:nowrap}
+.wc-row button:hover,.wc-list button:hover{background:var(--n050,#F4F6F9)}
+.wc-row button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.wc-row button.pri:hover{background:#082E61}
+.wc-row button:disabled{opacity:.55;cursor:not-allowed}
+.wc-row button.del,.wc-list button.del{color:var(--danger,#B42318)}
+.wc-in{flex:1 1 220px;min-width:0;height:40px;padding:0 12px;font:inherit;font-size:16px;color:var(--n900);border:1px solid var(--n200);border-radius:8px;background:#fff}
+.wc-in:focus{outline:none;border:2px solid var(--navy);padding:0 11px}
+.wc-in-s{flex:0 1 160px}
+.wc-code{flex:0 1 180px;font-size:20px;font-weight:700;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.wc-code::placeholder{letter-spacing:0;font-size:15px;font-weight:400;color:var(--n400)}
+.wc-chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--n700);cursor:pointer;white-space:nowrap}
+.wc-chk input{width:17px;height:17px;margin:0;accent-color:var(--navy)}
+.wc-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wc-list{list-style:none;margin:4px 0 0;padding:0}
+.wc-list li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--n100)}
+.wc-list li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wc-list b{font-size:14px;color:var(--n900);word-break:keep-all}
+.wc-list span{font-size:13px;color:var(--n500);font-variant-numeric:tabular-nums}
+.wc-list button{height:36px;font-size:13px;padding:0 12px}
+.wc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 8px}
+.wc-stats div{padding:4px 0}
+.wc-stats dt{font-size:13px;color:var(--n500);margin:0 0 4px}
+.wc-stats dd{margin:0;font-size:26px;font-weight:800;color:var(--n900);font-variant-numeric:tabular-nums;line-height:1.2}
+.wc-notice{position:fixed;left:0;right:0;top:var(--hdr,52px);z-index:93;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;min-height:36px;background:#EAF1FA;border-bottom:1px solid #BFD2EA;color:var(--navy);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:13.5px;font-weight:700}
+.wc-notice p{margin:0;flex:1;min-width:0;line-height:1.45;padding:8px 0;word-break:keep-all}
+.wc-notice button{flex:none;width:32px;height:32px;border:0;background:none;color:var(--navy);font-size:18px;line-height:1;cursor:pointer;border-radius:6px}
+.wc-notice button:hover{background:rgba(10,58,120,.08)}
+html.pm .wc-notice{display:none}
+@media (max-width:640px){.wc-tabs{padding:0 12px}.wc-stats dd{font-size:22px}.wc-list li{flex-wrap:wrap}.wc-list li>div{flex-basis:100%}}
+@media print{.wc-notice{display:none!important}}
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
@@ -9975,7 +10020,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v70', DEBOUNCE=2500, BIG=2*1024*1024;
+  var VERSION='v71', DEBOUNCE=2500, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -9986,7 +10031,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
   function setRemember(v){ try{ localStorage.setItem('wsm-cloud-remember',v?'1':'0'); }catch(_){} }
   function hasAuthUrl(){ var hs=(location.hash||'')+' '+(location.search||''); return /(?:type=recovery|access_token=|code=)/.test(hs); }
   function clearAuthUrl(){ try{ if(hasAuthUrl()) history.replaceState(null,'',location.pathname); }catch(_){} }
-  var C={
+  var C={tab:'mine', team:{items:[],loaded:false,loading:false}, adm:{msg:'',kind:'',code:'',ttitle:'',tcat:'',ntext:null,non:null,tpl:null,stats:null,cdUntil:0,busy:false}, admin:false, trusted:false, adminFor:'',
     sb:null, sbRemember:null, authSub:null, user:null, cur:null, t:0, lock:false, again:false, err:false, retryT:0, bigWarned:'',
     list:[], q:'', modal:null, bar:null, sdkP:null,
     view:'login', /* 'login' | 'signup' | 'reset' | 'recovery' */
@@ -10112,6 +10157,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
   W.hooks.badge=function(){ C.afterLogin=''; open(); };
   W.hooks.cloudInfo=function(){ return {user:!!C.user, cur:C.cur}; };
   W.hooks.openList=function(){ C.afterLogin=''; open(); };
+  W.hooks.openTeam=function(){ C.afterLogin=''; open(); C.tab='team'; if(C.user&&C.modal) render(); };
   W.hooks.saveCloud=function(){
     if(C.user&&C.sb){ saveCurrentNew(); return; }
     C.afterLogin='save'; open();
@@ -10206,7 +10252,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
         '<p class="wc-nomsg">연결하지 못했어요. 인터넷을 확인해 주세요. 작업은 이 기기에 계속 저장돼요.</p>';
     });
   }
-  function close(){ if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; C.busy=false; C.deferRender=false; C.afterLogin=''; }
+  function close(){ clearInterval(C.adm.tick); C.tab='mine'; if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; C.busy=false; C.deferRender=false; C.afterLogin=''; }
   function box(){ return C.modal&&C.modal.querySelector('.wc-m'); }
   function updateResetBtn(){
     if(!C.modal||C.view!=='reset'||C.busy) return;
@@ -10326,8 +10372,17 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
 
     /* 로그인 완료: 클라우드 · 내 덱 */
     m.className='wc-m is-lib';
-    m.innerHTML=
-      '<header><h3 id="wcT">클라우드 · 내 덱</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
+    if(C.adminFor!==C.user.id){ C.adminFor=C.user.id; admWhoami(); }
+    if(C.tab==='admin'&&!C.admin) C.tab='mine';
+    var tabs='<nav class="wc-tabs" role="tablist">'+
+      '<button type="button" role="tab" data-wc="tab-mine" aria-selected="'+(C.tab==='mine')+'">내 덱</button>'+
+      '<button type="button" role="tab" data-wc="tab-team" aria-selected="'+(C.tab==='team')+'">팀 공용</button>'+
+      (C.admin?'<button type="button" role="tab" data-wc="tab-admin" aria-selected="'+(C.tab==='admin')+'">관리자</button>':'')+
+      '</nav>';
+    var head='<header><h3 id="wcT">클라우드 · 내 덱</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+tabs;
+    if(C.tab==='team'){ m.innerHTML=head+'<div class="wc-body">'+teamHTML()+'</div>'; if(!C.team.loaded&&!C.team.loading) loadTeam(); return; }
+    if(C.tab==='admin'){ var st=C.modal.querySelector('.wc-body'), sc=st?st.scrollTop:0; m.innerHTML=head+'<div class="wc-body">'+adminHTML()+'</div>'; var nb=C.modal.querySelector('.wc-body'); if(nb) nb.scrollTop=sc; admAfterRender(); return; }
+    m.innerHTML=head+
       '<div class="wc-body">'+
         '<div class="wc-top">'+
           '<button type="button" class="pri" data-wc="savecur">'+(C.cur?'지금 클라우드에 저장':'+ 현재 덱 클라우드에 저장')+'</button>'+
@@ -10338,6 +10393,198 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
         '<div class="wc-grid"></div>'+
       '</div>';
     paintList();
+  }
+
+  /* ── 팀 공용 템플릿 (로그인한 모든 사용자, 읽기 전용) ── */
+  function loadTeam(){
+    C.team.loading=true;
+    return C.sb.from('team_templates').select('id,title,category,slide_count,updated_at').order('updated_at',{ascending:false}).then(function(r){
+      C.team.loading=false; C.team.loaded=true; C.team.err=!!r.error; C.team.items=r.error?[]:(r.data||[]);
+      if(C.modal&&C.tab==='team') render();
+    },function(){ C.team.loading=false; C.team.loaded=true; C.team.err=true; if(C.modal&&C.tab==='team') render(); });
+  }
+  function teamHTML(){
+    if(!C.team.loaded) return '<p class="wc-load">불러오는 중…</p>';
+    if(C.team.err) return '<p class="wc-empty">팀 공용 템플릿을 불러오지 못했어요. 인터넷을 확인해 주세요.</p>';
+    if(!C.team.items.length) return '<p class="wc-empty">아직 올라온 팀 공용 템플릿이 없어요.</p>';
+    return '<p class="wc-note">복사하면 지금 화면의 덱이 템플릿 내용으로 바뀌어요. 원본 템플릿은 바뀌지 않아요.</p><div class="wc-grid">'+C.team.items.map(function(x){
+      return '<div class="wc-card"><div class="wc-tt">'+esc(x.title||'제목 없는 템플릿')+'</div>'+
+        '<div class="wc-meta">'+esc(x.category||'공용')+' · '+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</div>'+
+        '<div class="wc-acts"><button type="button" class="pri" data-tc="'+esc(x.id)+'">내 화면에 복사</button></div></div>';
+    }).join('')+'</div>';
+  }
+  function copyTeam(id){
+    var it=C.team.items.filter(function(x){ return x.id===id; })[0];
+    if(!confirm('「'+((it&&it.title)||'팀 공용 템플릿')+'」을 내 화면에 복사할까요? 지금 화면의 덱은 이 템플릿으로 바뀌어요. (⌘/Ctrl+Z로 되돌릴 수 있어요)')) return;
+    return C.sb.from('team_templates').select('title,payload').eq('id',id).single().then(function(r){
+      if(r.error||!r.data) throw r.error||new Error('none');
+      detach(); W.load(r.data.payload||{}); close();
+      toast('팀 공용 템플릿 「'+r.data.title+'」을 복사했어요. 이 덱은 내 덱으로 따로 저장해야 클라우드에 남아요.',3600);
+    }).catch(function(e){ toast('템플릿을 불러오지 못했어요. 인터넷을 확인해 주세요.',3200); try{ console.warn(e); }catch(_){} });
+  }
+
+  /* ── 관리자 (등록된 관리자 이메일 + 이메일 인증코드 + 신뢰 기기) ── */
+  var ADM_KEY='wsm-admin-device';
+  function devTok(){ try{ return localStorage.getItem(ADM_KEY)||''; }catch(_){ return ''; } }
+  function setDevTok(t){ try{ if(t) localStorage.setItem(ADM_KEY,t); else localStorage.removeItem(ADM_KEY); }catch(_){} }
+  function adm(action,body){
+    return C.sb.auth.getSession().then(function(r){
+      var tok=r&&r.data&&r.data.session&&r.data.session.access_token;
+      if(!tok) return {error:'unauthorized',_status:401};
+      var b={action:action}; for(var k in (body||{})) b[k]=body[k];
+      return fetch(SB_URL+'/functions/v1/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok,'apikey':SB_ANON_KEY,'x-admin-device':devTok()},body:JSON.stringify(b)})
+        .then(function(res){ return res.json().catch(function(){ return {}; }).then(function(j){ j=j||{}; j._status=res.status; return j; }); });
+    }).catch(function(){ return {error:'network',_status:0}; });
+  }
+  function admErr(j){
+    var e=j.error||j.code||'';
+    if(e==='need_otp'){ setDevTok(''); C.trusted=false; return '이 기기의 관리자 인증이 풀렸어요. 인증코드를 다시 받아 주세요.'; }
+    if(e==='unauthorized') return '로그인이 만료됐어요. 로그아웃 후 다시 로그인해 주세요.';
+    if(e==='forbidden') return '관리자 계정이 아니에요.';
+    if(e==='mail_failed') return '인증코드 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    if(e==='too_big') return '덱이 너무 커요(5MB 초과). 사진을 줄이고 다시 게시해 주세요.';
+    if(e==='network') return '서버에 연결하지 못했어요. 인터넷을 확인해 주세요.';
+    if(j._status===401) return '서버가 로그인 확인을 거부했어요. Supabase의 admin 함수에서 JWT 검증 설정을 확인해 주세요.';
+    return '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.'+(e?' ('+e+')':'');
+  }
+  function admMsg(t,k){ C.adm.msg=t||''; C.adm.kind=k||''; if(C.modal&&C.tab==='admin') render(); }
+  function admWhoami(){
+    adm('whoami').then(function(j){
+      var was=C.admin;
+      C.admin=!!j.admin; C.trusted=!!(j.admin&&j.trusted);
+      if(C.admin&&!C.trusted&&devTok()) setDevTok('');
+      if(C.admin&&C.trusted) admLoad();
+      if(C.modal&&(was!==C.admin||C.tab==='admin')) render();
+    });
+  }
+  function admLoad(){
+    adm('template_list').then(function(j){ if(j.items){ C.adm.tpl=j.items; if(C.modal&&C.tab==='admin') render(); } else if(j.error) admMsg(admErr(j),'err'); });
+    adm('stats').then(function(j){ if(typeof j.decks==='number'){ C.adm.stats=j; if(C.modal&&C.tab==='admin') render(); } });
+    C.sb.from('app_config').select('value').eq('key','notice').single().then(function(r){
+      var v=(r&&r.data&&r.data.value)||{};
+      if(C.adm.ntext===null) C.adm.ntext=String(v.text||'');
+      if(C.adm.non===null) C.adm.non=!!v.on;
+      if(C.modal&&C.tab==='admin') render();
+    },function(){});
+  }
+  function cdLeft(){ return Math.max(0,Math.ceil((C.adm.cdUntil-Date.now())/1000)); }
+  function adminHTML(){
+    var A=C.adm, msg='<p class="wc-err'+(A.kind==='ok'?' ok':(A.kind==='help'?' help':''))+'" aria-live="polite">'+esc(A.msg)+'</p>';
+    if(!C.trusted){
+      var left=cdLeft();
+      return '<section class="wc-sec"><h4>관리자 인증</h4>'+
+        '<p class="wc-note">로그인한 관리자 이메일로 6자리 인증코드를 보내요. 코드는 5분 동안 한 번만 쓸 수 있고, 인증한 기기는 90일 동안 다시 묻지 않아요.</p>'+
+        '<div class="wc-row"><button type="button" class="pri" data-wc="adm-send"'+(left||A.busy?' disabled':'')+'>'+(left?'다시 받기 ('+left+'초)':'인증코드 받기')+'</button></div>'+
+        '<form class="wc-admf wc-row" autocomplete="off"><label class="wc-vh" for="wcCode">인증코드 6자리</label>'+
+          '<input id="wcCode" name="adm-code" class="wc-in wc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6자리 숫자" value="'+esc(A.code)+'">'+
+          '<button type="submit" data-wc="adm-verify"'+(A.busy?' disabled':'')+'>확인</button></form>'+msg+'</section>';
+    }
+    var tpl=A.tpl, stats=A.stats, ntext=A.ntext===null?'':A.ntext;
+    return msg+
+      '<section class="wc-sec"><h4>팀 공용 템플릿</h4>'+
+        '<p class="wc-note">지금 열려 있는 덱을 팀 공용 템플릿으로 올려요. 로그인한 동료는 [팀 공용] 탭에서 복사해 쓸 수 있어요.</p>'+
+        '<div class="wc-row"><input class="wc-in" name="adm-ttitle" placeholder="템플릿 제목" value="'+esc(A.ttitle||W.title()||'')+'" aria-label="템플릿 제목">'+
+        '<input class="wc-in wc-in-s" name="adm-tcat" placeholder="분류 (예: OT)" value="'+esc(A.tcat||'')+'" aria-label="분류">'+
+        '<button type="button" class="pri" data-wc="adm-pub"'+(A.busy?' disabled':'')+'>새 템플릿으로 게시</button></div>'+
+        (tpl===null?'<p class="wc-load">불러오는 중…</p>':(!tpl.length?'<p class="wc-empty">아직 게시한 템플릿이 없어요.</p>':
+          '<ul class="wc-list">'+tpl.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없음')+'</b><span>'+esc(x.category||'공용')+' · '+(x.slide_count||0)+'장 · '+when(x.updated_at)+'</span></div>'+
+            '<button type="button" data-tu="'+esc(x.id)+'">현재 덱으로 바꾸기</button><button type="button" class="del" data-tx="'+esc(x.id)+'">삭제</button></li>'; }).join('')+'</ul>'))+
+      '</section>'+
+      '<section class="wc-sec"><h4>상단 공지</h4>'+
+        '<p class="wc-note">켜 두면 모든 사용자 화면 맨 위에 한 줄로 보여요. 사용자는 ×로 닫을 수 있어요.</p>'+
+        '<div class="wc-row"><input class="wc-in" name="adm-ntext" maxlength="200" placeholder="공지 문구 (200자까지)" value="'+esc(ntext)+'" aria-label="공지 문구">'+
+        '<label class="wc-chk"><input type="checkbox" name="adm-non"'+(A.non?' checked':'')+'> 공지 켜기</label>'+
+        '<button type="button" class="pri" data-wc="adm-notice"'+(A.busy?' disabled':'')+'>저장</button></div>'+
+      '</section>'+
+      '<section class="wc-sec"><h4>사용 현황</h4>'+
+        (stats?'<dl class="wc-stats"><div><dt>전체 덱</dt><dd>'+stats.decks+'</dd></div><div><dt>최근 7일 수정</dt><dd>'+stats.decks_7d+'</dd></div><div><dt>공용 템플릿</dt><dd>'+stats.templates+'</dd></div></dl>':'<p class="wc-load">불러오는 중…</p>')+
+        '<p class="wc-note">숫자만 보여요. 동료의 덱 내용은 관리자도 볼 수 없어요.</p>'+
+      '</section>'+
+      '<section class="wc-sec"><h4>기기 관리</h4>'+
+        '<p class="wc-note">기기를 잃어버렸거나 공용 PC에서 인증했다면, 인증한 모든 기기의 관리자 상태를 한 번에 풀어요. 이 기기도 다시 인증해야 해요.</p>'+
+        '<div class="wc-row"><button type="button" class="del" data-wc="adm-revoke"'+(A.busy?' disabled':'')+'>모든 기기 관리자 해제</button></div>'+
+      '</section>';
+  }
+  function admAfterRender(){
+    clearInterval(C.adm.tick);
+    if(!C.trusted&&cdLeft()>0) C.adm.tick=setInterval(function(){
+      var b=C.modal&&C.modal.querySelector('[data-wc="adm-send"]'), l=cdLeft();
+      if(!b){ clearInterval(C.adm.tick); return; }
+      if(l>0){ b.textContent='다시 받기 ('+l+'초)'; b.disabled=true; } else { b.textContent='인증코드 받기'; b.disabled=!!C.adm.busy; clearInterval(C.adm.tick); }
+    },1000);
+  }
+  function admBusy(v){ C.adm.busy=v; }
+  function admSend(){
+    admBusy(true); admMsg('보내는 중…','help');
+    adm('otp_send').then(function(j){
+      admBusy(false);
+      if(j.ok){ C.adm.cdUntil=Date.now()+60000; admMsg('인증코드를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.','ok'); var c=C.modal&&C.modal.querySelector('#wcCode'); if(c) c.focus(); return; }
+      if(j.error==='cooldown'){ C.adm.cdUntil=Date.now()+(j.wait||60)*1000; return admMsg(j.wait+'초 뒤에 다시 받을 수 있어요.','err'); }
+      if(j.error==='locked') return admMsg('인증코드를 여러 번 틀려서 '+hm(j.until)+'까지 잠겼어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admVerify(){
+    var code=String(C.adm.code||'').replace(/\D/g,'');
+    if(code.length!==6) return admMsg('6자리 숫자를 넣어 주세요.','err');
+    admBusy(true); admMsg('확인 중…','help');
+    var ua=navigator.userAgent||'', label=/iPad/.test(ua)?'iPad':(/iPhone/.test(ua)?'iPhone':(/Android/.test(ua)?'Android':(/Mac/.test(ua)?'Mac':(/Windows/.test(ua)?'Windows':'기기'))));
+    adm('otp_verify',{code:code,label:label}).then(function(j){
+      admBusy(false);
+      if(j.ok&&j.device_token){ setDevTok(j.device_token); C.trusted=true; C.adm.code=''; C.adm.cdUntil=0; admMsg('인증됐어요. 이 기기는 90일 동안 다시 묻지 않아요.','ok'); admLoad(); return; }
+      if(j.error==='wrong') return admMsg('코드가 맞지 않아요. '+j.left+'번 더 틀리면 15분 동안 잠겨요.','err');
+      if(j.error==='expired') return admMsg('코드가 만료됐거나 이미 쓴 코드예요. 새 코드를 받아 주세요.','err');
+      if(j.error==='locked') return admMsg('5번 틀려서 '+hm(j.until)+'까지 잠겼어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admPublish(id){
+    var title=String(C.adm.ttitle||W.title()||'').trim();
+    if(!id&&!title) return admMsg('템플릿 제목을 넣어 주세요.','err');
+    var it=id&&(C.adm.tpl||[]).filter(function(x){ return x.id===id; })[0];
+    if(id&&!confirm('「'+((it&&it.title)||'템플릿')+'」 내용을 지금 열려 있는 덱으로 바꿀까요? 동료가 이 템플릿을 복사하면 바뀐 내용이 들어가요.')) return;
+    var p=payload(), body={title:id?((it&&it.title)||title):title, category:id?((it&&it.category)||'공용'):(String(C.adm.tcat||'').trim()||'공용'), slide_count:W.slideCount(), payload:p};
+    if(id) body.id=id;
+    admBusy(true); admMsg('게시 중…','help');
+    adm('template_publish',body).then(function(j){
+      admBusy(false);
+      if(j.ok){ C.team.loaded=false; admMsg(id?'템플릿 내용을 바꿨어요.':'팀 공용 템플릿으로 게시했어요.','ok'); admLoad(); return; }
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admDelete(id){
+    var it=(C.adm.tpl||[]).filter(function(x){ return x.id===id; })[0];
+    if(!confirm('「'+((it&&it.title)||'템플릿')+'」을 팀 공용에서 지울까요? 이미 복사해 간 동료의 덱은 그대로 남아요.')) return;
+    admBusy(true);
+    adm('template_delete',{id:id}).then(function(j){ admBusy(false); if(j.ok){ C.team.loaded=false; admMsg('템플릿을 지웠어요.','ok'); admLoad(); return; } admMsg(admErr(j),'err'); });
+  }
+  function admNotice(){
+    var text=String(C.adm.ntext||'').trim(), on=!!C.adm.non;
+    if(on&&!text) return admMsg('공지 문구를 넣어 주세요.','err');
+    admBusy(true);
+    adm('notice_set',{on:on,text:text}).then(function(j){ admBusy(false); if(j.ok){ admMsg(on?'공지를 켰어요. 다른 사용자는 다음에 열 때부터 보여요.':'공지를 껐어요.','ok'); showNotice({on:on,text:text},true); return; } admMsg(admErr(j),'err'); });
+  }
+  function admRevoke(){
+    if(!confirm('인증한 모든 기기의 관리자 상태를 풀까요? 이 기기도 인증코드를 다시 받아야 해요.')) return;
+    admBusy(true);
+    adm('revoke_all').then(function(j){ admBusy(false); if(j.ok){ setDevTok(''); C.trusted=false; C.adm.tpl=null; C.adm.stats=null; admMsg('모든 기기('+(j.count||0)+'대)의 관리자 상태를 풀었어요.','ok'); return; } admMsg(admErr(j),'err'); });
+  }
+
+  /* ── 상단 공지 (모든 사용자, 로그인 없이도) ── */
+  var noticeEl=null;
+  function showNotice(v,force){
+    if(noticeEl&&noticeEl.parentNode) noticeEl.parentNode.removeChild(noticeEl); noticeEl=null;
+    if(!v||!v.on||!v.text) return;
+    var t=String(v.text);
+    if(!force){ try{ if(sessionStorage.getItem('wsm-notice-x')===t) return; }catch(_){} }
+    noticeEl=document.createElement('div'); noticeEl.className='wc-notice'; noticeEl.setAttribute('data-gen',''); noticeEl.setAttribute('role','status');
+    noticeEl.innerHTML='<p>'+esc(t)+'</p><button type="button" aria-label="공지 닫기">×</button>';
+    noticeEl.querySelector('button').addEventListener('click',function(){ try{ sessionStorage.setItem('wsm-notice-x',t); }catch(_){} if(noticeEl&&noticeEl.parentNode) noticeEl.parentNode.removeChild(noticeEl); noticeEl=null; });
+    document.body.appendChild(noticeEl);
+  }
+  function loadNotice(){
+    if(!configured||!window.fetch) return;
+    fetch(SB_URL+'/rest/v1/app_config?key=eq.notice&select=value',{headers:{apikey:SB_ANON_KEY}}).then(function(r){ return r.ok?r.json():[]; }).then(function(a){ if(a&&a[0]) showNotice(a[0].value); }).catch(function(){});
   }
 
   function paintList(){
@@ -10364,11 +10611,17 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
   function onInput(e){
     e.stopPropagation();
     if(e.target.classList.contains('wc-q')){ C.q=e.target.value; paintList(); return; }
+    var an=e.target.name||'';
+    if(an==='adm-code'){ C.adm.code=e.target.value; return; }
+    if(an==='adm-ttitle'){ C.adm.ttitle=e.target.value; return; }
+    if(an==='adm-tcat'){ C.adm.tcat=e.target.value; return; }
+    if(an==='adm-ntext'){ C.adm.ntext=e.target.value; return; }
     if(e.target.name==='email'){ C.draftEmail=e.target.value; }
     if(C.msgKind==='err'){ setMsg('',''); }
   }
   function onChange(e){
     e.stopPropagation();
+    if(e.target&&e.target.name==='adm-non'){ C.adm.non=!!e.target.checked; return; }
     if(e.target&&e.target.id==='wcRem'){
       C.remember=!!e.target.checked;
       setRemember(C.remember);
@@ -10379,6 +10632,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
 
   function onSubmit(e){
     e.preventDefault();
+    if(e.target.closest&&e.target.closest('.wc-admf')){ if(!C.adm.busy) admVerify(); return; }
     if(C.busy) return;
     var f=e.target.closest('.wc-auth'); if(!f) return;
     var mode=f.getAttribute('data-mode')||'login';
@@ -10508,6 +10762,11 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
 
     var a=t.getAttribute('data-wc');
     if(a==='x') return close();
+    if(a==='tab-mine'||a==='tab-team'||a==='tab-admin'){ C.tab=a.slice(4); C.adm.msg=''; render(); return; }
+    if(a==='adm-send') return admSend();
+    if(a==='adm-pub') return admPublish('');
+    if(a==='adm-notice') return admNotice();
+    if(a==='adm-revoke') return admRevoke();
     if(a==='go-signup'){
       var e1=C.modal.querySelector('#wcE'); if(e1) C.draftEmail=e1.value.trim();
       C.view='signup'; C.msgText=''; C.msgKind=''; render(); return;
@@ -10524,7 +10783,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
       detach();
       C.sb.auth.signOut().then(function(){
         clearKeysIn(localStorage); clearKeysIn(sessionStorage);
-        C.user=null; C.list=[]; C.view='login'; C.msgText=''; C.msgKind=''; paintBtn(); render();
+        C.user=null; C.list=[]; C.view='login'; C.msgText=''; C.msgKind=''; C.admin=false; C.trusted=false; C.adminFor=''; C.adm.tpl=null; C.adm.stats=null; C.adm.msg=''; C.team.loaded=false; paintBtn(); render();
       });
       return;
     }
@@ -10533,11 +10792,15 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
     if((id=t.getAttribute('data-wo'))) return openDeck(id);
     if((id=t.getAttribute('data-wd'))) return dupDeck(id);
     if((id=t.getAttribute('data-wx'))) return delDeck(id);
+    if((id=t.getAttribute('data-tc'))) return copyTeam(id);
+    if((id=t.getAttribute('data-tu'))) return admPublish(id);
+    if((id=t.getAttribute('data-tx'))) return admDelete(id);
   }
 
   /* ── 시작: 버튼 달기, 지난 세션이 있으면 SDK 불러오고 이어서 열기 안내 ── */
   var tries=0;
   (function mount(){ if(!mountBtn()&&tries++<50) setTimeout(mount,100); })();
+  loadNotice();
   /* 로그인 기록이 없으면 접속할 때마다 시작 창을 띄움 (복구 배너 · 다른 창이 떠 있으면 건너뜀) */
   if(configured&&!(hasSession()||hasAuthUrl())&&location.search.indexOf('capture')<0) setTimeout(function(){ if(W.hooks.canStart&&W.hooks.canStart()) W.hooks.openStart(); },900);
   if(configured&&(hasSession()||hasAuthUrl())) loadSdk().then(function(){
