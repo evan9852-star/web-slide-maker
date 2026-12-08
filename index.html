@@ -10344,6 +10344,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 .wc-edrow td{background:#F7F9FC;padding:10px 12px!important}
 .wc-edrow.del td{background:#FFF5F5}
 .wc-edrow .wc-row{margin:6px 0 0}
+.wc-auth .wc-nh{margin:6px 0 12px;font-size:13px;line-height:1.5;color:#B45309}
 .wc-edrow td{white-space:normal}
 .wc-edrow .wc-note,.wc-edrow .wc-row{max-width:560px}
 .wc-edrow .wc-row{flex-wrap:wrap}
@@ -10357,7 +10358,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v79', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v80', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10727,7 +10728,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
         '<header><h3 id="wcT">'+titleTxt+'</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
         '<p class="wc-sub">'+subTxt+'</p>'+
         '<form class="wc-auth" data-mode="'+(isSign?'signup':'login')+'" novalidate>'+
-          (isSign?'<label for="wcN">이름 (실명)</label><input id="wcN" name="dname" type="text" autocomplete="name" maxlength="20" placeholder="예: 홍길동" value="'+esc(C.draftName||'')+'" required>':'')+
+          (isSign?'<label for="wcN">이름 (실명)</label><input id="wcN" name="dname" type="text" autocomplete="name" maxlength="20" placeholder="예: 홍길동" value="'+esc(C.draftName||'')+'" aria-describedby="wcNh" required><p id="wcNh" class="wc-nh">가입 후에는 이름을 직접 바꿀 수 없어요. 본인 실명으로 정확히 입력해 주세요.</p>':'')+
           '<label for="wcE">이메일</label>'+
           '<input id="wcE" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(C.draftEmail)+'" required>'+
           '<div class="wc-lab"><label for="wcP">비밀번호</label>'+(!isSign?'<button type="button" class="wc-link" data-wc="go-reset">비밀번호 찾기</button>':'')+'</div>'+
