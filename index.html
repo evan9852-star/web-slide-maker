@@ -4329,7 +4329,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -9964,6 +9964,59 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     topbar:function(){ return document.querySelector('.topbar'); },
     toast:toast, esc:esc,
     setCloud:function(st){ CLST=st||null; paintStatus(); },
+    /* v76 실시간 협업용 (팀 덱에서만 클라우드 스크립트가 부름) */
+    rtSnap:function(){ var x=snap().split('\u0000'), t=document.createElement('div'), m={}, order=[]; t.innerHTML=x[0];
+      [].forEach.call(t.children,function(s){ if(s.id&&s.classList.contains('slide')){ m[s.id]=s.outerHTML; order.push(s.id); } });
+      return {order:order, html:m, cfg:x[1]}; },
+    rtCaretBlk:function(){ var fe=document.activeElement; if(!(edit&&fe&&deck.contains(fe))) return null; var b=blockOf(fe); if(b) return b; var sl=getSelection(), an=sl&&sl.rangeCount?sl.anchorNode:null; if(an&&an.nodeType===3) an=an.parentNode; return an&&fe.contains(an)?blockOf(an):null; },
+    editing:function(){ var fe=document.activeElement; return !!(edit&&fe&&fe!==document.body&&deck.contains(fe)&&fe.isContentEditable); },
+    rtFocus:function(){ var b=window.WSM.rtCaretBlk(); if(!b&&selBlk&&deck.contains(selBlk)) b=selBlk; if(!b) return null;
+      var sec=b.closest('section.slide'); return sec?{sid:sec.id, bi:blocksOf(b.parentNode).indexOf(b)}:null; },
+    rtBlock:function(sid,bi){ var s=document.getElementById(sid), st=s&&s.querySelector(':scope>.stage'); return st?(blocksOf(st)[bi]||null):null; },
+    curId:function(){ return (curSlide()||{}).id||''; },
+    rtApply:function(msg,opt){
+      opt=opt||{};
+      var fe=document.activeElement, typing=!!(edit&&fe&&deck.contains(fe)&&fe.isContentEditable);
+      var fBlk=typing?window.WSM.rtCaretBlk():null, fSec=fBlk?fBlk.closest('section.slide'):null;
+      if(!fBlk&&opt.keep){ fSec=document.getElementById(opt.keep.sid); var kst=fSec&&fSec.querySelector(':scope>.stage'); fBlk=kst?blocksOf(kst)[opt.keep.bi]||null:null; if(!fBlk) fSec=null; }
+      if(msg.kind==='deck'&&typing) return {deferAll:true, deferred:[]};
+      var sel=getSelection(), rg=null; if(typing&&sel&&sel.rangeCount) rg=sel.getRangeAt(0); var rs=rg&&[rg.startContainer,rg.startOffset,rg.endContainer,rg.endOffset];
+      var sx=scrollX, sy=scrollY, rsc=root.scrollTop, deferred=[], skipped=[];
+      WSM_H.loading=true;
+      try{
+        if(msg.kind==='deck'){
+          selectBlk(null); HIST=HIST.slice(0,HI+1); HIST.push(String(msg.html||'')+'\u0000'+msg.cfg+'\u0000'+document.getElementById('userfont').textContent.length); restoreAt(HIST.length-1);
+        } else {
+          (msg.slides||[]).forEach(function(sl){
+            var t=document.createElement('div'); t.innerHTML=sl.html; var nu=t.firstElementChild; if(!nu) return;
+            var cur=document.getElementById(sl.id);
+            if(!cur){ deck.appendChild(nu); return; }
+            if(fSec&&cur===fSec){
+              var cs=cur.querySelector(':scope>.stage'), ns=nu.querySelector(':scope>.stage');
+              var cb=cs?blocksOf(cs):[], nb=ns?blocksOf(ns):[];
+              if(!cs||!ns||cb.length!==nb.length){ deferred.push(sl.id); return; }
+              cb.forEach(function(c,i){ if(c===fBlk){ if(c.outerHTML!==nb[i].outerHTML) skipped.push(sl.id); return; } if(selBlk===c) selectBlk(null); cs.replaceChild(nb[i],c); });
+              return;
+            }
+            if(selBlk&&cur.contains(selBlk)) selectBlk(null);
+            cur.parentNode.replaceChild(nu,cur);
+          });
+          CFG=JSON.parse(msg.cfg);
+          refresh(); if(edit){ slides.forEach(function(s){ s.classList.add('in'); }); setEditable(true); }
+          var x=snap(); HIST=HIST.slice(0,HI+1); HIST.push(x); if(HIST.length>100) HIST.shift(); HI=HIST.length-1;
+          schedThumbs(); paintStatus();
+        }
+      } finally { WSM_H.loading=false; }
+      if(typing&&fe&&document.contains(fe)){ try{ fe.focus({preventScroll:true}); if(rs&&document.contains(rs[0])&&document.contains(rs[2])){ var r2=document.createRange(); r2.setStart(rs[0],rs[1]); r2.setEnd(rs[2],rs[3]); sel.removeAllRanges(); sel.addRange(r2); } }catch(_){} }
+      if(root.scrollTop!==rsc) root.scrollTop=rsc; if(scrollX!==sx||scrollY!==sy) scrollTo(sx,sy);
+      return {deferred:deferred, skipped:skipped};
+    },
+    plannerDefault:function(nm){
+      nm=String(nm||'').trim(); if(!nm) return;
+      try{ var sv=JSON.parse(localStorage.getItem('wsm-planner')||'{}')||{}; if(!sv.name){ sv.name=nm; localStorage.setItem('wsm-planner',JSON.stringify(sv)); } }catch(_){}
+      CFG.planner=CFG.planner||{};
+      if(!CFG.planner.name){ CFG.planner.name=nm; [].forEach.call(document.querySelectorAll('[data-k="planner"]'),function(n){ n.textContent=nm; }); schedThumbs(); }
+    },
     load:function(p){
       WSM_H.loading=true;
       try{
@@ -10169,6 +10222,28 @@ html.pm .wc-notice{display:none}
   .wc-top .wc-sel{margin-left:0;flex-basis:100%}
   .wc-sqh{align-items:flex-start}
 }
+/* v76 실명 · 실시간 협업 */
+.wc-namef{margin:0 0 16px;padding:0 0 4px;border-bottom:1px solid var(--n100)}
+.wc-namet{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--n900);word-break:keep-all}
+.wc-namef .wc-row{margin-bottom:4px}
+.wc-namef .wc-err{margin:0 0 8px}
+.wc-x{color:var(--n700)}
+.rt-who{display:inline-flex;align-items:center;gap:10px;margin-right:8px;font-size:12.5px;font-weight:700;color:var(--n700);white-space:nowrap}
+.rt-who[hidden]{display:none}
+.rt-pp{display:inline-flex;align-items:center;gap:5px}
+.rt-pp i,.rt-th i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.rt-lay{position:fixed;inset:0;pointer-events:none;z-index:9000}
+.rt-cur{position:absolute;left:0;top:0;will-change:transform;transition:opacity .4s}
+.rt-cur svg{display:block}
+.rt-cur span{position:absolute;left:12px;top:14px;padding:2px 6px;border-radius:4px;color:#fff;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap}
+.rt-box{position:absolute;border:2px solid;border-radius:4px}
+.rt-box span{position:absolute;left:-2px;top:-21px;padding:1px 6px;border-radius:4px 4px 0 0;color:#fff;font-size:11.5px;font-weight:700;line-height:1.6;white-space:nowrap}
+.th{position:relative}
+.rt-th{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 12px);padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.94);border:1px solid var(--n200);font-size:11px;font-weight:700;color:var(--n700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+@media (max-width:1439px){.rt-who{gap:4px}.rt-pp{font-size:0;gap:0}.rt-pp i{width:10px;height:10px}}
+@media print{.rt-lay,.rt-who,.rt-th{display:none!important}}
+.wc-tbl td.em .wc-dn{display:block;color:var(--n900)}
+.wc-tbl td.em .wc-dn+.wc-em{display:block;font-size:12.5px;font-weight:400;color:var(--n500)}
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
@@ -10177,7 +10252,7 @@ html.pm .wc-notice{display:none}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v75', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v76', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10210,7 +10285,7 @@ html.pm .wc-notice{display:none}
       var u=ses&&ses.user||null;
       var was=C.user&&C.user.id;
       C.user=u;
-      if(u&&was!==u.id){ C.profAt=0; C.status='active'; setTimeout(function(){ checkProfile(true); },0); }
+      if(u&&was!==u.id){ C.profAt=0; C.name=''; C.profLoaded=false; C.status='active'; setTimeout(function(){ checkProfile(true); },0); }
       if(!u&&was){ C.status='active'; C.sq=sqInit(); }
       if(ev==='PASSWORD_RECOVERY'){
         clearAuthUrl();
@@ -10320,7 +10395,7 @@ html.pm .wc-notice{display:none}
     clearTimeout(C.retryT); C.retryT=setTimeout(function(){ if(C.err&&navigator.onLine!==false) save(); },20000);
   }
   addEventListener('online',function(){ if(C.err&&C.cur) save(); else if(!C.cur&&C.createErr&&C.user) createAuto(); });
-  W.hooks.change=function(){ if(!C.user||C.status!=='active'||C.peek||C.conflict) return; if(C.cur){ if(C.lock){ C.again=true; } else sched(); } else schedCreate(); };
+  W.hooks.change=function(){ if(!C.user||C.status!=='active'||C.peek||C.conflict) return; rtSchedSend(); if(C.cur){ if(C.lock){ C.again=true; } else sched(); } else schedCreate(); };
   function schedCreate(){ if(!C.user||!C.sb||C.cur||C.peek||C.status!=='active') return; clearTimeout(C.ct); C.ct=setTimeout(createAuto,DEBOUNCE); }
   function offBadge(){ W.setCloud({cls:'danger',lab:'<span class="lg">오프라인 대기 · 기기에 보관됨</span><span class="sh">오프라인</span>',tip:'인터넷이 연결되면 클라우드에 자동으로 저장해요. 작업은 이 기기에 보관돼요.'}); }
   function createAuto(){
@@ -10347,7 +10422,7 @@ html.pm .wc-notice{display:none}
     if(C.user&&C.sb){ saveCurrentNew(); return; }
     C.afterLogin='save'; open();
   };
-  function detach(){ if(C.cur&&C.cur.team) releaseTeam(C.cur); C.peek=null; C.conflict=false; clearTimeout(C.t); clearTimeout(C.retryT); C.cur=null; C.err=false; try{ localStorage.removeItem('wsm-cloud-cur'); }catch(_){} hideBar(); W.setCloud(null); }
+  function detach(){ rtLeave(); if(C.cur&&C.cur.team) releaseTeam(C.cur); C.peek=null; C.conflict=false; clearTimeout(C.t); clearTimeout(C.retryT); C.cur=null; C.err=false; try{ localStorage.removeItem('wsm-cloud-cur'); }catch(_){} hideBar(); W.setCloud(null); }
   function attach(id,title,updated){ C.cur={id:id,title:title||'제목 없는 덱',updated:updated,savedAt:Date.now()}; C.err=false; try{ localStorage.setItem('wsm-cloud-cur',id); }catch(_){} badge('ok'); }
 
   /* ── 목록 · 열기 · 복제 · 삭제 ── */
@@ -10463,7 +10538,7 @@ html.pm .wc-notice{display:none}
     var el=C.modal&&C.modal.querySelector('.wc-err');
     if(!el) return;
     if(!text && C.view==='signup'){
-      el.className='wc-err help'; el.textContent='6자 이상';
+      el.className='wc-err help'; el.textContent='8자 이상 (영문·숫자 포함)';
       return;
     }
     el.className='wc-err'+(kind==='ok'?' ok':(kind==='help'?' help':''));
@@ -10500,12 +10575,12 @@ html.pm .wc-notice{display:none}
         '<p class="wc-sub">앞으로 사용할 새 비밀번호를 넣어 주세요.</p>'+
         '<form class="wc-auth" data-mode="recovery" novalidate>'+
           '<label for="wcP">새 비밀번호</label>'+
-          '<div class="wc-pw"><input id="wcP" name="password" type="password" autocomplete="new-password" minlength="6" required>'+
+          '<div class="wc-pw"><input id="wcP" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상 (영문·숫자 포함)" required>'+
             '<button type="button" class="wc-see" data-see="wcP" aria-pressed="false">보기</button></div>'+
           '<label for="wcP2">새 비밀번호 확인</label>'+
           '<div class="wc-pw"><input id="wcP2" name="passwordConfirm" type="password" autocomplete="new-password" minlength="6" required>'+
             '<button type="button" class="wc-see" data-see="wcP2" aria-pressed="false">보기</button></div>'+
-          '<p class="wc-err '+(C.msgText?(C.msgKind==='ok'?'ok':''):'help')+'" aria-live="polite">'+esc(C.msgText||'6자 이상')+'</p>'+
+          '<p class="wc-err '+(C.msgText?(C.msgKind==='ok'?'ok':''):'help')+'" aria-live="polite">'+esc(C.msgText||'8자 이상 (영문·숫자 포함)')+'</p>'+
           '<button type="submit" class="wc-go" data-lbl="비밀번호 저장">비밀번호 저장</button>'+
         '</form>';
       focusFirst();
@@ -10534,19 +10609,20 @@ html.pm .wc-notice{display:none}
       var isSign=C.view==='signup';
       var titleTxt=isSign?'클라우드 회원가입':'클라우드 로그인';
       var subTxt=isSign
-        ?'이메일과 비밀번호만 있으면 바로 만들 수 있어요. 내 덱은 나만 볼 수 있어요.'
+        ?'이름(실명)·이메일·비밀번호로 만들어요. 가입 후 메일의 인증 링크를 눌러 주세요. 내 덱은 나만 볼 수 있어요.'
         :'같은 계정으로 로그인하면 맥북·아이패드·휴대폰에서 같은 덱을 이어서 고칠 수 있어요.';
       var errCls=C.msgText?(C.msgKind==='ok'?' ok':''):(isSign?' help':'');
-      var errTxt=C.msgText||(isSign?'6자 이상':'');
+      var errTxt=C.msgText||(isSign?'8자 이상 (영문·숫자 포함)':'');
 
       m.innerHTML=
         '<header><h3 id="wcT">'+titleTxt+'</h3><button type="button" class="wc-x" data-wc="x" aria-label="닫기">×</button></header>'+
         '<p class="wc-sub">'+subTxt+'</p>'+
         '<form class="wc-auth" data-mode="'+(isSign?'signup':'login')+'" novalidate>'+
+          (isSign?'<label for="wcN">이름 (실명)</label><input id="wcN" name="dname" type="text" autocomplete="name" maxlength="20" placeholder="예: 홍길동" value="'+esc(C.draftName||'')+'" required>':'')+
           '<label for="wcE">이메일</label>'+
           '<input id="wcE" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" value="'+esc(C.draftEmail)+'" required>'+
           '<div class="wc-lab"><label for="wcP">비밀번호</label>'+(!isSign?'<button type="button" class="wc-link" data-wc="go-reset">비밀번호 찾기</button>':'')+'</div>'+
-          '<div class="wc-pw"><input id="wcP" name="password" type="password" autocomplete="'+(isSign?'new-password':'current-password')+'" minlength="6" required>'+
+          '<div class="wc-pw"><input id="wcP" name="password" type="password" autocomplete="'+(isSign?'new-password':'current-password')+'" minlength="'+(isSign?8:6)+'"'+(isSign?' placeholder="8자 이상 (영문·숫자 포함)"':'')+' required>'+
             '<button type="button" class="wc-see" data-see="wcP" aria-pressed="false">보기</button></div>'+
           '<p class="wc-err'+errCls+'" aria-live="polite">'+esc(errTxt)+'</p>'+
           '<button type="submit" class="wc-go" data-lbl="'+(isSign?'회원가입':'로그인')+'">'+(isSign?'회원가입':'로그인')+'</button>'+
@@ -10573,7 +10649,7 @@ html.pm .wc-notice{display:none}
     if(C.tab==='team'){ m.innerHTML=head+'<div class="wc-body">'+teamHTML()+'</div>'; if(!C.team.loaded&&!C.team.loading) loadTeam(); return; }
     if(C.tab==='admin'){ var st=C.modal.querySelector('.wc-body'), sc=st?st.scrollTop:0; m.innerHTML=head+'<div class="wc-body">'+adminHTML()+'</div>'; var nb=C.modal.querySelector('.wc-body'); if(nb) nb.scrollTop=sc; admAfterRender(); return; }
     m.innerHTML=head+
-      '<div class="wc-body">'+
+      '<div class="wc-body">'+nameHTML()+
         '<div class="wc-top">'+
           '<button type="button" data-wc="newdeck">+ 새 덱</button>'+
           '<input type="search" class="wc-q" placeholder="제목 검색" value="'+esc(C.q)+'" aria-label="제목 검색">'+
@@ -10788,7 +10864,10 @@ html.pm .wc-notice{display:none}
     return C.sb.rpc('my_profile').then(function(r){
       if(!C.user||C.user.id!==uid) return;
       if(r.error||!r.data) return; /* 서버 준비 전이면 그대로 사용 */
-      var d=r.data;
+      var d=r.data, hadName=!!C.name;
+      C.name=d.display_name||''; C.profLoaded=true;
+      if(C.name&&W.plannerDefault) W.plannerDefault(C.name);
+      if(C.modal&&C.tab==='mine'&&hadName!==!!C.name&&!C.busy&&!C.deferRender) render();
       if(d.signout_at) return C.sb.auth.getSession().then(function(s){
         var ses=s&&s.data&&s.data.session;
         if(ses&&loginAt(ses)<Date.parse(d.signout_at)) return doLogout('관리자가 이 계정을 로그아웃시켰어요. 다시 로그인해 주세요.');
@@ -10805,7 +10884,7 @@ html.pm .wc-notice{display:none}
     return Promise.resolve(p).catch(function(){}).then(function(){
       clearKeysIn(localStorage); clearKeysIn(sessionStorage);
       C.user=null; C.list=[]; C.view='login'; C.msgText=''; C.msgKind=''; C.admin=false; C.trusted=false; C.adminFor='';
-      C.status='active'; C.profAt=0;
+      C.status='active'; C.profAt=0; C.name=''; C.profLoaded=false; C.nameDraft=''; C.nameMsg='';
       C.adm.tpl=null; C.adm.stats=null; C.adm.msg=''; C.adm.tl=null; C.adm.tsel=''; C.adm.tdecks=null; C.adm.mem=null; C.adm.appr=null; C.adm.old=false;
       C.team.loaded=false; C.sq=sqInit();
       paintBtn(); if(C.modal) render();
@@ -10854,7 +10933,7 @@ html.pm .wc-notice{display:none}
       else if(C.modal&&C.tab==='squad') render();
     },function(){});
   }
-  function editingOther(x){ return !!(x&&x.editing_by&&x.editing_by!==me()&&x.editing_until&&Date.parse(x.editing_until)>Date.now()); }
+  function editingOther(x){ return !!(x&&x.editing_by&&whoMail(x.editing_by)!==me()&&x.editing_until&&Date.parse(x.editing_until)>Date.now()); }
   function sqHTML(){
     var S=C.sq;
     var share='<p class="wc-share">팀 자료는 팀원들과 공유되며, 서비스 관리자도 열람할 수 있어요.</p>';
@@ -10871,7 +10950,7 @@ html.pm .wc-notice{display:none}
         '<input id="wcSqN" class="wc-in" name="sq-name" maxlength="40" placeholder="팀 이름 (예: 3지점 스터디)" value="'+esc(S.name)+'">'+
         '<button type="submit" class="pri"'+(S.busy?' disabled':'')+'>만들기</button><button type="button" data-wc="sq-cancel">취소</button></form>';
     if(S.form==='join') h+='<form class="wc-sqf wc-row" data-f="join" autocomplete="off"><label class="wc-vh" for="wcSqC">초대코드</label>'+
-        '<input id="wcSqC" class="wc-in wc-code" name="sq-code" maxlength="6" autocapitalize="characters" placeholder="초대코드 6자리" value="'+esc(S.code)+'">'+
+        '<input id="wcSqC" class="wc-in wc-code" name="sq-code" maxlength="16" autocapitalize="characters" spellcheck="false" placeholder="초대코드 8자리" value="'+esc(S.code)+'">'+
         '<button type="submit" class="pri"'+(S.busy?' disabled':'')+'>입장</button><button type="button" data-wc="sq-cancel">취소</button></form>';
     h+='<p class="wc-err'+(S.kind==='ok'?' ok':(S.kind==='help'?' help':''))+'" aria-live="polite">'+esc(S.msg)+'</p>';
     if(S.err==='net'&&!T.length) return h+'<p class="wc-empty">팀 목록을 불러오지 못했어요. 인터넷을 확인해 주세요.</p>';
@@ -10888,8 +10967,8 @@ html.pm .wc-notice{display:none}
       var curOn=C.cur&&C.cur.team&&C.cur.id===x.id, ed=editingOther(x);
       return '<div class="wc-card'+(curOn?' cur':'')+'">'+
         '<div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?'<em>편집 중</em>':'')+'</div>'+
-        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(nick(x.updated_by)):'')+'</div>'+
-        (ed?'<div class="wc-ed">'+esc(nick(x.editing_by))+'님이 수정 중</div>':'')+
+        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(whoName(x.updated_by)):'')+'</div>'+
+        (ed?'<div class="wc-ed">'+esc(whoName(x.editing_by))+'님이 수정 중</div>':'')+
         '<div class="wc-acts"><button type="button" class="'+(curOn?'':'pri')+'" data-so="'+esc(x.id)+'">열기(공동 수정)</button>'+
           '<button type="button" data-sc="'+esc(x.id)+'">내 덱으로 복사</button></div></div>';
     }).join('')+'</div>';
@@ -10908,11 +10987,15 @@ html.pm .wc-notice{display:none}
   }
   function sqJoin(){
     var S=C.sq, code=String(S.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-    if(code.length!==6) return sqMsg('초대코드 6자리를 넣어 주세요.','err');
+    if(code.length!==6&&code.length!==8) return sqMsg('초대코드 8자리(예전 코드는 6자리)를 넣어 주세요.','err');
     S.busy=true; sqMsg('확인 중…','help');
     C.sb.rpc('team_join',{p_code:code}).then(function(r){
       S.busy=false;
-      if(r.error||!r.data) return sqMsg(/bad_code/.test(rpcErr(r))?'초대코드가 맞지 않아요. 다시 확인해 주세요.':(/blocked/.test(rpcErr(r))?'승인된 계정만 팀에 들어갈 수 있어요.':'입장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'),'err');
+      var dj=r.data;
+      if(dj&&dj.error==='bad_code') return sqMsg('초대코드가 맞지 않아요. (남은 기회 '+(dj.left!=null?dj.left:0)+'회)','err');
+      if(dj&&dj.error==='locked') return sqMsg('초대코드를 여러 번 틀려서 '+(dj.until?hm(dj.until):'잠시 뒤')+'까지 잠겼어요.','err');
+      if(dj&&dj.error) return sqMsg('입장하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');
+      if(r.error||!dj) return sqMsg(/blocked/.test(rpcErr(r))?'이용이 제한된 계정이에요.':(/bad_code/.test(rpcErr(r))?'초대코드가 맞지 않아요. 다시 확인해 주세요.':'입장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'),'err');
       S.form=''; S.code=''; S.sel=r.data.id; S.decks=null;
       S.msg='「'+r.data.name+'」 팀에 들어왔어요.'; S.kind='ok';
       sqLoad();
@@ -10937,7 +11020,7 @@ html.pm .wc-notice{display:none}
     var title=W.title()||'제목 없는 덱';
     if(!confirm('지금 열린 덱 「'+title+'」을 「'+t.name+'」 팀 자료로 올릴까요? 팀원 모두가 보고 고칠 수 있어요.')) return;
     S.busy=true; sqMsg('올리는 중…','help');
-    C.sb.from('team_decks').insert({team_id:t.id,title:title,slide_count:W.slideCount(),payload:payload(),updated_by:me()}).select('id').single().then(function(r){
+    C.sb.from('team_decks').insert({team_id:t.id,title:title,slide_count:W.slideCount(),payload:payload(),updated_by:who()}).select('id').single().then(function(r){
       S.busy=false;
       if(r.error) return sqMsg('올리지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');
       S.msg='「'+title+'」을 팀 자료로 올렸어요. 지금 화면의 덱은 내 덱 그대로예요.'; S.kind='ok'; sqDecks(); render();
@@ -10949,18 +11032,18 @@ html.pm .wc-notice{display:none}
     try{ localStorage.setItem('wsm-cloud-cur','t:'+d.id); }catch(_){}
     badge('ok');
   }
-  function lockTeam(cur){ if(!cur||!cur.team||!C.sb) return; C.sb.from('team_decks').update({editing_by:me(),editing_until:new Date(Date.now()+LOCK_MS).toISOString()}).eq('id',cur.id).then(function(){},function(){}); }
-  function releaseTeam(cur){ if(!cur||!cur.team||!C.sb||!me()) return; C.sb.from('team_decks').update({editing_by:null,editing_until:null}).eq('id',cur.id).eq('editing_by',me()).then(function(){},function(){}); }
+  function lockTeam(cur){ if(!cur||!cur.team||!C.sb) return; C.sb.from('team_decks').update({editing_by:who(),editing_until:new Date(Date.now()+LOCK_MS).toISOString()}).eq('id',cur.id).then(function(){},function(){}); }
+  function releaseTeam(cur){ if(!cur||!cur.team||!C.sb||!me()) return; C.sb.from('team_decks').update({editing_by:null,editing_until:null}).eq('id',cur.id).eq('editing_by',who()).then(function(){},function(){}); }
   function sqOpen(id,skipAsk){
     var x=(C.sq.decks||[]).filter(function(d){ return d.id===id; })[0];
     if(!skipAsk){
       var q='팀 덱 「'+((x&&x.title)||'팀 덱')+'」을 열까요? 지금 화면의 덱은 이 덱으로 바뀌고, 고칠 때마다 팀 자료에 저장돼요. (⌘/Ctrl+Z로 되돌릴 수 있어요)';
-      if(editingOther(x)) q=nick(x.editing_by)+'님이 지금 이 덱을 수정 중이에요. 그래도 열까요? 두 사람이 같이 고치면 나중에 저장하는 쪽에 충돌 안내가 떠요.';
+      if(editingOther(x)) q=whoName(x.editing_by)+'님이 지금 이 덱을 열어 두었어요. 함께 열면 서로의 커서와 고친 내용이 실시간으로 보여요. 열까요?';
       if(!confirm(q)) return;
     }
     return C.sb.from('team_decks').select('id,team_id,title,payload,version,updated_at').eq('id',id).single().then(function(r){
       if(r.error||!r.data) throw r.error||new Error('none');
-      detach(); W.load(r.data.payload||{}); attachTeam(r.data); W.markCloud(W.hi()); lockTeam(C.cur); hideBar(); if(C.modal) close();
+      detach(); W.load(r.data.payload||{}); attachTeam(r.data); W.markCloud(W.hi()); lockTeam(C.cur); rtJoin(C.cur); hideBar(); if(C.modal) close();
       toast('팀 덱 「'+r.data.title+'」을 열었어요. 고칠 때마다 팀 자료에 자동으로 저장돼요.',3400);
     }).catch(function(e){ toast('팀 덱을 불러오지 못했어요. 인터넷을 확인해 주세요.',3400); try{ console.warn(e); }catch(_){} });
   }
@@ -10977,14 +11060,15 @@ html.pm .wc-notice{display:none}
     if(C.lock){ C.again=true; return Promise.resolve(); }
     clearTimeout(C.t); C.lock=true; badge('saving');
     var cur=C.cur, p=payload(), hiAt=W.hi(); sizeCheck(p);
-    var row={title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p, updated_at:new Date().toISOString(), updated_by:me(), version:cur.version+1, editing_by:me(), editing_until:new Date(Date.now()+LOCK_MS).toISOString()};
+    var row={title:W.title()||'제목 없는 덱', slide_count:W.slideCount(), payload:p, updated_at:new Date().toISOString(), updated_by:who(), version:cur.version+1, editing_by:who(), editing_until:new Date(Date.now()+LOCK_MS).toISOString()};
     return C.sb.from('team_decks').update(row).eq('id',cur.id).eq('version',cur.version).select('id,version,updated_at').then(function(r){
       C.lock=false;
       if(r.error) throw r.error;
       if(C.cur!==cur) return;
       var d=Array.isArray(r.data)?r.data[0]:r.data;
-      if(!d){ C.again=false; return conflict(cur); }
-      cur.version=d.version||row.version; cur.updated=d.updated_at; cur.title=row.title; cur.savedAt=Date.now(); C.err=false; badge('ok'); W.markCloud(hiAt);
+      if(!d){ C.again=false; if(rtResolve(cur)) return; return conflict(cur); }
+      cur.version=d.version||row.version; RT.fails=0;
+      if(rtOn()){ try{ RT.ch.send({type:'broadcast',event:'saved',payload:{uid:C.user.id,v:cur.version}}); }catch(_){} } cur.updated=d.updated_at; cur.title=row.title; cur.savedAt=Date.now(); C.err=false; badge('ok'); W.markCloud(hiAt);
       if(C.again){ C.again=false; sched(); }
     }).catch(function(err){ C.lock=false; C.again=false; fail(err); });
   }
@@ -11006,7 +11090,7 @@ html.pm .wc-notice{display:none}
   function checkRemoteTeam(cur){
     C.sb.from('team_decks').select('version,updated_by').eq('id',cur.id).single().then(function(r){
       if(r.error||!r.data||C.cur!==cur||C.conflict) return;
-      if((r.data.version||0)>cur.version) showBar((r.data.updated_by?nick(r.data.updated_by)+'님이':'다른 팀원이')+' 이 팀 덱을 고쳤어요','새로 불러오기',function(){ sqOpen(cur.id,true); });
+      if((r.data.version||0)>cur.version) showBar((r.data.updated_by?whoName(r.data.updated_by)+'님이':'다른 팀원이')+' 이 팀 덱을 고쳤어요','새로 불러오기',function(){ sqOpen(cur.id,true); });
     },function(){});
   }
 
@@ -11039,7 +11123,7 @@ html.pm .wc-notice{display:none}
     var L=M.slice().sort(function(a,b){ return (rank[a.status]-rank[b.status])||String(b.created_at).localeCompare(String(a.created_at)); });
     var nP=M.filter(function(x){ return x.status==='pending'; }).length;
     return h+'<p class="wc-cnt">회원 '+M.length+'명'+(nP?' · 승인 대기 '+nP+'명':'')+'</p>'+
-      '<div class="wc-tblw"><table class="wc-tbl"><thead><tr><th>이메일</th><th>상태</th><th>가입일</th><th>최근 접속</th><th>소속 팀</th><th class="n">저장 덱</th><th><span class="wc-vh">관리</span></th></tr></thead><tbody>'+
+      '<div class="wc-tblw"><table class="wc-tbl"><thead><tr><th>이름 · 이메일</th><th>상태</th><th>가입일</th><th>최근 접속</th><th>소속 팀</th><th class="n">저장 덱</th><th><span class="wc-vh">관리</span></th></tr></thead><tbody>'+
       L.map(function(x){
         var self=C.user&&x.user_id===C.user.id, st=x.status||'active', u=esc(x.user_id), dis=self?' disabled':'';
         var last=[x.last_seen_at,x.last_sign_in_at].filter(Boolean).sort().pop();
@@ -11047,7 +11131,7 @@ html.pm .wc-notice{display:none}
           :st==='suspended'?'<button type="button" data-mst="'+u+'|active"'+dis+'>정지 해제</button>'
           :'<button type="button" class="del" data-mst="'+u+'|suspended"'+dis+'>이용 정지</button><button type="button" data-mso="'+u+'"'+dis+'>강제 로그아웃</button>';
         var teams=(x.teams||[]).join(', ');
-        return '<tr class="st-'+st+'"><td class="em" title="'+esc(x.email||'')+'">'+esc(x.email||'(이메일 없음)')+(self?'<span class="wc-self">나</span>':'')+'</td>'+
+        return '<tr class="st-'+st+'"><td class="em" title="'+esc(x.email||'')+'">'+(x.display_name?'<b class="wc-dn">'+esc(x.display_name)+'</b>':'')+'<span class="wc-em">'+esc(x.email||'(이메일 없음)')+'</span>'+(self?'<span class="wc-self">나</span>':'')+'</td>'+
           '<td class="st">'+(ST_LAB[st]||st)+'</td><td>'+ymd(x.created_at)+'</td><td>'+(last?when(last):'-')+'</td>'+
           '<td class="tm" title="'+esc(teams)+'">'+(teams?esc(teams):'-')+'</td><td class="n">'+(x.deck_count||0)+'</td><td class="ac">'+acts+'</td></tr>';
       }).join('')+'</tbody></table></div></section>';
@@ -11064,7 +11148,7 @@ html.pm .wc-notice{display:none}
     var D=A.tdecks;
     if(D===null) return h+'<p class="wc-load">불러오는 중…</p></section>';
     if(!D.length) return h+'<p class="wc-empty">이 팀에는 아직 덱이 없어요.</p></section>';
-    return h+'<ul class="wc-list">'+D.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없는 덱')+'</b><span>'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(nick(x.updated_by)):'')+'</span></div>'+
+    return h+'<ul class="wc-list">'+D.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없는 덱')+'</b><span>'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(whoName(x.updated_by)):'')+'</span></div>'+
       '<button type="button" data-av="'+esc(x.id)+'">열어보기</button><button type="button" data-ac="'+esc(x.id)+'">내 덱으로 복사</button></li>'; }).join('')+'</ul></section>';
   }
   function admAppr(on){
@@ -11081,7 +11165,7 @@ html.pm .wc-notice{display:none}
   function admMemStatus(v){
     var A=C.adm, p=v.split('|'), uid=p[0], st=p[1];
     var x=(A.mem||[]).filter(function(m){ return m.user_id===uid; })[0]; if(!x) return;
-    var em=x.email||'이 회원';
+    var em=(x.display_name?x.display_name+'('+(x.email||'')+')':(x.email||'이 회원'));
     var q=st==='suspended'?(em+' 계정을 이용 정지할까요? 클라우드 저장과 팀 자료를 쓸 수 없게 돼요. 나중에 정지 해제할 수 있어요.')
       :(x.status==='pending'?(em+' 계정을 승인할까요?'):(em+' 계정의 이용 정지를 풀까요?'));
     if(!confirm(q)) return;
@@ -11122,6 +11206,189 @@ html.pm .wc-notice{display:none}
       var it=j.item; if(!it){ C.adm.busy=false; return admMsg(admErr(j),'err'); }
       return toMine(it.title,it.slide_count,it.payload).then(function(d){ C.adm.busy=false; admMsg('「'+d.title+'」을 내 덱으로 복사했어요.','ok'); });
     }).catch(function(){ C.adm.busy=false; admMsg('복사하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err'); });
+  }
+
+  /* ══ v76 실명 ══ */
+  var NAME_RE=/^[가-힣a-zA-Z ]{2,20}$/;
+  function cleanName(s){ return String(s||'').replace(/\s+/g,' ').trim(); }
+  function nameOk(s){ s=cleanName(s); return NAME_RE.test(s)&&!/^(관리자|운영자|admin|system)$/i.test(s.replace(/\s/g,'')); }
+  function who(){ return (C.name?C.name+'|':'')+me(); }
+  function whoName(s){ s=String(s||''); var i=s.indexOf('|'); return i>0?s.slice(0,i):nick(s); }
+  function whoMail(s){ s=String(s||''); var i=s.indexOf('|'); return i>=0?s.slice(i+1):s; }
+  function nameHTML(){
+    if(C.status!=='active'||!C.profLoaded||C.name) return '';
+    return '<form class="wc-namef" autocomplete="off"><p class="wc-namet">이름을 넣어 주세요. 팀 자료와 표지 작성자에 이 이름이 보여요.</p>'+
+      '<div class="wc-row"><label class="wc-vh" for="wcNm">이름</label><input id="wcNm" class="wc-in" name="my-name" maxlength="20" placeholder="예: 홍길동" value="'+esc(C.nameDraft||'')+'">'+
+      '<button type="submit" class="pri">저장</button></div><p class="wc-err" aria-live="polite">'+esc(C.nameMsg||'')+'</p></form>';
+  }
+  function nameBad(n){ return /^[가-힣a-zA-Z ]{2,20}$/.test(n)?'사용할 수 없는 이름이에요.':'이름은 2~20자 한글·영문·공백만 입력할 수 있어요.'; }
+  function pwOk(p){ return p.length>=8&&/[A-Za-z]/.test(p)&&/[0-9]/.test(p); }
+  function saveName(){
+    var nm=cleanName(C.nameDraft);
+    if(!nameOk(nm)){ C.nameMsg=nameBad(nm); return render(); }
+    C.nameMsg='저장 중…'; render();
+    C.sb.rpc('my_profile_update',{p_name:nm}).then(function(r){
+      if(r.error){ var m=rpcErr(r); C.nameMsg=/reserved/.test(m)?'사용할 수 없는 이름이에요.':(/bad_input|bad_name/.test(m)?'이름은 2~20자 한글·영문·공백만 입력할 수 있어요.':(/blocked/.test(m)?'이용이 제한된 계정이에요.':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.')); return render(); }
+      C.name=(r.data&&r.data.display_name)||nm; C.nameMsg=''; C.nameDraft=''; W.plannerDefault&&W.plannerDefault(C.name); toast('이름을 저장했어요.',1600); render();
+    },function(){ C.nameMsg='연결하지 못했어요. 인터넷을 확인해 주세요.'; render(); });
+  }
+
+  /* ══ v76 실시간 협업 (팀 덱 전용 · private 채널 team-deck:{id}) ══ */
+  var RT={skip:{},myAt:0,ch:null,id:'',peers:{},last:null,sendT:0,lastCur:0,pend:{},keep:null,stale:false,raf:0,lay:null,who:null,trackAt:0,trackKey:'',fails:0};
+  var PAL=['#D9480F','#1971C2','#9C36B5','#2B8A3E','#C2255C','#0B7285','#E67700','#5F3DC4'];
+  function colorOf(uid){ var h=0; uid=String(uid||''); for(var i=0;i<uid.length;i++) h=(h*31+uid.charCodeAt(i))>>>0; return PAL[h%PAL.length]; }
+  function myName(){ return C.name||nick(me()); }
+  function rtOn(){ return !!(RT.ch&&C.cur&&C.cur.team&&C.cur.id===RT.id); }
+  function rtJoin(cur){
+    rtLeave(); if(!cur||!cur.team||!C.sb||!C.sb.channel||!W.rtSnap) return;
+    var id=cur.id; RT.id=id; RT.peers={}; RT.pend={}; RT.skip={}; RT.myAt=0; RT.keep=null; RT.stale=false; RT.fails=0; RT.last=W.rtSnap();
+    var go=function(){
+      if(RT.id!==id||RT.ch) return;
+      var ch=C.sb.channel('team-deck:'+id,{config:{private:true,broadcast:{self:false},presence:{key:C.user.id}}});
+      RT.ch=ch;
+      ch.on('presence',{event:'sync'},function(){
+        var st=ch.presenceState(), P={};
+        Object.keys(st).forEach(function(k){ if(k===C.user.id) return; var a=st[k], m=a&&a[a.length-1]; if(m) P[k]=Object.assign({},RT.peers[k]||{},m,{uid:k}); });
+        RT.peers=P; rtWho();
+      });
+      ch.on('broadcast',{event:'cur'},function(m){ var p=m.payload||{}; if(!p.uid||p.uid===C.user.id) return; var q=RT.peers[p.uid]||(RT.peers[p.uid]={uid:p.uid,name:p.name}); q.cx=p.x; q.cy=p.y; q.cs=p.s; q.ct=Date.now(); });
+      ch.on('broadcast',{event:'edit'},function(m){ rtRecv(m.payload||{}); });
+      ch.on('broadcast',{event:'saved'},function(m){ var p=m.payload||{}; if(C.cur&&C.cur.team&&C.cur.id===id&&p.v>C.cur.version){ C.cur.version=p.v; } if(RT.stale) rtReload(); });
+      ch.subscribe(function(s){ if(s==='SUBSCRIBED'){ RT.trackKey=''; rtTrack(); } });
+      if(!RT.raf) RT.raf=requestAnimationFrame(rtLoop);
+    };
+    C.sb.auth.getSession().then(function(r){
+      var t=r&&r.data&&r.data.session&&r.data.session.access_token;
+      try{ if(t&&C.sb.realtime&&C.sb.realtime.setAuth){ var pr=C.sb.realtime.setAuth(t); if(pr&&pr.then) return pr.then(go,go); } }catch(_){}
+      go();
+    },go);
+  }
+  function rtLeave(){
+    if(RT.ch){ try{ C.sb.removeChannel(RT.ch); }catch(_){} }
+    RT.ch=null; RT.id=''; RT.peers={}; RT.pend={}; RT.skip={}; RT.myAt=0; RT.keep=null; clearTimeout(RT.sendT);
+    if(RT.raf){ cancelAnimationFrame(RT.raf); RT.raf=0; }
+    if(RT.lay&&RT.lay.parentNode) RT.lay.parentNode.removeChild(RT.lay); RT.lay=null;
+    if(RT.who&&RT.who.parentNode) RT.who.parentNode.removeChild(RT.who); RT.who=null;
+    [].forEach.call(document.querySelectorAll('.rt-th'),function(n){ n.parentNode.removeChild(n); });
+  }
+  function rtTrack(){
+    if(!RT.ch) return;
+    var f=W.rtFocus?W.rtFocus():null, st={name:myName(), color:colorOf(C.user.id), slide:W.curId?W.curId():'', sid:f?f.sid:'', bi:f?f.bi:-1, typing:!!(W.editing&&W.editing())};
+    var k=JSON.stringify(st); if(k===RT.trackKey) return; RT.trackKey=k;
+    try{ RT.ch.track(st); }catch(_){}
+  }
+  document.addEventListener('mousemove',function(e){
+    if(!RT.ch) return; var now=Date.now(); if(now-RT.lastCur<80) return;
+    var sec=e.target&&e.target.closest&&e.target.closest('#deck section.slide'); if(!sec) return;
+    RT.lastCur=now; var r=sec.getBoundingClientRect(); if(!r.width||!r.height) return;
+    try{ RT.ch.send({type:'broadcast',event:'cur',payload:{uid:C.user.id,name:myName(),s:sec.id,x:+((e.clientX-r.left)/r.width).toFixed(4),y:+((e.clientY-r.top)/r.height).toFixed(4)}}); }catch(_){}
+  },{passive:true});
+  document.addEventListener('focusout',function(){ setTimeout(rtFlush,160); });
+  function rtSchedSend(){ if(!rtOn()) return; RT.myAt=Date.now(); clearTimeout(RT.sendT); RT.sendT=setTimeout(rtSend,650); }
+  function rtSend(){
+    clearTimeout(RT.sendT); RT.sendT=0; if(!rtOn()) return;
+    var n=W.rtSnap(), o=RT.last||{order:[],html:{},cfg:''}, msg;
+    if(n.order.join(',')!==o.order.join(',')) msg={kind:'deck', html:n.order.map(function(id){ return n.html[id]; }).join(''), cfg:n.cfg};
+    else{
+      var ch=n.order.filter(function(id){ return n.html[id]!==o.html[id]; });
+      if(!ch.length&&n.cfg===o.cfg){ RT.last=n; return; }
+      msg={kind:'slides', slides:ch.map(function(id){ return {id:id, html:n.html[id]}; }), cfg:n.cfg};
+    }
+    RT.last=n; msg.uid=C.user.id; msg.name=myName(); msg.ts=Date.now();
+    var size=0; try{ size=JSON.stringify(msg).length; }catch(_){}
+    if(size>200000) msg={kind:'stale', uid:C.user.id, name:myName()};
+    try{ RT.ch.send({type:'broadcast',event:'edit',payload:msg}); }catch(_){}
+  }
+  function rtRecv(p){
+    if(!rtOn()||p.uid===C.user.id) return;
+    if(p.kind==='stale'){ RT.stale=true; return; }
+    if(RT.sendT) rtSend();
+    var q=RT.peers[p.uid]; if(q) q.et=Date.now();
+    var r=W.rtApply(p);
+    if(r.deferAll){ RT.pend.__deck=p; }
+    (r.deferred||[]).forEach(function(id){ var sl=(p.slides||[]).filter(function(x){ return x.id===id; })[0]; if(sl) RT.pend[id]={sl:sl,cfg:p.cfg}; });
+    (r.skipped||[]).forEach(function(id){ var sl=(p.slides||[]).filter(function(x){ return x.id===id; })[0]; if(sl) RT.skip[id]={sl:sl,cfg:p.cfg,ts:p.ts||Date.now()}; });
+    if(r.deferred&&r.deferred.length&&W.rtFocus){ var f=W.rtFocus(); if(f) RT.keep=f; }
+    RT.last=W.rtSnap();
+  }
+  function rtFlush(){
+    if(!rtOn()||(W.editing&&W.editing())) return;
+    var K=RT.skip, kk=Object.keys(K), win=[], mine=false; RT.skip={};
+    kk.forEach(function(id){ if(RT.pend[id]) return; if(K[id].ts>(RT.myAt||0)) win.push(K[id]); else mine=true; });
+    if(win.length){ W.rtApply({kind:'slides', slides:win.map(function(x){ return x.sl; }), cfg:win[win.length-1].cfg}); RT.last=W.rtSnap(); }
+    if(mine){ kk.forEach(function(id){ if(RT.last&&RT.last.html) RT.last.html[id]=''; }); clearTimeout(RT.sendT); RT.sendT=setTimeout(rtSend,120); }
+    var P=RT.pend, ks=Object.keys(P); if(!ks.length) return;
+    RT.pend={};
+    if(P.__deck){ W.rtApply(P.__deck); }
+    var sl=ks.filter(function(k){ return k!=='__deck'; });
+    if(sl.length){ var cfg=P[sl[sl.length-1]].cfg; W.rtApply({kind:'slides', slides:sl.map(function(k){ return P[k].sl; }), cfg:cfg},{keep:RT.keep}); }
+    RT.keep=null; RT.last=W.rtSnap(); rtSchedSend();
+    if(C.cur&&C.cur.team) sched();
+  }
+  function rtReload(){
+    if(!rtOn()) return;
+    if(W.editing&&W.editing()){ setTimeout(rtReload,1500); return; }
+    var cur=C.cur;
+    C.sb.from('team_decks').select('payload,version').eq('id',cur.id).single().then(function(r){
+      if(r.error||!r.data||C.cur!==cur) return;
+      var p=r.data.payload||{}; RT.stale=false;
+      W.rtApply({kind:'deck', html:p.html||'', cfg:JSON.stringify(p.cfg||{})});
+      if(r.data.version>cur.version) cur.version=r.data.version; RT.last=W.rtSnap();
+    },function(){});
+  }
+  /* 저장 충돌: 실시간 협업 중이면 최신 버전 번호를 받아 다시 저장 (내용은 이미 실시간으로 합쳐져 있음) */
+  function rtResolve(cur){
+    if(!rtOn()||RT.fails>=3) return false;
+    RT.fails++;
+    C.sb.from('team_decks').select('version').eq('id',cur.id).single().then(function(r){
+      if(r.error||!r.data||C.cur!==cur) return conflict(cur);
+      cur.version=r.data.version; setTimeout(function(){ if(C.cur===cur) save(); },500);
+    },function(){ conflict(cur); });
+    return true;
+  }
+  function rtWho(){
+    if(!rtOn()){ return; }
+    var ps=Object.keys(RT.peers).map(function(k){ return RT.peers[k]; }).filter(function(p){ return p.name; });
+    if(!RT.who){ RT.who=document.createElement('div'); RT.who.className='rt-who'; RT.who.setAttribute('data-gen',''); RT.who.setAttribute('aria-live','polite'); }
+    if(!RT.who.parentNode&&slot) slot.insertBefore(RT.who,slot.firstChild);
+    RT.who.innerHTML=ps.length?ps.slice(0,4).map(function(p){ return '<span class="rt-pp" title="'+esc(p.name)+(p.typing?' · 편집 중':' · 보는 중')+'"><i style="background:'+esc(p.color||colorOf(p.uid))+'"></i>'+esc(p.name)+'</span>'; }).join('')+(ps.length>4?'<span class="rt-pp">+'+(ps.length-4)+'</span>':''):'';
+    RT.who.hidden=!ps.length;
+  }
+  function rtLoop(){
+    RT.raf=0; if(!RT.ch) return;
+    RT.raf=requestAnimationFrame(rtLoop);
+    var now=Date.now(); if(now-RT.trackAt>400){ RT.trackAt=now; rtTrack(); }
+    if(!RT.lay){ RT.lay=document.createElement('div'); RT.lay.className='rt-lay'; RT.lay.setAttribute('data-gen',''); RT.lay.setAttribute('aria-hidden','true'); document.body.appendChild(RT.lay); }
+    var seen={};
+    Object.keys(RT.peers).forEach(function(k){
+      var p=RT.peers[k], col=p.color||colorOf(k), nm=p.name||'';
+      /* 커서 */
+      var ce=RT.lay.querySelector('.rt-cur[data-u="'+k+'"]');
+      var sec=p.cs&&document.getElementById(p.cs), age=now-(p.ct||0);
+      if(sec&&age<6000&&sec.offsetParent){
+        if(!ce){ ce=document.createElement('div'); ce.className='rt-cur'; ce.setAttribute('data-u',k); ce.innerHTML='<svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 1.5l11 6.2-5 1.1-2.3 4.7z" fill="'+esc(col)+'" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span style="background:'+esc(col)+'">'+esc(nm)+'</span>'; RT.lay.appendChild(ce); }
+        var r=sec.getBoundingClientRect(), tx=r.left+p.cx*r.width, ty=r.top+p.cy*r.height;
+        p.px=p.px==null?tx:p.px+(tx-p.px)*.35; p.py=p.py==null?ty:p.py+(ty-p.py)*.35;
+        ce.style.transform='translate('+p.px.toFixed(1)+'px,'+p.py.toFixed(1)+'px)'; ce.style.opacity=age>5000?String(Math.max(0,1-(age-5000)/1000)):'1';
+        seen['c'+k]=1;
+      }
+      /* 편집 블록 테두리 */
+      var be=RT.lay.querySelector('.rt-box[data-u="'+k+'"]'), blk=(p.sid&&p.bi>=0&&W.rtBlock)?W.rtBlock(p.sid,p.bi):null;
+      if(blk&&blk.offsetParent){
+        if(!be){ be=document.createElement('div'); be.className='rt-box'; be.setAttribute('data-u',k); be.innerHTML='<span></span>'; RT.lay.appendChild(be); }
+        var br=blk.getBoundingClientRect(); be.style.cssText='left:'+(br.left-3)+'px;top:'+(br.top-3)+'px;width:'+(br.width+6)+'px;height:'+(br.height+6)+'px;border-color:'+col;
+        var lb=be.firstChild; lb.textContent=nm+(p.typing?' 편집 중':''); lb.style.background=col;
+        seen['b'+k]=1;
+      }
+      /* 썸네일 표시 */
+      var tid=p.sid||p.slide;
+      [].forEach.call(document.querySelectorAll('.rt-th[data-u="'+k+'"]'),function(n){ if(n.parentNode.getAttribute('data-id')!==tid) n.parentNode.removeChild(n); });
+      var th=tid&&document.querySelector('.thumbs .th[data-id="'+tid+'"]');
+      if(th){ var tm=th.querySelector('.rt-th[data-u="'+k+'"]'); if(!tm){ tm=document.createElement('span'); tm.className='rt-th'; tm.setAttribute('data-u',k); th.appendChild(tm); }
+        var tt=nm+(p.sid?' 편집 중':''); if(tm.getAttribute('data-t')!==tt){ tm.setAttribute('data-t',tt); tm.innerHTML='<i style="background:'+esc(col)+'"></i>'+esc(tt); } }
+    });
+    [].forEach.call(RT.lay.querySelectorAll('.rt-cur,.rt-box'),function(n){ var u=n.getAttribute('data-u'); if(!seen[(n.classList.contains('rt-cur')?'c':'b')+u]) n.parentNode.removeChild(n); });
+    [].forEach.call(document.querySelectorAll('.rt-th'),function(n){ if(!RT.peers[n.getAttribute('data-u')]) n.parentNode.removeChild(n); });
   }
 
   /* ── 상단 공지 (모든 사용자, 로그인 없이도) ── */
@@ -11171,8 +11438,10 @@ html.pm .wc-notice{display:none}
     if(an==='adm-tcat'){ C.adm.tcat=e.target.value; return; }
     if(an==='adm-ntext'){ C.adm.ntext=e.target.value; return; }
     if(an==='sq-name'){ C.sq.name=e.target.value; return; }
-    if(an==='sq-code'){ C.sq.code=e.target.value; return; }
+    if(an==='sq-code'){ var cv=e.target.value, cu=cv.replace(/\s+/g,'').toUpperCase(); if(cu!==cv){ var cp=e.target.selectionStart; e.target.value=cu; try{ var d=cv.length-cu.length; e.target.setSelectionRange(Math.max(0,cp-d),Math.max(0,cp-d)); }catch(_){} } C.sq.code=cu; return; }
     if(e.target.name==='email'){ C.draftEmail=e.target.value; }
+    if(e.target.name==='dname'){ C.draftName=e.target.value; }
+    if(an==='my-name'){ C.nameDraft=e.target.value; return; }
     if(C.msgKind==='err'){ setMsg('',''); }
   }
   function onChange(e){
@@ -11193,6 +11462,7 @@ html.pm .wc-notice{display:none}
     e.preventDefault();
     if(e.target.closest&&e.target.closest('.wc-admf')){ if(!C.adm.busy) admVerify(); return; }
     var sqf=e.target.closest&&e.target.closest('.wc-sqf');
+    if(e.target.closest&&e.target.closest('.wc-namef')){ saveName(); return; }
     if(sqf){ if(!C.sq.busy){ if(sqf.getAttribute('data-f')==='new') sqCreate(); else sqJoin(); } return; }
     if(C.busy) return;
     var f=e.target.closest('.wc-auth'); if(!f) return;
@@ -11202,7 +11472,7 @@ html.pm .wc-notice{display:none}
     if(mode==='recovery'){
       var npw=f.password?f.password.value:'';
       var npw2=f.passwordConfirm?f.passwordConfirm.value:'';
-      if(npw.length<6) return setMsg('6자 이상 넣어 주세요.','err');
+      if(!pwOk(npw)) return setMsg('비밀번호는 8자 이상, 영문과 숫자를 함께 넣어 주세요.','err');
       if(npw!==npw2) return setMsg('비밀번호가 서로 달라요.','err');
       setBusy(true,'저장 중…');
       C.deferRender=true;
@@ -11249,8 +11519,11 @@ html.pm .wc-notice{display:none}
       return;
     }
 
+    var dnm='';
+    if(mode==='signup'){ dnm=cleanName(f.dname?f.dname.value:''); C.draftName=dnm; if(!nameOk(dnm)) return setMsg(nameBad(dnm),'err'); }
     var pw=f.password?f.password.value:'';
-    if(pw.length<6) return setMsg('6자 이상 넣어 주세요.','err');
+    if(mode==='signup'&&!pwOk(pw)) return setMsg('비밀번호는 8자 이상, 영문과 숫자를 함께 넣어 주세요.','err');
+    if(pw.length<6) return setMsg('비밀번호를 넣어 주세요.','err');
 
     if(C.sbRemember!==C.remember&&window.supabase&&window.supabase.createClient){
       if(!C.remember) clearKeysIn(localStorage);
@@ -11260,7 +11533,7 @@ html.pm .wc-notice{display:none}
     C.deferRender=true;
     var p=mode==='login'
       ?C.sb.auth.signInWithPassword({email:em,password:pw})
-      :C.sb.auth.signUp({email:em,password:pw});
+      :C.sb.auth.signUp({email:em,password:pw,options:{data:{display_name:dnm},emailRedirectTo:RESET_REDIRECT}});
     p.then(function(r){
       setBusy(false);
       if(r.error){
@@ -11276,11 +11549,12 @@ html.pm .wc-notice{display:none}
         }
         if(/Email not confirmed/i.test(m)) return setMsg('가입 확인 메일의 링크를 누른 뒤 로그인해 주세요.','err');
         if(/rate limit|For security|too many/i.test(m)) return setMsg('잠시 뒤 다시 시도해 주세요.','err');
+        if(/password should|weak_password|weak password/i.test(m)) return setMsg('비밀번호는 8자 이상, 영문과 숫자를 함께 넣어 주세요.','err');
         return setMsg('처리하지 못했어요: '+m,'err');
       }
       if(mode==='signup'&&!(r.data&&r.data.session)){
         C.deferRender=false;
-        return setMsg('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.','ok');
+        return setMsg('입력한 이메일로 인증 링크를 보냈어요. 메일에서 확인한 뒤 로그인해 주세요.','ok');
       }
       C.user=r.data.user||(r.data.session&&r.data.session.user);
       C.msgText=''; C.msgKind='';
@@ -11305,7 +11579,6 @@ html.pm .wc-notice{display:none}
 
   function onClick(e){
     e.stopPropagation();
-    if(e.target===C.modal) return close();
     var t=e.target.closest('button'); if(!t) return;
 
     var seeId=t.getAttribute('data-see');
