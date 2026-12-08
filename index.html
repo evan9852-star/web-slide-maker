@@ -9941,6 +9941,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   on('bCalc',openCalc);
   on('bAudit',openAudit);
   on('bSet',function(){ toggleSp(); });
+  try{ new MutationObserver(function(ms){ if(!root.classList.contains('sp-open')) return; for(var i=0;i<ms.length;i++){ var a=ms[i].addedNodes; for(var j=0;j<a.length;j++){ var n=a[j]; if(n.nodeType===1&&n.classList&&(n.classList.contains('cm-back')||n.classList.contains('wc-back')||n.classList.contains('pw-back'))){ toggleSp(false); return; } } } }).observe(body,{childList:true}); }catch(_){ }
   on('bEdit',function(){ toggleEdit(); });
   on('bPm',function(){ if(CFG.display.mode!=='present'){ CFG.display.mode='present'; refresh(); } startPm(); });
   on('bPmExit',endPm);
@@ -10497,7 +10498,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v83', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v85', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);

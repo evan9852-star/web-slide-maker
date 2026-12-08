@@ -9941,6 +9941,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   on('bCalc',openCalc);
   on('bAudit',openAudit);
   on('bSet',function(){ toggleSp(); });
+  try{ new MutationObserver(function(ms){ if(!root.classList.contains('sp-open')) return; for(var i=0;i<ms.length;i++){ var a=ms[i].addedNodes; for(var j=0;j<a.length;j++){ var n=a[j]; if(n.nodeType===1&&n.classList&&(n.classList.contains('cm-back')||n.classList.contains('wc-back')||n.classList.contains('pw-back'))){ toggleSp(false); return; } } } }).observe(body,{childList:true}); }catch(_){ }
   on('bEdit',function(){ toggleEdit(); });
   on('bPm',function(){ if(CFG.display.mode!=='present'){ CFG.display.mode='present'; refresh(); } startPm(); });
   on('bPmExit',endPm);
@@ -10069,6 +10070,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 })();
 </script>
 <style id="wsm-cloud-css">
+html.wc-beta.tool .topbar>.wc-slot::before{content:"베타 서버";align-self:center;margin-right:8px;font-size:12px;font-weight:700;color:#B45309;white-space:nowrap}
+html.wc-beta.tool.is-mob .topbar>.wc-slot::before{content:"베타";margin-right:6px}
 /* 클라우드 · 내 덱 (완성본에는 들어가지 않음, v67 상단 오른쪽 끝 입구 + v66 로그인 창 디자인 유지) */
 html.tool .topbar>.toolbar{padding-right:4px}
 html.tool .topbar>.wc-slot{position:sticky;right:0;z-index:3;display:flex;align-items:center;height:100%;padding:0 12px 0 4px;background:#fff;flex-shrink:0}
@@ -10496,13 +10499,22 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 (function(){
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
+  var BETA=/\/beta\//.test(location.pathname);
+  if(BETA){ SB_URL='https://isstfggqkbsrzrvxvhca.supabase.co'; SB_ANON_KEY='sb_publishable_uqi4yqYL1fk52wNg5LS0MQ_f5T1AYY9'; }
+  var SB_REF=(SB_URL.match(/\/\/([^.]+)\./)||[])[1]||'';
+  function nsStore(st){ var f=function(k){ return BETA&&/^wsm-/.test(k)?'beta:'+k:k; };
+    return {getItem:function(k){ return st.getItem(f(k)); },setItem:function(k,v){ st.setItem(f(k),v); },removeItem:function(k){ st.removeItem(f(k)); },
+      key:function(i){ return st.key(i); },get length(){ return st.length; }}; }
+  var localStorage=(function(){ try{ return nsStore(window.localStorage); }catch(_){ return null; } })();
+  var sessionStorage=(function(){ try{ return nsStore(window.sessionStorage); }catch(_){ return null; } })();
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v84', DEBOUNCE=1800, BIG=2*1024*1024;
-  var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
+  var VERSION='v85', DEBOUNCE=1800, BIG=2*1024*1024;
+  var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/'+(BETA?'beta/':'');
   var W=window.WSM; if(!W) return;
+  if(BETA) document.documentElement.classList.add('wc-beta');
   var configured=!!(SB_URL&&SB_ANON_KEY);
-  function hasKeyIn(st){ try{ for(var i=0;i<st.length;i++){ if(/^sb-.*-auth-token$/.test(st.key(i)||'')) return true; } }catch(_){} return false; }
-  function clearKeysIn(st){ try{ var ks=[]; for(var i=0;i<st.length;i++){ var k=st.key(i)||''; if(/^sb-.*-auth-token$/.test(k)) ks.push(k); } ks.forEach(function(k){ st.removeItem(k); }); }catch(_){} }
+  function hasKeyIn(st){ try{ for(var i=0;i<st.length;i++){ if(st.key(i)==='sb-'+SB_REF+'-auth-token') return true; } }catch(_){} return false; }
+  function clearKeysIn(st){ try{ var ks=[]; for(var i=0;i<st.length;i++){ var k=st.key(i)||''; if(k==='sb-'+SB_REF+'-auth-token') ks.push(k); } ks.forEach(function(k){ st.removeItem(k); }); }catch(_){} }
   function hasSession(){ return hasKeyIn(localStorage)||hasKeyIn(sessionStorage); }
   function getRemember(){ try{ return localStorage.getItem('wsm-cloud-remember')!=='0'; }catch(_){ return true; } }
   function setRemember(v){ try{ localStorage.setItem('wsm-cloud-remember',v?'1':'0'); }catch(_){} }
