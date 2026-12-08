@@ -1681,6 +1681,18 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 @media (max-width:860px){.imp-m .rv-lr-opts{grid-template-columns:1fr}}
 @media (max-width:640px){.imp-m{padding:18px 16px;width:96vw}.imp-m h3{font-size:19px}.imp-pv-grid{grid-template-columns:1fr}}
 </style>
+<style id="v73-import">
+/* v73 통합 덱 옵션: 머리 체크박스 정렬 · 화살표 나열 제거 · 넓은 화면 4열 */
+.imp-m .rv-combo-h{display:flex;align-items:flex-start;gap:12px;cursor:pointer;margin:0}
+.imp-m .rv-combo-h input{margin-top:3px;flex:none}
+.imp-m .rv-combo-h>span{display:flex;flex-direction:column;gap:2px}
+.imp-m .rv-combo-h b{font-size:16px;font-weight:800;color:var(--n900);line-height:1.4}
+.imp-m .rv-combo-s{font-size:13.5px;font-weight:400;color:var(--n500);line-height:1.5}
+.imp-m .rv-combo .rv-lr-opts{margin:18px 0 6px 29px;gap:16px 24px}
+.imp-m .rv-combo .rv-cd{margin-left:29px}
+@media (min-width:1000px){.imp-m .rv-combo .rv-lr-opts{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px){.imp-m .rv-combo .rv-lr-opts,.imp-m .rv-combo .rv-cd{margin-left:0}}
+</style>
 </head>
 <body>
 
@@ -9160,7 +9172,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     function cardsHTML(set,state,attr){
       if(!set||!set.length) return '';
       var cOn=set.filter(function(c){ return state[c[0]]!==false; }).length, cOpen=impEl&&impEl.getAttribute('data-cdopen')==='1';
-      return '<details class="rv-cd"'+(cOpen?' open':'')+'><summary>세부 장 선택 · '+cOn+'/'+set.length+'장 <span class="cd-ar" aria-hidden="true">▾</span></summary><div class="rv-cards">'+set.map(function(c){ return '<label><input type="checkbox" '+attr+'="'+c[0]+'"'+(state[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>'; }).join('')+'</div></details>';
+      return '<details class="rv-cd"'+(cOpen?' open':'')+'><summary>'+(set===COMBO_SET||set.length<COMBO_SET.length&&set[0]===COMBO_SET[0]?'다른 장 고르기':'세부 장 선택')+' · '+cOn+'/'+set.length+'장 <span class="cd-ar" aria-hidden="true">▾</span></summary><div class="rv-cards">'+set.map(function(c){ return '<label><input type="checkbox" '+attr+'="'+c[0]+'"'+(state[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>'; }).join('')+'</div></details>';
     }
     function termCheck(){
       RV.srcs.forEach(function(s){
@@ -9218,13 +9230,14 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         var cRatOn=RV.combo.rationale!==false, cDelOn=RV.combo.delay!==false, cPenOn=RV.combo.pension!==false, cPropOn=RV.combo.prop_detail!==false;
         var hasPenC=bSrc&&bSrc.lr&&bSrc.lr.pensions&&bSrc.lr.pensions.length>0;
         var cPills='<div class="rv-lr-opts">'+
-          '<label class="rv-lr-pill'+(cRatOn?' on':'')+'"><input type="checkbox" data-cc="rationale"'+(cRatOn?' checked':'')+'> 특약 구성 근거 (1장) <span class="st">'+(cRatOn?'ON':'OFF')+'</span><span class="subt">보장분석 x 설계서 자동 도출</span></label>'+
-          '<label class="rv-lr-pill'+(cDelOn?' on':'')+'"><input type="checkbox" data-cc="delay"'+(cDelOn?' checked':'')+'> 상령일 · 지연 비용 (1장) <span class="st">'+(cDelOn?'ON':'OFF')+'</span><span class="subt">+1세 · +5세 차액 기본 ON</span></label>'+
-          '<label class="rv-lr-pill'+(cPenOn?' on':'')+'"><input type="checkbox" data-cc="pension"'+(cPenOn?' checked':'')+'> 연금 준비 점검 (2장) <span class="st">'+(cPenOn?'ON':'OFF')+'</span><span class="subt">'+(hasPenC?'연금 보유 · 기본 OFF':'연금 없음 · 기본 ON')+'</span></label>'+
-          '<label class="rv-lr-pill'+(cPropOn?' on':'')+'"><input type="checkbox" data-cc="prop_detail"'+(cPropOn?' checked':'')+'> 제안 전체 담보 표 <span class="st">'+(cPropOn?'ON':'OFF')+'</span><span class="subt">기본 OFF · Before/After 중심</span></label>'+
+          '<label class="rv-lr-pill'+(cRatOn?' on':'')+'"><input type="checkbox" data-cc="rationale"'+(cRatOn?' checked':'')+'> 특약 구성 근거 (1장) <span class="st">'+(cRatOn?'ON':'OFF')+'</span><span class="subt">보장분석과 설계서를 맞춰 왜 이 특약인지 보여줘요</span></label>'+
+          '<label class="rv-lr-pill'+(cDelOn?' on':'')+'"><input type="checkbox" data-cc="delay"'+(cDelOn?' checked':'')+'> 상령일 · 지연 비용 (1장) <span class="st">'+(cDelOn?'ON':'OFF')+'</span><span class="subt">+1세 · +5세에 가입하면 늘어나는 보험료</span></label>'+
+          '<label class="rv-lr-pill'+(cPenOn?' on':'')+'"><input type="checkbox" data-cc="pension"'+(cPenOn?' checked':'')+'> 연금 준비 점검 (2장) <span class="st">'+(cPenOn?'ON':'OFF')+'</span><span class="subt">'+(hasPenC?'보유 연금 '+bSrc.lr.pensions.length+'건을 함께 점검해요':'보유 연금이 없어 노후 준비를 짚어요')+'</span></label>'+
+          '<label class="rv-lr-pill'+(cPropOn?' on':'')+'"><input type="checkbox" data-cc="prop_detail"'+(cPropOn?' checked':'')+'> 제안 전체 담보 표 <span class="st">'+(cPropOn?'ON':'OFF')+'</span><span class="subt">설계서의 모든 담보를 영역별 표로</span></label>'+
           '</div>';
-        h+='<div class="rv-combo"><label><input type="checkbox" data-rvcombo'+(RV.useCombo?' checked':'')+'> <b>보장분석 부족 공백을 제안 설계(M-케어 등)로 채우는 통합 덱 만들기</b></label>'+
-          '<p class="rv-meta">강점 유지 → 보완 요약 → 특약 구성 근거 → Before/After → 치료비·수술 특화 → 상령일 지연 비용 → 연금·유의 정리 순서로 만듭니다.</p>'+(RV.useCombo?cPills+cardsHTML(COMBO_SET,RV.combo,'data-cc'):'')+'</div>';
+        var COMBO_REST=COMBO_SET.filter(function(c){ return ['rationale','delay','pension','prop_detail'].indexOf(c[0])<0; });
+        h+='<div class="rv-combo"><label class="rv-combo-h"><input type="checkbox" data-rvcombo'+(RV.useCombo?' checked':'')+'><span><b>통합 덱 만들기</b><span class="rv-combo-s">보장분석에서 부족한 보장을 가입설계서로 채우는 흐름으로 한 덱을 만들어요</span></span></label>'+
+          (RV.useCombo?cPills+cardsHTML(COMBO_REST,RV.combo,'data-cc'):'')+'</div>';
       }
       RV.srcs.forEach(function(s,si){
         var modeList=s.kind==='img'?['I']:s.kind==='md'?['D']:((s.kind==='docx'||s.kind==='pptx')?(s.sheets.length?['D','C','A','B']:['D']):['A','B','C'].concat(s.kind==='pdf'?['P','T']:[]));
@@ -10091,7 +10104,7 @@ html.pm .wc-notice{display:none}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v72', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v73', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
