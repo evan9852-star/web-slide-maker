@@ -7483,8 +7483,19 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     return out;
   }
 
+  /* v75: 설계서에 실제 편성된 정액 수술비 금액 범위 (하드코딩 없음) */
+  var RE_TIER_SURG=/1[-~]5종|1[-~]7종|\d종수술/;
+  function surgInfo(pItems, amtWon){
+    var tier=(pItems||[]).filter(function(x){ return RE_TIER_SURG.test(x.nm); });
+    var list=tier.length?tier:(pItems||[]).filter(function(x){ return /수술/.test(x.nm)&&!/납입면제|뇌|심장|암|장기|스텐트|혈관/.test(x.nm); });
+    var vs=list.map(function(x){ return propAmtMan(x.amt, amtWon); }).filter(function(v){ return v>0; });
+    if(!list.length||!vs.length) return null;
+    var mn=Math.min.apply(null,vs), mx=Math.max.apply(null,vs);
+    return {tier:tier.length>0, range:'1회당 '+(mn<mx?lrFmtMan(mn).replace(/원$/,'')+'\u2060~\u2060'+lrFmtMan(mx):lrFmtMan(mx))+' 정액'};
+  }
+  function silsonWhenText(sil){ return sil&&sil.rejoinYear?sil.rejoinYear+'년 5세대 실손 전환':'향후 5세대 실손 전환'; }
   /* v52: 보완 키워드 카드 (실제 편성된 보완 축만, 순서 없음) */
-  function comboKeywords(pItems, amtWon, bItems){
+  function comboKeywords(pItems, amtWon, bItems, lr){
     var has=function(re){ return pItems.some(function(x){ return re.test(x.nm); }); };
     var out=[];
     var ca=[];
@@ -7499,11 +7510,11 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     var narrow=has(/뇌출혈|급성심근경색|뇌졸중/);
     if(wide) out.push({t:'뇌 · 심장 범위 확장', d:'뇌경색 · 협심증까지 넓은 범위로 진단'});
     else if(narrow||has(/혈전|뇌혈관.*수술|허혈성.*수술/)) out.push({t:'뇌 · 심장 진단비 보강', d:'뇌출혈 · 급성심근경색 진단과 치료 대비'});
-    var tier=pItems.filter(function(x){ return /1[-~]5종|1[-~]7종|\d종수술/.test(x.nm); });
-    if(tier.length){
-      var tv=tier.map(function(x){ return propAmtMan(x.amt, amtWon); }).filter(function(v){ return v>0; });
-      var rng=tv.length?(lrFmtMan(Math.min.apply(null,tv)).replace(/원$/,'')+'~'+lrFmtMan(Math.max.apply(null,tv))):'';
-      out.push({t:'1~5종 정액 수술비', d:(rng?'수술 1회당 '+rng+' · ':'')+'수술 종류에 따라 정액 지급'});
+    var si=surgInfo(pItems, amtWon);
+    if(si&&si.tier){
+      out.push({t:'1~5종 정액 수술비', d:(lr&&lr.silson)?silsonWhenText(lr.silson)+' 시 비급여 자기부담 확대 대비 · '+si.range:si.range+' · 수술 종류에 따라 정액 지급'});
+    } else if(pItems.some(function(x){ return RE_TIER_SURG.test(x.nm); })){
+      out.push({t:'1~5종 정액 수술비', d:'수술 종류에 따라 정액 지급'});
     }
     if(has(/납입면제/)) out.push({t:'납입면제 확보', d:'암 · 뇌출혈 · 급성심근경색 진단 시 이후 보험료 면제'});
     return out.slice(0,4);
@@ -7699,7 +7710,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
       // 3-B. 보완 키워드 카드 (순서 없음 · 실제 편성된 보완 축만, FC가 자기 화법 순서로 리드)
       if(on('rationale')){
-        var kwc=comboKeywords(pItems, amtWon, bItems);
+        var kwc=comboKeywords(pItems, amtWon, bItems, lr);
         if(kwc.length){
           var kHtml=kwc.map(function(k){
             return '<div><p class="item kw">'+esc(k.t)+'</p><p class="cap">'+esc(k.d)+'</p></div>';
@@ -7861,11 +7872,25 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
     // 5. (선택, 기본 OFF) 제안 설계 전체 담보 상세 표
     if(on('prop_detail')){
-      prop.forEach(function(s){
+      /* v75: 실손 보유 + 정액 수술 편성 시 수술 · 입원 · 골절 장 1곳에 편성 이유 1줄 */
+      var surgSi=(lr&&lr.silson)?surgInfo(pItems, amtWon):null, surgKeyAt=-1;
+      if(surgSi){
+        var sCand=[]; prop.forEach(function(s,i){ if((s.kind==='mix'||s.kind==='detail')&&s.cat==='수술 · 입원 · 골절') sCand.push(i); });
+        var tierAt=sCand.filter(function(i){ return /1[-~]5종|종\s?수술/.test(prop[i].html); })[0];
+        var anyAt=sCand.filter(function(i){ return /수술/.test(String(prop[i].html).replace(/<p class="sub[\s\S]*?<\/h2>/,'')); })[0];
+        surgKeyAt=tierAt!=null?tierAt:(anyAt!=null?anyAt:(sCand.length?sCand[sCand.length-1]:-1));
+      }
+      prop.forEach(function(s,si0){
         if(s.kind==='mix'||s.kind==='detail'){ var c=Object.assign({},s); c.step='보완 설계';
           if(s.cat==='수술 · 입원 · 골절'&&lr&&lr.silson){ var sil=lr.silson, silT=sil.rejoinYear?'실손 '+sil.rejoinYear+'년 재가입 예정':'보유 실손(갱신형) 병행';
             c.html=c.html.replace('</p>',' · <b style="color:var(--orange-ink)">'+esc(silT)+'</b></p>');
-            c.notes=(c.notes||'')+' 보유 실손: '+sil.gen+' ('+sil.startDate+' 가입'+(sil.rejoinYear?', '+sil.rejoinYear+'년에 재가입하면 그때 약관으로 바뀝니다':', 재가입 주기가 없는 갱신형')+'). 실손은 실제 쓴 치료비를 돌려받고, 이 장의 정액 수술·입원비는 정해진 금액을 따로 받는 보장이라 함께 준비합니다.'; } if(c.html.indexOf('fineprint')<0) c.html+='<p class="fineprint r" style="--i:5">* 출처: '+esc(prodShort)+' 가입설계서 · 세부 지급 조건은 약관 확인.</p>'; out.push(c); }
+            c.notes=(c.notes||'')+' 보유 실손: '+sil.gen+' ('+sil.startDate+' 가입'+(sil.rejoinYear?', '+sil.rejoinYear+'년에 재가입하면 그때 약관으로 바뀝니다':', 재가입 주기가 없는 갱신형')+'). 실손은 실제 쓴 치료비를 돌려받고, 이 장의 정액 수술·입원비는 정해진 금액을 따로 받는 보장이라 함께 준비합니다.';
+            if(si0===surgKeyAt){
+              var kl='<div class="keyline r" style="--i:3">편성 이유: <b>'+esc(silsonWhenText(sil))+'</b> 시 비급여 수술 자기부담률이 높아지므로 <b>정액 수술비('+esc(surgSi.range)+')</b>를 별도로 준비합니다</div>';
+              var fpI=c.html.indexOf('<p class="fineprint');
+              c.html=fpI>=0?c.html.slice(0,fpI)+kl+c.html.slice(fpI).replace('style="--i:3"','style="--i:4"'):c.html+kl;
+              c.notes+=' 편성 이유: '+silsonWhenText(sil)+' 시 비급여 수술 자기부담률이 높아지므로 정액 수술비('+surgSi.range+')를 별도로 준비합니다.';
+            } } if(c.html.indexOf('fineprint')<0) c.html+='<p class="fineprint r" style="--i:5">* 출처: '+esc(prodShort)+' 가입설계서 · 세부 지급 조건은 약관 확인.</p>'; out.push(c); }
       });
     }
 
@@ -10152,7 +10177,7 @@ html.pm .wc-notice{display:none}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v74', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v75', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
