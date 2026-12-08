@@ -10340,6 +10340,15 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 .rt-lay{z-index:30!important}
 @media (max-width:600px){.pw-pop{padding:20px}.pw-pf{flex-wrap:wrap}}
 @media print{.pw-back,.pw-inst,.wc-tops,.wc-nbtn,.rt-lay,.rt-who,.rt-th{display:none!important}}
+.wc-emh{margin-left:3px;font-size:.88em;font-weight:400;color:var(--n500,#8A94A3)}
+.wc-edrow td{background:#F7F9FC;padding:10px 12px!important}
+.wc-edrow.del td{background:#FFF5F5}
+.wc-edrow .wc-row{margin:6px 0 0}
+.wc-edrow td{white-space:normal}
+.wc-edrow .wc-note,.wc-edrow .wc-row{max-width:560px}
+.wc-edrow .wc-row{flex-wrap:wrap}
+.wc-edrow .wc-in{flex:1 1 220px;min-width:0}
+.wc-gate label{display:block;margin:4px 0 6px;font-weight:700}
 </style>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
@@ -10348,7 +10357,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v78', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v79', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -10474,6 +10483,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   function sched(){ if(!C.cur||!C.user||C.status!=='active'||C.conflict) return; clearTimeout(C.t); C.t=setTimeout(save,DEBOUNCE); }
   function save(){
     if(!C.cur||!C.user||!C.sb||C.status!=='active'||C.conflict) return Promise.resolve();
+    if(needName()) return Promise.resolve();
     if(maintPaused()){ C.maintDirty=true; clearTimeout(C.t); badge('maint'); lsSet(MDIRTY_KEY,JSON.stringify({key:(C.cur.team?'t:':'')+C.cur.id,id:C.cur.id,title:C.cur.title,team:!!C.cur.team})); return Promise.resolve(); }
     if(C.cur.team&&RT.ro) return Promise.resolve();
     if(C.cur.team) return saveTeam();
@@ -10613,7 +10623,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
         '<p class="wc-nomsg">연결하지 못했어요. 인터넷을 확인해 주세요. 작업은 이 기기에 계속 저장돼요.</p>';
     });
   }
-  function close(){ clearInterval(C.adm.tick); C.tab='mine'; if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; C.busy=false; C.deferRender=false; C.afterLogin=''; }
+  function close(){ if(needName()&&C.modal) return; clearInterval(C.adm.tick); C.tab='mine'; if(C.modal&&C.modal.parentNode) C.modal.parentNode.removeChild(C.modal); C.modal=null; C.busy=false; C.deferRender=false; C.afterLogin=''; }
   function box(){ return C.modal&&C.modal.querySelector('.wc-m'); }
   function updateResetBtn(){
     if(!C.modal||C.view!=='reset'||C.busy) return;
@@ -10735,6 +10745,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     /* 로그인 완료: 클라우드 · 내 덱 */
     m.className='wc-m is-lib';
     if(C.status!=='active'){ m.innerHTML=blockHTML(); return; }
+    if(needName()){ m.className='wc-m is-auth'; m.innerHTML=nameGateHTML(); setTimeout(function(){ var i=C.modal&&C.modal.querySelector('#wcNm'); if(i) i.focus(); },30); return; }
     if(C.adminFor!==C.user.id){ C.adminFor=C.user.id; admWhoami(); }
     if(C.tab==='admin'&&!C.admin) C.tab='mine';
     var tabs='<nav class="wc-tabs" role="tablist">'+
@@ -10967,6 +10978,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       if(r.error||!r.data) return; /* 서버 준비 전이면 그대로 사용 */
       var d=r.data, hadName=!!C.name;
       C.name=d.display_name||''; C.profLoaded=true;
+      if(needName()&&d.status==='active'){ if(!C.modal) open(); else if(!C.busy&&!C.deferRender) render(); }
       if(C.name&&W.plannerDefault) W.plannerDefault(C.name);
       if(C.modal&&C.tab==='mine'&&hadName!==!!C.name&&!C.busy&&!C.deferRender) render();
       if(d.signout_at) return C.sb.auth.getSession().then(function(s){
@@ -11068,8 +11080,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       var curOn=C.cur&&C.cur.team&&C.cur.id===x.id, ed=editingOther(x);
       return '<div class="wc-card'+(curOn?' cur':'')+'">'+
         '<div class="wc-tt">'+esc(x.title||'제목 없는 덱')+(curOn?'<em>편집 중</em>':'')+'</div>'+
-        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(whoName(x.updated_by)):'')+'</div>'+
-        (ed?'<div class="wc-ed">'+esc(whoName(x.editing_by))+'님이 수정 중</div>':'')+
+        '<div class="wc-meta">'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+whoTag(x.updated_by):'')+'</div>'+
+        (ed?'<div class="wc-ed">'+whoTag(x.editing_by)+'님이 수정 중</div>':'')+
         '<div class="wc-acts"><button type="button" class="'+(curOn?'':'pri')+'" data-so="'+esc(x.id)+'">열기(공동 수정)</button>'+
           '<button type="button" data-sc="'+esc(x.id)+'">내 덱으로 복사</button></div></div>';
     }).join('')+'</div>';
@@ -11094,6 +11106,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       S.busy=false;
       var dj=r.data;
       if(dj&&dj.error==='bad_code') return sqMsg('초대코드가 맞지 않아요. (남은 기회 '+(dj.left!=null?dj.left:0)+'회)','err');
+      if(dj&&dj.error==='team_full') return sqMsg('팀 인원(10명)이 가득 찼어요.','err');
       if(dj&&dj.error==='locked') return sqMsg('초대코드를 여러 번 틀려서 '+(dj.until?hm(dj.until):'잠시 뒤')+'까지 잠겼어요.','err');
       if(dj&&dj.error) return sqMsg('입장하지 못했어요. 잠시 뒤 다시 시도해 주세요.','err');
       if(r.error||!dj) return sqMsg(/blocked/.test(rpcErr(r))?'이용이 제한된 계정이에요.':(/bad_code/.test(rpcErr(r))?'초대코드가 맞지 않아요. 다시 확인해 주세요.':'입장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'),'err');
@@ -11228,13 +11241,15 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       L.map(function(x){
         var self=C.user&&x.user_id===C.user.id, st=x.status||'active', u=esc(x.user_id), dis=self?' disabled':'';
         var last=[x.last_seen_at,x.last_sign_in_at].filter(Boolean).sort().pop();
+        var more='<button type="button" data-mrn="'+u+'">이름</button><button type="button" class="del" data-mdl="'+u+'"'+dis+'>삭제</button>';
         var acts=st==='pending'?'<button type="button" class="pri" data-mst="'+u+'|active"'+dis+'>승인</button><button type="button" class="del" data-mst="'+u+'|suspended"'+dis+'>이용 정지</button>'
           :st==='suspended'?'<button type="button" data-mst="'+u+'|active"'+dis+'>정지 해제</button>'
           :'<button type="button" class="del" data-mst="'+u+'|suspended"'+dis+'>이용 정지</button><button type="button" data-mso="'+u+'"'+dis+'>강제 로그아웃</button>';
+        acts+=more;
         var teams=(x.teams||[]).join(', ');
         return '<tr class="st-'+st+'"><td class="em" title="'+esc(x.email||'')+'">'+(x.display_name?'<b class="wc-dn">'+esc(x.display_name)+'</b>':'')+'<span class="wc-em">'+esc(x.email||'(이메일 없음)')+'</span>'+(self?'<span class="wc-self">나</span>':'')+'</td>'+
           '<td class="st">'+(ST_LAB[st]||st)+'</td><td>'+ymd(x.created_at)+'</td><td>'+(last?when(last):'-')+'</td>'+
-          '<td class="tm" title="'+esc(teams)+'">'+(teams?esc(teams):'-')+'</td><td class="n">'+(x.deck_count||0)+'</td><td class="ac">'+acts+'</td></tr>';
+          '<td class="tm" title="'+esc(teams)+'">'+(teams?esc(teams):'-')+'</td><td class="n">'+(x.deck_count||0)+'</td><td class="ac">'+acts+'</td></tr>'+memEditRow(x);
       }).join('')+'</tbody></table></div></section>';
   }
   function tlHTML(){
@@ -11249,7 +11264,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     var D=A.tdecks;
     if(D===null) return h+'<p class="wc-load">불러오는 중…</p></section>';
     if(!D.length) return h+'<p class="wc-empty">이 팀에는 아직 덱이 없어요.</p></section>';
-    return h+'<ul class="wc-list">'+D.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없는 덱')+'</b><span>'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+esc(whoName(x.updated_by)):'')+'</span></div>'+
+    return h+'<ul class="wc-list">'+D.map(function(x){ return '<li><div><b>'+esc(x.title||'제목 없는 덱')+'</b><span>'+(x.slide_count||0)+'장 · '+when(x.updated_at)+(x.updated_by?' · '+whoTag(x.updated_by):'')+'</span></div>'+
       '<button type="button" data-av="'+esc(x.id)+'">열어보기</button><button type="button" data-ac="'+esc(x.id)+'">내 덱으로 복사</button></li>'; }).join('')+'</ul></section>';
   }
   function admAppr(on){
@@ -11275,6 +11290,48 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       A.busy=false;
       if(j.ok){ var was=x.status; x.status=st; return admMsg(st==='suspended'?em+' 계정을 이용 정지했어요.':(was==='pending'?em+' 계정을 승인했어요.':em+' 계정의 정지를 풀었어요.'),'ok'); }
       if(j.error==='self') return admMsg('내 계정은 바꿀 수 없어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function memEditRow(x){
+    var E=C.adm.medit; if(!E||E.uid!==x.user_id) return '';
+    if(E.kind==='rename') return '<tr class="wc-edrow"><td colspan="7"><div class="wc-row"><label class="wc-vh" for="wcRn">새 이름</label>'+
+      '<input id="wcRn" class="wc-in" name="adm-rename" maxlength="20" value="'+esc(E.val)+'" aria-label="새 이름">'+
+      '<button type="button" class="pri" data-wc="mrn-go"'+(C.adm.busy?' disabled':'')+'>이름 저장</button><button type="button" data-wc="medit-x">취소</button></div>'+
+      '<p class="wc-note">'+esc(x.email||'')+' 회원의 이름을 바꿔요. 회원은 직접 이름을 바꿀 수 없어요.</p></td></tr>';
+    return '<tr class="wc-edrow del"><td colspan="7"><p class="wc-note"><b>계정을 완전히 지워요.</b> 내 덱과 팀 소속이 함께 지워지고 되돌릴 수 없어요. 팀 공용 덱은 남아요. 확인을 위해 이메일 <b>'+esc(x.email||'')+'</b>을 그대로 입력해 주세요.</p>'+
+      '<div class="wc-row"><label class="wc-vh" for="wcDm">대상 이메일</label><input id="wcDm" class="wc-in" name="adm-delmail" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(E.val)+'" aria-label="대상 이메일">'+
+      '<button type="button" class="del" data-wc="mdl-go"'+(C.adm.busy||String(E.val).trim().toLowerCase()!==String(x.email||'').toLowerCase()?' disabled':'')+'>영구 삭제</button><button type="button" data-wc="medit-x">취소</button></div></td></tr>';
+  }
+  function admMemEdit(kind,uid){
+    var x=(C.adm.mem||[]).filter(function(m){ return m.user_id===uid; })[0]; if(!x) return;
+    C.adm.medit={kind:kind,uid:uid,val:kind==='rename'?(x.display_name||''):''}; C.adm.msg=''; render();
+    setTimeout(function(){ var i=C.modal&&C.modal.querySelector(kind==='rename'?'#wcRn':'#wcDm'); if(i){ i.focus(); if(i.select) i.select(); } },30);
+  }
+  function admMemRename(){
+    var E=C.adm.medit; if(!E) return; var nm=cleanName(E.val);
+    if(!nameOk(nm)) return admMsg(nameBad(nm),'err');
+    C.adm.busy=true; admMsg('저장 중…','help');
+    adm('member_rename',{user_id:E.uid,display_name:nm}).then(function(j){
+      C.adm.busy=false;
+      if(j.ok){ (C.adm.mem||[]).forEach(function(m){ if(m.user_id===E.uid) m.display_name=j.display_name||nm; }); C.adm.medit=null; if(C.user&&E.uid===C.user.id){ C.name=j.display_name||nm; } return admMsg('이름을 「'+(j.display_name||nm)+'」으로 바꿨어요.','ok'); }
+      if(j.error==='reserved') return admMsg('사용할 수 없는 이름이에요.','err');
+      if(j.error==='bad_input') return admMsg('이름은 2~20자 한글·영문·공백만 입력할 수 있어요.','err');
+      if(admOld(j)) return admMsg('서버에 아직 이름 수정 기능이 없어요.','err');
+      admMsg(admErr(j),'err');
+    });
+  }
+  function admMemDelete(){
+    var E=C.adm.medit; if(!E) return;
+    var x=(C.adm.mem||[]).filter(function(m){ return m.user_id===E.uid; })[0]; if(!x) return;
+    if(String(E.val).trim().toLowerCase()!==String(x.email||'').toLowerCase()) return admMsg('이메일이 맞지 않아요. 그대로 입력해 주세요.','err');
+    if(C.user&&E.uid===C.user.id) return admMsg('내 계정은 지울 수 없어요.','err');
+    C.adm.busy=true; admMsg('삭제 중…','help');
+    adm('member_delete',{user_id:E.uid}).then(function(j){
+      C.adm.busy=false;
+      if(j.ok){ C.adm.mem=(C.adm.mem||[]).filter(function(m){ return m.user_id!==E.uid; }); C.adm.medit=null; return admMsg((x.email||'회원')+' 계정을 삭제했어요.','ok'); }
+      if(j.error==='forbidden') return admMsg('이 계정은 지울 수 없어요.','err');
+      if(admOld(j)) return admMsg('서버에 아직 계정 삭제 기능이 없어요.','err');
       admMsg(admErr(j),'err');
     });
   }
@@ -11315,6 +11372,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   function nameOk(s){ s=cleanName(s); return NAME_RE.test(s)&&!/^(관리자|운영자|admin|system)$/i.test(s.replace(/\s/g,'')); }
   function who(){ return (C.name?C.name+'|':'')+me(); }
   function whoName(s){ s=String(s||''); var i=s.indexOf('|'); return i>0?s.slice(0,i):nick(s); }
+  function whoTag(s){ var n=whoName(s), m=whoMail(s), p=m.split('@')[0].slice(0,4); return esc(n)+(p&&n!==nick(m)?'<span class="wc-emh" title="'+esc(m)+'">('+esc(p)+'…)</span>':''); }
   function whoMail(s){ s=String(s||''); var i=s.indexOf('|'); return i>=0?s.slice(i+1):s; }
   function nameHTML(){
     if(C.status!=='active'||!C.profLoaded||C.name) return '';
@@ -11322,15 +11380,27 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       '<div class="wc-row"><label class="wc-vh" for="wcNm">이름</label><input id="wcNm" class="wc-in" name="my-name" maxlength="20" placeholder="예: 홍길동" value="'+esc(C.nameDraft||'')+'">'+
       '<button type="submit" class="pri">저장</button></div><p class="wc-err" aria-live="polite">'+esc(C.nameMsg||'')+'</p></form>';
   }
+  function needName(){ return !!(C.user&&C.status==='active'&&C.profLoaded&&!C.name); }
+  function nameGateHTML(){
+    return '<header><h3 id="wcT">실명 등록</h3></header>'+
+      '<p class="wc-sub">한 번 등록한 이름은 바꿀 수 없어요. 본인 실명을 입력해 주세요.</p>'+
+      '<form class="wc-namef wc-gate" autocomplete="off">'+
+        '<label for="wcNm">이름 (실명)</label><input id="wcNm" class="wc-in" name="my-name" maxlength="20" autocomplete="name" value="'+esc(C.nameDraft||'')+'">'+
+        '<p class="wc-err'+(C.nameMsg?'':' help')+'" aria-live="polite">'+esc(C.nameMsg||'한글·영문 2~20자 · 팀 자료와 표지 작성자에 이 이름이 보여요')+'</p>'+
+        '<button type="submit" class="wc-go">이름 등록</button>'+
+      '</form>'+
+      '<p class="wc-alt">'+esc(me())+' · <button type="button" class="wc-link" data-wc="logout">로그아웃</button></p>';
+  }
   function nameBad(n){ return /^[가-힣a-zA-Z ]{2,20}$/.test(n)?'사용할 수 없는 이름이에요.':'이름은 2~20자 한글·영문·공백만 입력할 수 있어요.'; }
   function pwOk(p){ return p.length>=8&&/[A-Za-z]/.test(p)&&/[0-9]/.test(p); }
   function saveName(){
     var nm=cleanName(C.nameDraft);
     if(!nameOk(nm)){ C.nameMsg=nameBad(nm); return render(); }
+    if(needName()&&!confirm('「'+nm+'」으로 등록할까요? 한 번 등록한 이름은 직접 바꿀 수 없어요.')) return;
     C.nameMsg='저장 중…'; render();
     C.sb.rpc('my_profile_update',{p_name:nm}).then(function(r){
-      if(r.error){ var m=rpcErr(r); C.nameMsg=/reserved/.test(m)?'사용할 수 없는 이름이에요.':(/bad_input|bad_name/.test(m)?'이름은 2~20자 한글·영문·공백만 입력할 수 있어요.':(/blocked/.test(m)?'이용이 제한된 계정이에요.':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.')); return render(); }
-      C.name=(r.data&&r.data.display_name)||nm; C.nameMsg=''; C.nameDraft=''; W.plannerDefault&&W.plannerDefault(C.name); toast('이름을 저장했어요.',1600); render();
+      if(r.error){ var m=rpcErr(r); C.nameMsg=/name_locked/.test(m)?'이미 등록된 이름은 직접 바꿀 수 없어요. 수정이 필요하면 관리자에게 요청해 주세요.':/reserved/.test(m)?'사용할 수 없는 이름이에요.':(/bad_input|bad_name/.test(m)?'이름은 2~20자 한글·영문·공백만 입력할 수 있어요.':(/blocked/.test(m)?'이용이 제한된 계정이에요.':'저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.')); return render(); }
+      var gate=needName(); C.name=(r.data&&r.data.display_name)||nm; C.nameMsg=''; C.nameDraft=''; W.plannerDefault&&W.plannerDefault(C.name); toast('이름을 등록했어요.',1600); if(gate&&C.modal){ fetchList().then(render,render); } else render(); if(C.cur) sched();
     },function(){ C.nameMsg='연결하지 못했어요. 인터넷을 확인해 주세요.'; render(); });
   }
 
@@ -11375,7 +11445,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   }
   function rtTrack(){
     if(!RT.ch) return;
-    var f=W.rtFocus?W.rtFocus():null, st={at:RT.joinAt||0, ro:!!RT.ro, name:myName(), color:colorOf(C.user.id), slide:W.curId?W.curId():'', sid:f?f.sid:'', bi:f?f.bi:-1, typing:!!(W.editing&&W.editing())};
+    var f=W.rtFocus?W.rtFocus():null, st={at:RT.joinAt||0, ro:!!RT.ro, em:String(me()).split('@')[0].slice(0,4), name:myName(), color:colorOf(C.user.id), slide:W.curId?W.curId():'', sid:f?f.sid:'', bi:f?f.bi:-1, typing:!!(W.editing&&W.editing())};
     var k=JSON.stringify(st); if(k===RT.trackKey) return; RT.trackKey=k;
     try{ RT.ch.track(st); }catch(_){}
   }
@@ -11453,7 +11523,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     var ps=Object.keys(RT.peers).map(function(k){ return RT.peers[k]; }).filter(function(p){ return p.name; });
     if(!RT.who){ RT.who=document.createElement('div'); RT.who.className='rt-who'; RT.who.setAttribute('data-gen',''); RT.who.setAttribute('aria-live','polite'); }
     if(!RT.who.parentNode&&slot) slot.insertBefore(RT.who,slot.firstChild);
-    RT.who.innerHTML=ps.length?ps.slice(0,4).map(function(p){ return '<span class="rt-pp" title="'+esc(p.name)+(p.typing?' · 편집 중':' · 보는 중')+'"><i style="background:'+esc(p.color||colorOf(p.uid))+'"></i>'+esc(p.name)+'</span>'; }).join('')+(ps.length>4?'<span class="rt-pp">+'+(ps.length-4)+'</span>':''):'';
+    RT.who.innerHTML=ps.length?ps.slice(0,4).map(function(p){ return '<span class="rt-pp" title="'+esc(p.name)+(p.em?' ('+esc(p.em)+'…)':'')+(p.typing?' · 편집 중':' · 보는 중')+'"><i style="background:'+esc(p.color||colorOf(p.uid))+'"></i>'+esc(p.name)+'</span>'; }).join('')+(ps.length>4?'<span class="rt-pp">+'+(ps.length-4)+'</span>':''):'';
     RT.who.hidden=!ps.length;
   }
   var RT_MAX=6;
@@ -11561,6 +11631,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(e.target.name==='email'){ C.draftEmail=e.target.value; }
     if(e.target.name==='dname'){ C.draftName=e.target.value; }
     if(an==='my-name'){ C.nameDraft=e.target.value; return; }
+    if(an==='adm-rename'){ if(C.adm.medit) C.adm.medit.val=e.target.value; return; }
+    if(an==='adm-delmail'){ if(C.adm.medit){ C.adm.medit.val=e.target.value; var go=C.modal&&C.modal.querySelector('[data-wc="mdl-go"]'), x=(C.adm.mem||[]).filter(function(m){ return m.user_id===C.adm.medit.uid; })[0]; if(go&&x) go.disabled=e.target.value.trim().toLowerCase()!==String(x.email||'').toLowerCase(); } return; }
     if(C.msgKind==='err'){ setMsg('',''); }
   }
   function onChange(e){
@@ -11744,6 +11816,9 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       C.view='reset'; C.msgText=''; C.msgKind=''; render(); return;
     }
     if(a==='logout'){ doLogout(''); return; }
+    if(a==='medit-x'){ C.adm.medit=null; render(); return; }
+    if(a==='mrn-go') return admMemRename();
+    if(a==='mdl-go') return admMemDelete();
     if(a==='savecur') return saveCurrentNew();
     if(a==='newdeck'){ close(); if(W.hooks.openStart) W.hooks.openStart(); return; }
     var id;
@@ -11757,6 +11832,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if((id=t.getAttribute('data-sc'))) return sqCopyMine(id);
     if((id=t.getAttribute('data-mst'))) return admMemStatus(id);
     if((id=t.getAttribute('data-mso'))) return admMemSignout(id);
+    if((id=t.getAttribute('data-mrn'))) return admMemEdit('rename',id);
+    if((id=t.getAttribute('data-mdl'))) return admMemEdit('delete',id);
     if((id=t.getAttribute('data-av'))) return admPeek(id);
     if((id=t.getAttribute('data-ac'))) return admCopy(id);
   }
