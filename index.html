@@ -9327,10 +9327,10 @@ html.tool .docbar .wc-btn.on{color:var(--navy)}
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
    완성본 내보내기에는 이 스크립트와 스타일이 들어가지 않음. 미로그인 · 오프라인이면 아무것도 하지 않음 ══ */
 (function(){
-  var SB_URL='';        /* 예: https://xxxx.supabase.co */
-  var SB_ANON_KEY='';   /* Supabase 프로젝트의 anon public key */
+  var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';        /* 예: https://xxxx.supabase.co */
+  var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';   /* Supabase 프로젝트의 anon public key */
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v62', DEBOUNCE=2500, BIG=2*1024*1024;
+  var VERSION='v63', DEBOUNCE=2500, BIG=2*1024*1024;
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
   var C={sb:null, user:null, cur:null /* {id,title,updated} */, t:0, lock:false, again:false, err:false, retryT:0, bigWarned:'', list:[], q:'', modal:null, bar:null, sdkP:null};
