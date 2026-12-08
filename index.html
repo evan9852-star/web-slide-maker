@@ -1588,6 +1588,85 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 .ime-pv [contenteditable]:focus{box-shadow:0 0 0 3px var(--orange)}
 @media print{.ime-back{display:none!important}}
 </style>
+<style id="v70-import">
+/* v70 자료로 덱 만들기: 큰 창 · 큰 글자 · 상자 줄이기 (알약 없음) */
+.imp-m{width:min(1160px,95vw);max-height:92dvh;padding:28px 32px;font-size:14px}
+.imp-m h3{font-size:22px}
+.imp-m .subp{font-size:14px;line-height:1.55;margin-bottom:18px}
+.imp-m header{margin-bottom:10px}
+.imp-m header .x{font-size:14px!important;min-height:36px}
+.imp-std{border:0;padding:16px 18px;margin:0 0 20px}
+.imp-std-row .lbl,.imp-std-row [data-round],.imp-std-row .std-rv{font-size:14px}
+.imp-std-row [data-round]{padding:7px 14px;min-height:36px;border-radius:8px}
+.imp-std-row .std-rv input{width:17px;height:17px}
+.imp-m .smbtn,.imp-m .smbtn.big{font-size:14px;min-height:38px;padding:8px 16px}
+.imp-tabs{margin-bottom:18px}
+.imp-tabs button{font-size:14px;line-height:1.55;min-height:38px;padding:8px 16px}
+.imp-m textarea{font-size:14px}
+.imp-m .opt,.imp-smart-opts,.imp-smart-bar .det,.imp-smart-bar .mode-chips button{font-size:14px}
+.imp-smart-bar .mode-chips button{min-height:36px;padding:6px 12px}
+.imp-m .imp-guide{font-size:14px}
+.imp-drop b{font-size:16px} .imp-drop span{font-size:13.5px}
+.imp-m .imp-priv{font-size:13px;margin:8px 2px 16px}
+.std-tg{display:none}
+/* 파일이 있으면: 드롭존 1줄, 표준 AI 프롬프트 1줄 */
+.imp-m.has-files .imp-drop{flex-direction:row;gap:8px;padding:10px 16px;border-width:1px}
+.imp-m.has-files .imp-drop b{font-size:14px}
+.imp-m.has-files .imp-drop span{display:none}
+.imp-m.has-files .imp-std{padding:0;margin:0 0 12px;background:none}
+.imp-m.has-files .std-tg{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;color:var(--n700);background:var(--navy-tint);border:1px solid var(--n200);border-radius:8px;cursor:pointer;text-align:left}
+.imp-m.has-files .std-tg:hover{border-color:var(--n400)}
+.imp-m.has-files .imp-std .imp-flow,.imp-m.has-files .imp-std .imp-std-row{display:none}
+.imp-m.has-files.std-open .imp-std{padding:0 0 4px}
+.imp-m.has-files.std-open .imp-std .imp-flow{display:flex;margin-top:12px}
+.imp-m.has-files.std-open .imp-std .imp-std-row{display:flex;margin-top:10px}
+/* 파일별 구역: 상자 대신 가로 구분선 */
+.imp-m .rv{border:0;border-top:1px solid var(--n200);border-radius:0;padding:22px 0 0;margin:0 0 22px}
+.imp-m #impRv>.rv:first-of-type{border-top:0;padding-top:4px}
+.imp-m .rv-h b{font-size:15px}
+.imp-m .rv-h select,.imp-m .rv-x{font-size:13.5px;min-height:36px;padding:6px 12px}
+.imp-m .rv-meta{font-size:13px;line-height:1.55;margin:8px 0}
+.imp-m .rv-warn{font-size:13.5px;padding:10px 12px}
+.imp-m .rv-sheets button{font-size:13.5px;min-height:34px;padding:5px 12px}
+.imp-m .rv-load{font-size:14px}
+.imp-m .rv-tbl{max-height:300px}
+.imp-m .rv-tbl table{font-size:13.5px}
+.imp-m .rv-tbl td,.imp-m .rv-tbl thead th{padding:8px 12px;font-size:13.5px}
+.imp-m .rv-tbl thead th{font-size:13.5px}
+.imp-m .rv-multi{background:none;border:0;border-bottom:1px solid var(--n100);border-radius:0;padding:4px 0 16px;font-size:14px;gap:12px 20px;line-height:1.55}
+.imp-m .rv-multi input[type=text]{font-size:14px;min-height:38px;padding:6px 12px}
+.imp-m .rv-combo{background:none;border:0;border-radius:0;padding:4px 0 6px;margin-bottom:8px;font-size:14px;line-height:1.55}
+.imp-m input[type=checkbox]{width:17px;height:17px;accent-color:var(--navy);margin:0}
+/* 핵심 옵션: 알약 · ON 배지 없이 2열 체크박스 목록 */
+.imp-m .rv-lr-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin:14px 0 12px;padding:0;background:none;border:0;border-radius:0;align-items:start}
+.imp-m .rv-lr-pill,.imp-m .rv-lr-pill.on{position:relative;display:block;padding:0 0 0 28px;border:0;border-radius:0;background:none;font-size:14px;font-weight:700;line-height:1.55;color:var(--n900)}
+.imp-m .rv-lr-pill input{position:absolute;left:0;top:3px}
+.imp-m .rv-lr-pill .st{display:none}
+.imp-m .rv-lr-pill .subt{display:block;margin-top:2px;font-size:12.5px;font-weight:400;line-height:1.5;color:var(--n500)}
+/* 세부 장 선택 */
+.imp-m .rv-cd{margin:10px 0 4px}
+.imp-m .rv-cd>summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 0;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer;list-style:none}
+.imp-m .rv-cd>summary::-webkit-details-marker{display:none}
+.imp-m .rv-cd[open] .cd-ar{display:inline-block;transform:rotate(180deg)}
+.imp-m .rv-cd .rv-cards{gap:10px 16px;margin-top:6px;font-size:13.5px}
+.imp-m .rv-cards label{gap:6px}
+.imp-pv{padding:14px 0 0;background:none;border:0;border-top:1px solid var(--n200);border-radius:0;font-size:14px;line-height:1.55}
+.imp-pv-head{font-size:14px;line-height:1.55;margin-bottom:12px}
+.imp-pv-head button{font-size:13.5px;min-height:34px;padding:5px 12px;border-radius:6px}
+.imp-pv-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-height:320px}
+.imp-card{padding:12px 14px;gap:8px;border-radius:8px}
+.imp-card.dk{border:1px solid var(--navy)}
+.imp-card-top{font-size:13px}
+.imp-card-top input{width:17px;height:17px}
+.imp-card-top .bdg{font-size:12.5px;padding:2px 8px}
+.imp-m .rv-mv{font-size:14px;min-width:36px;min-height:34px}
+.imp-card .ctit{font-size:14px;padding:5px 8px;min-height:34px}
+.imp-card .csnip{font-size:13px;line-height:1.5}
+.imp-card .cwarn{font-size:12.5px}
+.imp-card .imp-big{font-size:13px;min-height:32px;padding:5px 10px}
+@media (max-width:860px){.imp-m .rv-lr-opts{grid-template-columns:1fr}}
+@media (max-width:640px){.imp-m{padding:18px 16px;width:96vw}.imp-m h3{font-size:19px}.imp-pv-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -8853,7 +8932,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     impEl.innerHTML='<div class="imp-m" role="dialog" aria-label="자료로 덱 만들기">'+
       '<header><h3>자료로 슬라이드 덱 자동 만들기</h3><button type="button" class="x" data-ix style="font:inherit;font-size:13px;font-weight:700;border:1px solid var(--n200);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer">닫기 (Esc)</button></header>'+
       '<p class="subp">PDF·엑셀·워드·PPT·이미지를 끌어넣거나, 카톡 시황·AI 답변·엑셀 표·메모 전체를 복사해 붙여넣으면 슬라이드로 자동 구성합니다.</p>'+
-      '<div class="imp-std"><ol class="imp-flow"><li>① 프롬프트 복사</li><li>② AI(ChatGPT · Claude · Gemini)에 자료와 함께 붙여넣기</li><li>③ 나온 결과 전체 복사 후 아래 칸에 붙여넣기</li></ol>'+
+      '<div class="imp-std"><button type="button" class="std-tg" data-stg aria-label="표준 AI 프롬프트 펼치기">표준 AI 프롬프트 복사 <span aria-hidden="true">▾</span></button><ol class="imp-flow"><li>① 프롬프트 복사</li><li>② AI(ChatGPT · Claude · Gemini)에 자료와 함께 붙여넣기</li><li>③ 나온 결과 전체 복사 후 아래 칸에 붙여넣기</li></ol>'+
         '<div class="imp-std-row"><span class="lbl">회차 (선택)</span>'+['','1','2','3','4'].map(function(n){ return '<button type="button" data-round="'+n+'"'+(n===stdRound?' class="on"':'')+'>'+(n?n+'차':'없음')+'</button>'; }).join('')+
         '<label class="std-rv"><input type="checkbox" id="impStdRv"'+(stdReview?' checked':'')+'> 상담 방향 먼저 검토 후 슬라이드 생성</label>'+
         '<span class="sp"></span><button type="button" class="smbtn big std-go" data-ia="copy-std">표준 AI 프롬프트 복사</button></div></div>'+
@@ -9036,10 +9115,14 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     }
     function cardsHTML(set,state,attr){
       if(!set||!set.length) return '';
-      return '<div class="rv-cards"><span class="rv-k">만들 장</span>'+set.map(function(c){ return '<label><input type="checkbox" '+attr+'="'+c[0]+'"'+(state[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>'; }).join('')+'</div>';
+      var cOn=set.filter(function(c){ return state[c[0]]!==false; }).length, cOpen=impEl&&impEl.getAttribute('data-cdopen')==='1';
+      return '<details class="rv-cd"'+(cOpen?' open':'')+'><summary>세부 장 선택 · '+cOn+'/'+set.length+'장 <span class="cd-ar" aria-hidden="true">▾</span></summary><div class="rv-cards">'+set.map(function(c){ return '<label><input type="checkbox" '+attr+'="'+c[0]+'"'+(state[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>'; }).join('')+'</div></details>';
     }
     function renderReview(){
       var box=impEl&&impEl.querySelector('#impRv'); if(!box) return;
+      var hf=RV.srcs.length>0, dpb=impEl.querySelector('#impDrop b');
+      impEl.querySelector('.imp-m').classList.toggle('has-files',hf);
+      if(dpb) dpb.textContent=hf?'+ 파일 추가하기':'파일을 여기에 끌어다 놓거나 눌러서 선택하십시오';
       var keepScroll={}; [].forEach.call(box.querySelectorAll('.rv-tbl'),function(t){ keepScroll[t.getAttribute('data-si')]=t.scrollTop; });
       var h='';
       if(RV.busy) h+='<p class="rv-load">파일을 읽는 중입니다 ('+RV.busy+'개 남음)...</p>';
@@ -9328,6 +9411,8 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
         toast(mode==='replace'?('새 덱 '+list.length+'장으로 교체했습니다. ⌘/Ctrl+Z로 되돌릴 수 있습니다.'):(list.length+'장을 현재 슬라이드 뒤에 추가했습니다. ⌘/Ctrl+Z로 되돌릴 수 있습니다.'),3000);
       }catch(err){ fileErr(err,'슬라이드를 생성하지 못했습니다'); } }
     });
+    impEl.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-stg]'); if(t) impEl.querySelector('.imp-m').classList.toggle('std-open'); });
+    impEl.addEventListener('toggle',function(e){ var t=e.target; if(t&&t.classList&&t.classList.contains('rv-cd')) impEl.setAttribute('data-cdopen',t.open?'1':'0'); },true);
     impEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeImport(); });
     paintTab();
   }
@@ -9890,7 +9975,7 @@ html.tool .wc-dot{width:6px;height:6px;border-radius:50%;background:currentColor
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v69', DEBOUNCE=2500, BIG=2*1024*1024;
+  var VERSION='v70', DEBOUNCE=2500, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
