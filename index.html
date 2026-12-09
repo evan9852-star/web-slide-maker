@@ -1099,7 +1099,14 @@ html:not(.edit) .sil-bar:hover,html:not(.edit) .sil-bar:focus-within{opacity:1}
 .mc-hd span:last-child{text-align:right}
 .mc-list{max-height:46vh;overflow:auto}
 .mc-row{padding:7px 0;border-bottom:1px solid var(--n100,#EEF1F4)}
-.mc-row.off .mc-nm,.mc-row.off .mc-pr{color:var(--n400);text-decoration:line-through}
+.mc-row.off .mc-nm,.mc-row.off .mc-pr,.mc-row.off .mc-amt{opacity:.45}
+.mc-row.off .mc-nm,.mc-row.off .mc-pr{text-decoration:line-through}
+.mc-list{overflow-anchor:none}
+.ftbl.mc-tbl td{word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;padding-top:12px;padding-bottom:12px}
+.ftbl.mc-tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ftbl.mc-tbl td small{display:block;font-size:.72em;font-weight:500;color:var(--n500);margin-top:2px}
+.ftbl.mc-tbl td:first-child small{display:inline;margin:0 0 0 6px}
+.ftbl.mc-tbl tr.mc-chg td.num b{color:var(--navy)}
 .mc-row.chg .mc-pr{color:var(--orange-ink)}
 .mc-on{display:flex;justify-content:center}
 .mc-on input{width:18px;height:18px;accent-color:var(--navy);cursor:pointer}
@@ -9823,42 +9830,79 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
     var fb=function(){ var ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('data-gen',''); ta.style.cssText='position:fixed;left:-9999px;top:0'; body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(_){ toast('복사하지 못했어요.',2400); } ta.remove(); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,fb); else fb();
   }
-  function mcSlideItem(M){
-    var C=mcChanges(M), T=mcTot(M), rows=[];
-    C.off.forEach(function(x){ rows.push('<tr><td>제외</td><td>'+esc(x.nm)+'</td><td class="num">'+(x.amt0>0?mcAmtTxt(x.amt0):'-')+'</td><td class="num">-</td></tr>'); });
-    C.adj.forEach(function(x){ rows.push('<tr><td>금액 조정</td><td>'+esc(x.nm)+'</td><td class="num">'+mcAmtTxt(x.amt0)+'</td><td class="num"><b>'+mcAmtTxt(x.amt)+'</b></td></tr>'); });
-    var more=rows.length>7?rows.length-6:0; if(more){ rows=rows.slice(0,6); rows.push('<tr><td colspan="4">외 '+more+'건은 발표자 노트에 있습니다</td></tr>'); }
-    return {label:'조정 설계안', step:'보완 설계', notes:mcCopyText(M),
-      html:'<p class="sub r" style="--i:0">조정 설계안 · 가상 설계'+(M.prod?' · '+esc(M.prod):'')+'</p>'+
-        '<h2 class="r" style="--i:1">조정한 설계는 월 <span class="hl">약 '+mcMan(T.now)+'</span>입니다</h2>'+
-        '<div class="rail c3 r" style="--i:2"><div><p class="stat">'+C.off.length+'<span class="u">개</span></p><p class="cap"><b>제외 특약</b>필요도가 낮은 특약을 뺐습니다</p></div>'+
-          '<div><p class="stat">'+C.adj.length+'<span class="u">개</span></p><p class="cap"><b>가입금액 조정</b>보장 크기를 맞췄습니다</p></div>'+
-          '<div><p class="stat accent">'+(Math.round(T.now/1000)/10).toFixed(1)+'<span class="u">만 원</span></p><p class="cap"><b>추정 월 보험료</b>원본 '+mcMan(T.orig)+'</p></div></div>'+
-        (rows.length?'<table class="ftbl t-zebra r" style="--i:3"><thead><tr><th>구분</th><th>특약</th><th class="num">원래 금액</th><th class="num">조정 금액</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'')+
-        '<p class="fineprint r" style="--i:4">* 비례 추정치이며 연계 조건·최종 보험료는 전산 재산출로 확정됩니다.</p>'};
+  /* v96: 보완 설계 내역 장 (ON 특약만, 1장 최대 7행, 넘치면 마지막 행 다음 장으로) */
+  var MC_PER=7;
+  function mcSplit(list,sizes){ var out=[], i=0, k=0; while(i<list.length){ var n=Math.max(1,sizes[k]||MC_PER); out.push(list.slice(i,i+n)); i+=n; k++; } return out.length?out:[[]]; }
+  function mcPageItems(M,sizes){
+    var on=M.items.filter(function(x){ return x.on; }), C=mcChanges(M), T=mcTot(M), pages=mcSplit(on,sizes), n=pages.length;
+    return pages.map(function(pg,pi){
+      var tag=n>1?' ('+(pi+1)+'/'+n+')':'', last=pi===n-1;
+      var trs=pg.map(function(x){
+        var chg=x.amt!==x.amt0;
+        return '<tr'+(chg?' class="mc-chg"':'')+'><td>'+esc(x.nm)+(x.base?' <small>기본계약</small>':'')+'</td>'+
+          '<td class="num">'+(x.amt0>0?(chg?'<b>'+mcAmtTxt(x.amt)+'</b><small>기존 '+mcAmtTxt(x.amt0)+'</small>':mcAmtTxt(x.amt)):'-')+'</td>'+
+          '<td class="num">'+comma(Math.round(mcPrem(x)/10)*10)+'원</td></tr>';
+      }).join('');
+      var sum=last?('<div class="keyline r" style="--i:3">추정 월 보험료 <b>약 '+mcMan(T.now)+'</b> · 원본 '+mcMan(T.orig)+(C.off.length?' · 제외 '+C.off.length+'개':'')+(C.adj.length?' · 금액 조정 '+C.adj.length+'개':'')+'</div>'+
+        '<p class="fineprint r" style="--i:4">* 출처: '+(M.prod?esc(M.prod)+' ':'')+'가입설계서 기준 · 비례 추정치이며 연계 조건·최종 보험료는 전산 재산출로 확정됩니다.</p>'):
+        '<p class="fineprint r" style="--i:3">* 출처: '+(M.prod?esc(M.prod)+' ':'')+'가입설계서 기준 가상 설계 · 다음 장에 이어집니다.</p>';
+      return {label:'보완 설계 내역'+tag, step:'보완 설계', notes:last?mcCopyText(M):'포함한 특약 '+on.length+'개 중 '+(pi*MC_PER+1)+'번째부터입니다.',
+        html:'<p class="sub r" style="--i:0">보완 설계 내역 · 가상 설계'+(M.prod?' · '+esc(M.prod):'')+'</p>'+
+          '<h2 class="r" style="--i:1">조정한 보완 설계 내역입니다'+tag+'</h2>'+
+          '<table class="ftbl t-zebra mc-tbl r" style="--i:2"><thead><tr><th>특약</th><th class="num">가입금액</th><th class="num">추정 월 보험료</th></tr></thead><tbody>'+trs+'</tbody></table>'+sum};
+    });
+  }
+  function mcRemoveOld(M){
+    var at=-1;
+    for(var k=CFG.slides.length-1;k>=0;k--){ var e=CFG.slides[k];
+      if(e.src==='mcare'||e.id===M.ids.mc_adj){ var sec=document.getElementById(e.id); if(sec) sec.remove(); CFG.slides.splice(k,1); at=k; } }
+    [].forEach.call(deck.querySelectorAll('section.slide[data-src="mcare"]'),function(s){ s.remove(); });
+    delete M.ids.mc_adj; return at;
+  }
+  function mcInsert(M,items,at){
+    var base=Date.now().toString(36), ids=[];
+    items.forEach(function(it,i){
+      var id='g'+base+'_mc'+i, sec=document.createElement('section'); sec.className='slide'; sec.id=id; sec.setAttribute('data-label',it.label); sec.setAttribute('data-src','mcare');
+      sec.innerHTML=it.html; deck.appendChild(sec); wrap(sec); sec.classList.add('in');
+      CFG.slides.splice(at+i,0,{id:id,on:true,custom:true,src:'mcare',step:it.step,notes:it.notes}); ids.push(id);
+    });
+    return ids;
   }
   function mcApply(){
     var M=CFG.mcare; if(!M||!M.items.length) return;
     var C=mcChanges(M); if(!C.off.length&&!C.adj.length){ toast('바꾼 특약이 없어요. 특약을 빼거나 가입금액을 조정한 뒤 반영하세요.',2600); return; }
+    if(!M.items.some(function(x){ return x.on; })){ toast('포함한 특약이 없어요.',2200); return; }
     if(!edit) toggleEdit(true,true);
     commit();
-    var it=mcSlideItem(M), sec=M.ids.mc_adj?document.getElementById(M.ids.mc_adj):null, ent=null;
-    if(sec) CFG.slides.forEach(function(e){ if(e.id===sec.id) ent=e; });
-    if(sec&&ent){
-      var st=sec.querySelector(':scope>.stage'); if(st){ [].forEach.call(st.querySelectorAll('[data-gen-slide]'),function(n){ n.remove(); }); st.innerHTML=it.html; } else sec.innerHTML=it.html;
-      ent.notes=it.notes; ent.on=true;
-    } else {
-      var after=M.ids.prop_kpi||M.ids.rationale||'', at=-1;
-      CFG.slides.forEach(function(e,k){ if(e.id===after) at=k+1; });
-      if(at<0){ var cs=curSlide&&curSlide(); var cid=cs&&cs.id; CFG.slides.forEach(function(e,k){ if(e.id===cid) at=k+1; }); }
-      if(at<0) at=CFG.slides.length;
-      var id='g'+Date.now().toString(36)+'_mc'; sec=document.createElement('section'); sec.className='slide'; sec.id=id; sec.setAttribute('data-label',it.label); sec.innerHTML=it.html; deck.appendChild(sec); wrap(sec);
-      CFG.slides.splice(at,0,{id:id,on:true,custom:true,step:it.step,notes:it.notes}); M.ids.mc_adj=id;
+    var at=mcRemoveOld(M);
+    if(at<0){ var after=M.ids.prop_kpi||M.ids.rationale||''; CFG.slides.forEach(function(e,k){ if(e.id===after) at=k+1; }); }
+    if(at<0){ var cs=curSlide&&curSlide(), cid=cs&&cs.id; CFG.slides.forEach(function(e,k){ if(e.id===cid) at=k+1; }); }
+    if(at<0||at>CFG.slides.length) at=CFG.slides.length;
+    var onN=M.items.filter(function(x){ return x.on; }).length, sizes=[], left=onN;
+    while(left>0){ sizes.push(Math.min(MC_PER,left)); left-=MC_PER; }
+    var ids=mcInsert(M,mcPageItems(M,sizes),at); refresh();
+    /* 넘침 가드: 넘친 장의 마지막 행을 다음 장으로 넘겨 다시 그림 */
+    for(var guard=0;guard<30;guard++){
+      var bad=-1;
+      ids.forEach(function(id,i){ if(bad>=0) return; var st=document.querySelector('#'+id+'>.stage'); if(st&&st.offsetParent&&sizes[i]>1&&isOver(st)) bad=i; });
+      if(bad<0) break;
+      sizes[bad]--; if(bad===sizes.length-1) sizes.push(1); else sizes[bad+1]++;
+      mcRemoveOld(M); ids=mcInsert(M,mcPageItems(M,sizes),at); refresh();
     }
-    sec.classList.add('in');
-    refresh(); commit(); closeCalc();
-    var s2=document.getElementById(M.ids.mc_adj); if(s2) s2.scrollIntoView();
-    toast('조정 설계안 장에 반영했어요.',2400);
+    M.ids.mc_adj=ids[0];
+    commit(); closeCalc();
+    var s2=document.getElementById(ids[0]); if(s2) s2.scrollIntoView();
+    toast('보완 설계 내역 '+ids.length+'장에 반영했어요.',2400);
+  }
+  /* 창 안에서 한 줄만 고침 (목록을 다시 그리지 않아 스크롤 유지) */
+  function mcRowSync(box,i){
+    var M=CFG.mcare, x=M&&M.items[i], r=box.querySelector('[data-mci="'+i+'"]'); if(!x||!r) return;
+    var lock=x.base&&!M.unl, canAmt=x.amt0>0&&x.on&&!lock;
+    r.classList.toggle('off',!x.on); r.classList.toggle('chg',x.on&&x.amt!==x.amt0);
+    var cb=r.querySelector('[data-mcon]'); if(cb){ cb.checked=x.on; cb.disabled=lock; }
+    [].forEach.call(r.querySelectorAll('[data-mcstep],[data-mcamt]'),function(n){ n.disabled=!canAmt; });
+    var inp=r.querySelector('[data-mcamt]'); if(inp&&document.activeElement!==inp) inp.value=x.amt;
+    mcSync(box);
   }
 
   /* ══ 상담 즉석 검산기 4종 (적립·복리 / 연금·절세 공제 / 세제적격 vs 비적격 / 보험료 차액) ══ */
@@ -10013,18 +10057,18 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       var t=e.target;
       if(t.hasAttribute('data-tv')&&t.getAttribute('data-tv')==='bracket'){ T.bracket=t.value; renderCalc(); }
       else if(t.hasAttribute('data-qv')&&t.getAttribute('data-qv')==='bracket'){ Q.bracket=t.value; renderCalc(); }
-      else if(t.hasAttribute('data-mcon')&&CFG.mcare){ var mo=CFG.mcare.items[+t.getAttribute('data-mcon')]; if(mo){ mo.on=t.checked; mcDirty=true; renderCalc(); } }
-      else if(t.hasAttribute('data-mcunl')&&CFG.mcare){ CFG.mcare.unl=t.checked; renderCalc(); }
-      else if(t.hasAttribute('data-mcamt')){ renderCalc(); }
+      else if(t.hasAttribute('data-mcon')&&CFG.mcare){ var mi=+t.getAttribute('data-mcon'), mo=CFG.mcare.items[mi]; if(mo){ mo.on=t.checked; mcDirty=true; mcRowSync(calcEl,mi); } }
+      else if(t.hasAttribute('data-mcunl')&&CFG.mcare){ CFG.mcare.unl=t.checked; CFG.mcare.items.forEach(function(_,k){ mcRowSync(calcEl,k); }); }
+      else if(t.hasAttribute('data-mcamt')&&CFG.mcare){ var ai=+t.getAttribute('data-mcamt'), ax=CFG.mcare.items[ai]; if(ax&&!(Math.round(+t.value)>0)) t.value=ax.amt; mcRowSync(calcEl,ai); }
     });
     calcEl.addEventListener('click',function(e){
       if(e.target===calcEl||e.target.hasAttribute('data-cx')) return closeCalc();
       var tb=e.target.closest('[data-ct]'); if(tb){ tab=tb.getAttribute('data-ct'); return renderCalc(); }
       var ms=e.target.closest('[data-mcstep]');
-      if(ms&&CFG.mcare){ var pr=ms.getAttribute('data-mcstep').split(':'), sx=CFG.mcare.items[+pr[0]]; if(sx){ var dn=pr[1]==='-', st0=mcStep(sx.amt,dn); sx.amt=dn?Math.max(st0,sx.amt-st0):sx.amt+st0; if(dn&&sx.amt%st0) sx.amt=Math.max(st0,Math.floor(sx.amt/st0)*st0); mcDirty=true; renderCalc(); } return; }
+      if(ms&&CFG.mcare){ var pr=ms.getAttribute('data-mcstep').split(':'), sx=CFG.mcare.items[+pr[0]]; if(sx){ var dn=pr[1]==='-', st0=mcStep(sx.amt,dn); sx.amt=dn?Math.max(st0,sx.amt-st0):sx.amt+st0; if(dn&&sx.amt%st0) sx.amt=Math.max(st0,Math.floor(sx.amt/st0)*st0); mcDirty=true; mcRowSync(calcEl,+pr[0]); } e.preventDefault(); return; }
       var ma=e.target.closest('[data-mcact]');
       if(ma&&CFG.mcare){ var act=ma.getAttribute('data-mcact');
-        if(act==='reset'){ CFG.mcare.items.forEach(function(x){ x.on=true; x.amt=x.amt0; }); CFG.mcare.unl=false; mcDirty=true; renderCalc(); toast('원본 설계로 되돌렸어요.',2000); }
+        if(act==='reset'){ CFG.mcare.items.forEach(function(x){ x.on=true; x.amt=x.amt0; }); CFG.mcare.unl=false; mcDirty=true; var ul=calcEl.querySelector('[data-mcunl]'); if(ul) ul.checked=false; CFG.mcare.items.forEach(function(_,k){ mcRowSync(calcEl,k); }); toast('원본 설계로 되돌렸어요.',2000); }
         else if(act==='copy') mcClip(mcCopyText(CFG.mcare),'변경 내역을 복사했어요.');
         else if(act==='apply'){ mcDirty=false; mcApply(); }
         return; }
@@ -10067,6 +10111,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       }
     });
     calcEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeCalc(); });
+    calcEl.addEventListener('mousedown',function(e){ if(e.target.closest&&e.target.closest('[data-mcstep]')) e.preventDefault(); });
     renderCalc();
   }
   var mcDirty=false;
@@ -10895,7 +10940,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v95', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v96', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
