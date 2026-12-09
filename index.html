@@ -11055,7 +11055,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v105', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v107', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -13618,9 +13618,35 @@ html.pm .pet-strike{display:none!important}
 .mg-ex{font-size:12.5px;font-variant-numeric:tabular-nums}
 .mg-stage{border-radius:12px;border:0}
 .mg-help{margin:8px 0 0;font-size:12px;color:var(--pt2);text-align:center}
-.mg-ctrl-btn{height:40px;border-radius:8px;border-color:#D5DAE1;font-size:13.5px}
+.mg-ctrl-btn{height:40px;border-radius:8px;border-color:#D5DAE1;font-size:13.5px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 .mg-ctrl-btn small{font-size:11px;font-weight:600;opacity:.7;margin-left:4px}
 .mg-ctrl-btn.pri{background:var(--po);border-color:var(--po)}
+/* v107: 모바일 · 아이패드 미니게임 대형 화면 · 터치 최적화 */
+.pet-shop.ps-play .ps-tabs,.pet-shop.ps-play .adm-bar{display:none}
+.pet-shop.ps-play .mg-wrap{margin:6px 0 0;width:100%}
+.pet-shop.ps-play .mg-stage{max-width:min(100%,540px)}
+.pet-shop.ps-play .mg-stage canvas{max-width:min(100%,540px);max-height:64dvh;width:auto!important;height:auto!important;margin:0 auto}
+.pet-shop.ps-play .mg-hud,.pet-shop.ps-play .mg-ctrls{max-width:540px}
+@media (max-width:1080px){
+  .pet-shop.ps-wide{width:min(94vw,820px);max-height:92dvh}
+  .pet-shop.ps-wide.ps-play{width:min(96vw,740px);max-height:94dvh;padding:12px 16px 16px}
+  .pet-shop.ps-play .mg-stage{max-width:min(100%,580px)}
+  .pet-shop.ps-play .mg-stage canvas{max-width:min(100%,580px);max-height:62dvh}
+  .pet-shop.ps-play .mg-hud,.pet-shop.ps-play .mg-ctrls{max-width:580px}
+  .mg-ctrl-btn{height:50px;font-size:15px}
+  .mg-dpad{grid-template-columns:repeat(3,68px);gap:8px;margin-top:10px}
+  .mg-dpad button{height:50px;font-size:17px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+}
+@media (max-width:640px){
+  .pet-shop-back{align-items:stretch;padding:0}
+  .pet-shop,.pet-shop.ps-wide,.pet-shop.ps-wide.ps-ranch,.pet-shop.ps-wide.ps-play{width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh;border-radius:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;margin:0!important;position:static!important}
+  .pet-shop.ps-play .mg-stage{max-width:100%;border-radius:10px}
+  .pet-shop.ps-play .mg-stage canvas{max-width:100%;max-height:58dvh}
+  .pet-shop.ps-play .mg-hud,.pet-shop.ps-play .mg-ctrls{max-width:100%}
+  .mg-ctrl-btn{height:54px;font-size:15.5px;border-radius:10px}
+  .mg-dpad{grid-template-columns:repeat(3,72px);gap:8px}
+  .mg-dpad button{height:52px;border-radius:10px}
+}
 .mg-dpad button{display:flex;align-items:center;justify-content:center;border-radius:8px;border-color:#D5DAE1;color:var(--ptx)}
 .mg-ov{background:rgba(14,42,71,.82)}
 .mg-ov h4{font-size:18px;font-weight:700}
@@ -13693,9 +13719,10 @@ html.pm .pet-strike{display:none!important}
 .rk-hero .ps-btn.buy{flex:none}
 .rk-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:0 0 16px}
 .rk-pod{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}
-.rk-pod .rk-av{width:44px;height:48px}
-.rk-pod.p1 .rk-av{width:56px;height:60px}
-.rk-pod .rk-av svg{width:100%;height:100%}
+.rk-pod .rk-av{width:44px;height:48px;overflow:visible}
+.rk-pod.p1 .rk-av{width:56px;height:60px;overflow:visible}
+.rk-pod .rk-av svg{width:100%;height:100%;overflow:visible}
+.rk-av.is-crown svg{filter:drop-shadow(0 2px 6px rgba(245,197,66,.35))}
 .rk-pn{font-size:13px;font-weight:700;color:#111827;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-pod.p1 .rk-pn{font-size:14px}
 .rk-pn em,.rk-nm em{font-style:normal;font-size:11px;font-weight:700;color:#0E2A47;margin-left:4px}
@@ -13713,8 +13740,8 @@ html.pm .pet-strike{display:none!important}
 .rk-list li{display:grid;grid-template-columns:32px 32px minmax(0,140px) minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #E5E8EE;font-size:13px}
 .rk-list li.me{background:#F1F4F8}
 .rk-list .rk-n{font-weight:700;color:#5B6472;text-align:center}
-.rk-list .rk-av{width:28px;height:30px}
-.rk-list .rk-av svg{width:100%;height:100%}
+.rk-list .rk-av{width:28px;height:30px;overflow:visible}
+.rk-list .rk-av svg{width:100%;height:100%;overflow:visible}
 .rk-nm{font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-track{height:6px;border-radius:4px;background:#EEF2F6;overflow:hidden}
 .rk-track i{display:block;height:100%;border-radius:4px;background:#0E2A47;opacity:.55}
@@ -16473,10 +16500,10 @@ html.pm .pet-strike{display:none!important}
   ];
   var STG_NM={egg:'알',crack:'금 간 알',ready:'깨어날 준비'};
   function rkModeDef(id){ for(var i=0;i<RK_MODES.length;i++) if(RK_MODES[i].id===id) return RK_MODES[i]; return RK_MODES[0]; }
-  /* v102: 합산·주간 순위는 게임별 배수로 환산 — 점수가 크게 쌓이는 게임은 배수를 작게 (서버 leaderboard_minigame total·leaderboard_week와 같은 값) */
-  var MG_W={pingpong:1.3,blockblast:1,crossy:13,stairs:8};
+  /* v107: 합산·주간 순위 배수 — 핑퐁 벽돌깨기(pingpong)는 임시 제외(추후 새 게임으로 교체 예정) */
+  var MG_W={blockblast:1,crossy:13,stairs:8};
   function mgPts(o){ var t=0; Object.keys(MG_W).forEach(function(k){ t+=(+(o&&o[k])||0)*MG_W[k]; }); return Math.round(t); }
-  function mgWTxt(){ return '핑퐁 ×1.3 · 블록 ×1 · 길 건너기 ×13 · 계단 ×8'; }
+  function mgWTxt(){ return '블록 블라스트 ×1 · 길 건너기 ×13 · 계단 ×8 (핑퐁 벽돌깨기 제외)'; }
   function myGameTotal(){ return mgPts(S.games); }
   function rankLoad(force){
     var n=NET(), u=n&&n.user?n.user():'', m=RK.mode||'xp';
@@ -16499,8 +16526,8 @@ html.pm .pet-strike{display:none!important}
   function weekKey(t){ var d=new Date((t||Date.now())+9*3600e3); d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)); return d.toISOString().slice(0,10); }
   function weekLeft(){ var k=weekKey(), end=Date.parse(k+'T00:00:00+09:00')+7*864e5; return Math.max(0,end-Date.now()); }
   function weekLeftTxt(){ var ms=weekLeft(), d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), mi=Math.floor(ms%36e5/6e4); return d?d+'일 '+h+'시간':h?h+'시간 '+mi+'분':Math.max(1,mi)+'분'; }
-  function gwNorm(g){ var b={wk:weekKey(),s:{}}; if(!obj(g)||g.wk!==b.wk||!obj(g.s)) return b; ['pingpong','blockblast','crossy','stairs'].forEach(function(k){ var v=Math.floor(+g.s[k]||0); if(v>0&&v<100000000) b.s[k]=v; }); return b; }
-  function gwBump(gid,score){ S.gw=gwNorm(S.gw); if(score>(S.gw.s[gid]||0)) S.gw.s[gid]=score; }
+  function gwNorm(g){ var b={wk:weekKey(),s:{}}; if(!obj(g)||g.wk!==b.wk||!obj(g.s)) return b; Object.keys(MG_W).forEach(function(k){ var v=Math.floor(+g.s[k]||0); if(v>0&&v<100000000) b.s[k]=v; }); return b; }
+  function gwBump(gid,score){ S.gw=gwNorm(S.gw); if(!MG_W[gid]) return; if(score>(S.gw.s[gid]||0)) S.gw.s[gid]=score; }
   function myWeekTotal(){ S.gw=gwNorm(S.gw); return mgPts(S.gw.s); }
   function rkRewTxt(i){ var r=RK_WEEK_REW[i]; if(!r) return ''; var eg=r.egg?' ('+eggKind(r.egg).nm+')':''; return r.c.toLocaleString('ko-KR')+'코인'+(r.g?' + '+GRADES[r.g].nm+' 알'+eg:''); }
   function rkRewTag(m,r){ var i=(+r.rank||0)-1; return m==='week'&&i>=0&&i<5?'<span class="rk-rew'+(i<3?' big':'')+'">'+rkRewTxt(i)+'</span>':''; }
@@ -16545,8 +16572,13 @@ html.pm .pet-strike{display:none!important}
   }
   function rkScore(m,r){ return Math.max(0,+(m==='xp'?r.xp:r.score)||0); }
   function rkAvatar(m,r){
-    var k=r.egg_kind&&eggKind(r.egg_kind)?r.egg_kind:'cream';
-    return '<span class="rk-av pet-mini">'+svg(m==='xp'&&r.stage?r.stage:'egg',{},k)+'</span>';
+    var isMe=!!r.is_me;
+    var k=isMe?mainEgg().k:(r.egg_kind&&eggKind(r.egg_kind)?r.egg_kind:'cream');
+    var st=isMe?S.stage:(r.stage||'egg');
+    var srcW=isMe?(S.items&&S.items.worn):(obj(r.worn)?r.worn:null);
+    var w=srcW?{head:srcW.head||'',face:srcW.face||'',neck:srcW.neck||''}:{};
+    if(+r.rank===1) w.head='crown';
+    return '<span class="rk-av pet-mini'+(+r.rank===1?' is-crown':'')+'">'+svg(st,w,k)+'</span>';
   }
   /* 내 위치 · 바로 위 사람까지 남은 점수 */
   function rkChase(m,md,R){
@@ -17127,6 +17159,7 @@ html.pm .pet-strike{display:none!important}
     var box=shop.querySelector('.pet-shop'), y=box.scrollTop, f=document.activeElement, fk=f&&f.getAttribute&&(['data-ps-wear','data-ps-buy','data-ps-fe','data-ps-mbuy','data-ps-tab','data-ps-rk','data-gc-draw','data-rc-main','data-rc-out','data-rk-mode'].filter(function(a){ return f.hasAttribute(a); }).map(function(a){ return '['+a+'="'+f.getAttribute(a)+'"]'; })[0]);
     box.classList.add('ps-wide');
     box.classList.toggle('ps-ranch',tab==='ranch'||tab==='owned'||tab==='dex');
+    box.classList.toggle('ps-play',tab==='games'&&!!MG.cur);
     box.innerHTML=shopHTML(); box.scrollTop=y;
     if(tab==='ranch') ranchStart();
     if(tab==='games'&&MG.cur) mgStart();
@@ -17323,8 +17356,10 @@ html.pm .pet-strike{display:none!important}
       if(me!==uid) return;
       if(Array.isArray(d)) d=d[0];
       if(obj(d)&&obj(d.pet_data)) d=d.pet_data; else if(obj(d)&&obj(d.my_pet_get)) d=d.my_pet_get;
-      var sv=obj(d)?norm(JSON.parse(JSON.stringify(d))):null;
-      if(sv&&(sv.at||0)>=(S.at||0)){ adopt(sv); writeLocal(); }
+      var svRaw=obj(d)?JSON.parse(JSON.stringify(d)):null;
+      var hadExcluded=!!(svRaw&&svRaw.gw&&svRaw.gw.s&&svRaw.gw.s.pingpong>0);
+      var sv=svRaw?norm(svRaw):null;
+      if(sv&&(sv.at||0)>=(S.at||0)){ adopt(sv); writeLocal(); if(hadExcluded) save(); }
       else save();
       ready();
     },function(e){ if(me!==uid) return; if(missing(e)) rpcOff=true; ready(); });
