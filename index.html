@@ -10963,7 +10963,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v101', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v102', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -13582,6 +13582,8 @@ html.pm .pet-strike{display:none!important}
 .rk-tiers li b{font-size:13px;font-weight:800;color:#111827}
 .rk-tiers li.big b{color:#F26522}
 .rk-tiers li.big span{color:#111827;font-weight:600}
+.rk-wt{margin:0 0 8px;font-size:12px;color:#5B6472;word-break:keep-all}
+.rk-wt.solo{margin:0 0 12px}
 .rk-last{margin:8px 0 0;font-size:12.5px;color:#5B6472}
 .rk-last b{color:#111827;margin-right:4px}
 .rk-rew{display:block;font-size:11px;font-weight:600;color:#5B6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -15820,7 +15822,11 @@ html.pm .pet-strike{display:none!important}
   ];
   var STG_NM={egg:'알',crack:'금 간 알',ready:'깨어날 준비'};
   function rkModeDef(id){ for(var i=0;i<RK_MODES.length;i++) if(RK_MODES[i].id===id) return RK_MODES[i]; return RK_MODES[0]; }
-  function myGameTotal(){ return (S.games.pingpong||0)+(S.games.blockblast||0)+(S.games.crossy||0)+(S.games.stairs||0); }
+  /* v102: 합산·주간 순위는 게임별 배수로 환산 — 점수가 크게 쌓이는 게임은 배수를 작게 (서버 leaderboard_minigame total·leaderboard_week와 같은 값) */
+  var MG_W={pingpong:1.3,blockblast:1,crossy:13,stairs:8};
+  function mgPts(o){ var t=0; Object.keys(MG_W).forEach(function(k){ t+=(+(o&&o[k])||0)*MG_W[k]; }); return Math.round(t); }
+  function mgWTxt(){ return '핑퐁 ×1.3 · 블록 ×1 · 길 건너기 ×13 · 계단 ×8'; }
+  function myGameTotal(){ return mgPts(S.games); }
   function rankLoad(force){
     var n=NET(), u=n&&n.user?n.user():'', m=RK.mode||'xp';
     if(!u||!n.rpc){ RK.err='login'; paintShop(); return; }
@@ -15841,13 +15847,14 @@ html.pm .pet-strike{display:none!important}
   function weekLeftTxt(){ var ms=weekLeft(), d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), mi=Math.floor(ms%36e5/6e4); return d?d+'일 '+h+'시간':h?h+'시간 '+mi+'분':Math.max(1,mi)+'분'; }
   function gwNorm(g){ var b={wk:weekKey(),s:{}}; if(!obj(g)||g.wk!==b.wk||!obj(g.s)) return b; ['pingpong','blockblast','crossy','stairs'].forEach(function(k){ var v=Math.floor(+g.s[k]||0); if(v>0&&v<100000000) b.s[k]=v; }); return b; }
   function gwBump(gid,score){ S.gw=gwNorm(S.gw); if(score>(S.gw.s[gid]||0)) S.gw.s[gid]=score; }
-  function myWeekTotal(){ S.gw=gwNorm(S.gw); var t=0; Object.keys(S.gw.s).forEach(function(k){ t+=S.gw.s[k]; }); return t; }
+  function myWeekTotal(){ S.gw=gwNorm(S.gw); return mgPts(S.gw.s); }
   function rkRewTxt(i){ var r=RK_WEEK_REW[i]; return r?r.c.toLocaleString('ko-KR')+'코인'+(r.g?' + '+GRADES[r.g].nm+' 알':''):''; }
   function rkRewTag(m,r){ var i=(+r.rank||0)-1; return m==='week'&&i>=0&&i<5?'<span class="rk-rew'+(i<3?' big':'')+'">'+rkRewTxt(i)+'</span>':''; }
   function rkWeekHead(){
     var w=RK.win, last='';
     if(Array.isArray(w)&&w.length) last='<p class="rk-last"><b>지난주 1위</b> '+esc(String(w[0].name||'회원'))+'님'+(w[1]?' · 2위 '+esc(String(w[1].name||'회원'))+'님':'')+(w[2]?' · 3위 '+esc(String(w[2].name||'회원'))+'님':'')+'</p>';
     return '<div class="rk-week"><div class="rk-week-t"><strong>이번 주 순위</strong><span>월요일 0시에 새로 시작해요 · 마감까지 <b>'+weekLeftTxt()+'</b></span></div>'+
+      '<p class="rk-wt">게임마다 점수 크기가 달라 배수로 환산해 더해요: '+mgWTxt()+'</p>'+
       '<ol class="rk-tiers">'+RK_WEEK_REW.map(function(r,i){ return '<li class="'+(i<3?'big':'')+'"><b class="num">'+(i+1)+'위</b><span>'+rkRewTxt(i)+'</span></li>'; }).join('')+'</ol>'+last+'</div>';
   }
   /* v101: 관리자 보상 받기 (rpc pet_reward_claim) */
@@ -15926,6 +15933,7 @@ html.pm .pet-strike{display:none!important}
     if(RK.err==='missing') return sub+'<p class="ps-empty">'+(m==='week'?'주간 순위 서버를 준비하고 있어요. 그동안 게임 합산 순위를 볼 수 있어요.':m==='xp'?'순위 서버를 준비하고 있어요.':'미니게임 순위 서버를 준비하고 있어요.')+'</p>';
     if(RK.err==='fail') return sub+'<p class="ps-empty">순위를 불러오지 못했어요. <button type="button" class="ps-btn" data-ps-rk>다시 불러오기</button></p>';
     if(m==='week') sub+=rkWeekHead();
+    else if(m==='total') sub+='<p class="rk-wt solo">게임별 최고 기록을 배수로 환산해 더해요: '+mgWTxt()+'</p>';
     var R=rkRows(m);
     if(!R) return sub+'<div class="mk-sk" aria-label="불러오는 중"><i></i><i></i><i></i></div>';
     if(!R.top.length) return sub+'<p class="ps-empty">'+(m==='week'?'이번 주 기록이 아직 없어요. 지금 한 판이면 1위예요.':'아직 기록을 세운 회원이 없어요. 첫 1위가 되어 보세요.')+' <button type="button" class="ps-btn buy" data-ps-tab="games">게임 하러 가기</button></p>';
