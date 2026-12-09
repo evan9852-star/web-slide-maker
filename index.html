@@ -10957,7 +10957,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v99', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v100', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -15026,7 +15026,15 @@ html.pm .pet-strike{display:none!important}
     MG.running=false;
     while(MG.clean.length){ try{ MG.clean.pop()(); }catch(_){} }
   }
-  function mgOn(target,ev,fn,opt){ target.addEventListener(ev,fn,opt||false); MG.clean.push(function(){ target.removeEventListener(ev,fn,opt||false); }); }
+  function mgOn(target,ev,fn,opt){ if(target===window&&(ev==='keydown'||ev==='keyup')&&!opt) opt=true; target.addEventListener(ev,fn,opt||false); MG.clean.push(function(){ target.removeEventListener(ev,fn,opt||false); }); }
+  /* v100: 펫 창이 열려 있는 동안 키 입력(방향키·스페이스·n/p 등)이 뒤 슬라이드로 새지 않게 */
+  var SHOP_NAV=/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar|Enter)$/;
+  function shopKeyGuard(e){
+    if(!shop||e.key==='Escape'||e.key==='Tab') return;
+    e.stopPropagation();
+    var t=e.target, field=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if(e.type==='keydown'&&SHOP_NAV.test(e.key)&&e.key!=='Enter'&&!field&&tab==='games'&&MG.cur) e.preventDefault();
+  }
   function rollGameEgg(gDef,score){
     var eW=score>=gDef.epicAt?22:score>=gDef.rareAt?13:GRADES.e.w;
     var rW=score>=gDef.epicAt?43:score>=gDef.rareAt?37:GRADES.r.w;
@@ -15187,12 +15195,12 @@ html.pm .pet-strike{display:none!important}
     var d=S.daily[dayK()]||{}, eggUsed=d.gameEgg||0;
     if(!MG.cur){
       var cards=MG_LIST.map(function(g){
-        var best=S.games[g.id]||0;
+        var best=S.games[g.id]||0, bb=g.id==='blockblast'?bbLoad():null;
         return '<div class="mg-card">'+
           '<h4>'+g.nm+'</h4>'+
           '<p>'+g.desc+'</p>'+
           '<div class="mg-meta"><span>최고 기록 <b>'+best.toLocaleString('ko-KR')+g.unit+'</b></span>'+
-          '<button type="button" class="ps-btn" data-mg-play="'+g.id+'">시작</button></div>'+
+          '<button type="button" class="ps-btn" data-mg-play="'+g.id+'">'+(bb?'이어하기 '+(+bb.score||0)+'점':'시작')+'</button></div>'+
         '</div>';
       }).join('');
       return '<p class="mg-top">목표 기록을 넘기면 알을 받아요. 기록이 높을수록 레어·에픽이 잘 나와요.<span>오늘 알 보상 <b>'+(isAdmin()?'무제한':eggUsed+' / '+MG_EGG_DAILY)+'</b></span></p>'+
@@ -15211,6 +15219,7 @@ html.pm .pet-strike{display:none!important}
         '<span class="mg-nm">'+gDef.nm+'</span>'+
         '<span>기록 <b data-mg-sc>0</b>'+gDef.unit+'</span>'+
         '<span data-mg-ex class="mg-ex">최고 '+(S.games[gDef.id]||0)+'</span>'+
+        (MG.cur==='blockblast'&&!MG.over?'<button type="button" class="rc-mini" data-mg-new>새 게임</button>':'')+
       '</div>'+
       '<div class="mg-stage"><canvas id="wsm-mg-cv" width="420" height="'+(MG.cur==='blockblast'?440:360)+'"></canvas></div>'+
       ctrls+
@@ -15315,6 +15324,11 @@ html.pm .pet-strike{display:none!important}
     MG.raf=requestAnimationFrame(step);
   }
   /* 2. 블록 블라스트 (8×8 퍼즐) */
+  /* v100: 블록 블라스트 진행 상태 저장 · 이어하기 (계정별, 게임이 끝나면 지움) */
+  function bbKey(){ return (key||GUEST)+':bb'; }
+  function bbLoad(){ try{ var o=JSON.parse(localStorage.getItem(bbKey())||'null'); if(o&&Array.isArray(o.grid)&&o.grid.length===8&&Array.isArray(o.tray)&&o.tray.length===3) return o; }catch(_){ } return null; }
+  function bbSave(o){ try{ localStorage.setItem(bbKey(),JSON.stringify(o)); }catch(_){ } }
+  function bbClear(){ try{ localStorage.removeItem(bbKey()); }catch(_){ } }
   function mgRunBlockBlast(cv,ctx,kd){
     var W=cv._lw, H=cv._lh, N=8, CS=34, BX=(W-N*CS)/2, BY=18;
     var grid=[]; for(var r=0;r<N;r++){ grid[r]=[]; for(var c=0;c<N;c++) grid[r][c]=null; }
@@ -15364,7 +15378,8 @@ html.pm .pet-strike{display:none!important}
       } else { combo=0; }
       if(tray.every(function(x){ return x.used; })) newTray();
       mgHudUpdate(score,combo>1?(combo+'콤보'):('최고 '+(S.games.blockblast||0)));
-      if(!anyMove()) setTimeout(function(){ mgFinish('blockblast',score); },320);
+      if(!anyMove()){ bbClear(); setTimeout(function(){ mgFinish('blockblast',score); },320); }
+      else bbSave({grid:grid,tray:tray,score:score,combo:combo,at:Date.now()});
       return true;
     }
     function pt(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)}; }
@@ -15404,7 +15419,9 @@ html.pm .pet-strike{display:none!important}
       if(place(drag.idx,bc.r,bc.c)) sel=-1;
       drag=null; hover=null;
     });
-    newTray();
+    var saved=MG.bbNew?null:bbLoad(); MG.bbNew=false;
+    if(saved){ grid=saved.grid; tray=saved.tray; score=+saved.score||0; combo=+saved.combo||0; }
+    else { bbClear(); newTray(); }
     function step(){
       if(!MG.running) return;
       ctx.fillStyle='#0F172A'; ctx.fillRect(0,0,W,H);
@@ -15455,7 +15472,7 @@ html.pm .pet-strike{display:none!important}
       drawEggCanvas(ctx,W-28,28,14,kd);
       MG.raf=requestAnimationFrame(step);
     }
-    mgHudUpdate(0,'최고 '+(S.games.blockblast||0));
+    mgHudUpdate(score,saved?'이어하기 · 최고 '+(S.games.blockblast||0):'최고 '+(S.games.blockblast||0));
     MG.raf=requestAnimationFrame(step);
   }
   /* 3. 길 건너 친구들 (Crossy Egg) */
@@ -16062,6 +16079,7 @@ html.pm .pet-strike{display:none!important}
   function openShop(){
     if(shop){ paintShop(); if(tab==='rank') rankLoad(); if(tab==='market') marketLoad(); return; }
     shop=document.createElement('div'); shop.className='pet-shop-back'; shop.setAttribute('data-gen','');
+    addEventListener('keydown',shopKeyGuard,true); addEventListener('keyup',shopKeyGuard,true);
     shop.innerHTML='<div class="pet-shop" role="dialog" aria-modal="true" aria-labelledby="psT"></div>';
     document.body.appendChild(shop); paintShop(); placeShop(); if(tab==='rank') rankLoad(); if(tab==='market') marketLoad();
     /* 머리 부분(제목 줄)을 잡고 끌면 창이 움직임 */
@@ -16098,6 +16116,7 @@ html.pm .pet-strike{display:none!important}
       if((v=b.getAttribute('data-mg-play'))){ MG.cur=v; MG.over=null; paintShop(); return; }
       if(b.hasAttribute('data-mg-back')){ MG.cur=''; MG.over=null; paintShop(); return; }
       if(b.hasAttribute('data-mg-retry')){ MG.over=null; paintShop(); return; }
+      if(b.hasAttribute('data-mg-new')){ if(MG.score>0&&!confirm('지금 판을 접고 새로 시작할까요? 진행 중인 기록은 사라져요.')) return; bbClear(); MG.bbNew=true; MG.over=null; paintShop(); return; }
       /* 거래소 · 경매 버튼 */
       if((v=b.getAttribute('data-mk-sub'))){ MK.sub=v; paintShop(); mkStartTick(); return; }
       if(b.hasAttribute('data-mk-refresh')){ marketLoad(true); return; }
@@ -16155,7 +16174,7 @@ html.pm .pet-strike{display:none!important}
     var x=Math.max(80-box.offsetWidth,Math.min(innerWidth-80,shopPos.x)), y=Math.max(0,Math.min(innerHeight-56,shopPos.y));
     box.style.position='fixed'; box.style.left=x+'px'; box.style.top=y+'px'; box.style.margin='0';
   }
-  function closeShop(){ if(!shop) return; ranchStop(); mgStop(); mkStop(); MG.cur=''; shop.remove(); shop=null; try{ art.focus({preventScroll:true}); }catch(_){ } }
+  function closeShop(){ if(!shop) return; ranchStop(); mgStop(); mkStop(); MG.cur=''; shop.remove(); shop=null; removeEventListener('keydown',shopKeyGuard,true); removeEventListener('keyup',shopKeyGuard,true); try{ art.focus({preventScroll:true}); }catch(_){ } }
   document.addEventListener('keydown',function(e){ if(shop&&e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); closeShop(); } },true);
   /* 편집 경험치: 편집 중 슬라이드 글을 고칠 때 */
   document.addEventListener('input',function(e){
