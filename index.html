@@ -6,15 +6,17 @@
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
 <title>Webby</title>
 <meta name="color-scheme" content="only light">
-<link rel="manifest" href="manifest.json?v=webby1">
+<link rel="manifest" href="manifest.json?v=2">
 <meta name="theme-color" content="#0E2A47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Webby">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=webby1">
-<link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=webby1">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=webby1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" href="icons/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 
 <!-- ============================================================
   ① 설정값: 화면 오른쪽 위 [설정] 버튼으로 바꾸는 게 가장 쉽습니다.
@@ -1156,7 +1158,7 @@ html.tool .topbar>.docbar,html.tool .topbar>.toolbar{position:static!important;t
   height:100%;flex-wrap:nowrap!important;max-width:none!important;flex-shrink:0;z-index:auto}
 html.tool .topbar>.docbar{flex:0 1 auto;min-width:min-content}
 html.tool .topbar>.docbar .db-brand{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:0 10px 0 2px;margin-right:2px;border-right:1px solid var(--n200);color:#0E2A47;font-weight:800;font-size:14.5px;letter-spacing:-.02em;user-select:none;white-space:nowrap}
-html.tool .topbar>.docbar .db-bic{width:19px;height:19px;display:block;flex-shrink:0}
+html.tool .topbar>.docbar .db-bic{width:18px;height:18px;display:block;flex-shrink:0;border-radius:5px!important;background:#F26522}
 html.tool .topbar>.toolbar{margin-left:auto}
 html.tool .topbar>.docbar .db-title{min-width:80px!important;max-width:180px!important;width:13ch;flex:0 1 auto!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 html.tool .topbar button{flex-shrink:0;white-space:nowrap}
@@ -1451,7 +1453,7 @@ html.tool .gal-pop.at-th{left:var(--gx)!important;top:var(--gy)!important;bottom
 html.tool.is-mob .topbar{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);gap:4px}
 html.tool.is-mob .topbar>.docbar{padding:0 2px 0 6px;gap:4px}
 html.tool.is-mob .topbar>.docbar .db-brand{gap:4px;padding:0 6px 0 0;margin-right:0;font-size:13px}
-html.tool.is-mob .topbar>.docbar .db-bic{width:17px;height:17px}
+html.tool.is-mob .topbar>.docbar .db-bic{width:16px;height:16px;border-radius:4.5px!important}
 html.tool.is-mob .topbar>.toolbar{padding:0 2px;gap:4px}
 html.tool.is-mob .docbar .db-title,html.tool.is-mob .docbar .db-st:not(.danger),
 html.tool.is-mob #bHelp,html.tool.is-mob #bImport,html.tool.is-mob #bCalc,html.tool.is-mob #bAudit,
@@ -4155,7 +4157,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   function buildPanel(){
     var h='<h3>설정 <button type="button" class="btn" data-act="close">닫기</button></h3>'+
 
-      '<p class="note">입력 즉시 반영되며 ⌘/Ctrl+Z로 되돌릴 수 있습니다.</p>'+
+      '<p class="note">입력 즉시 반영되며 ⌘/Ctrl+Z로 되돌릴 수 있습니다.</p>'+(window.WSM_PET?window.WSM_PET.panel():'')+
       '<h4>자동저장</h4><label class="chk"><input type="checkbox" data-auto'+(AS.on?' checked':'')+'> 자동저장 켜기</label>'+
       '<p class="note">켜 두면 고칠 때마다 ① 이 브라우저 안에 임시저장하고, ② 작업본 파일을 열었거나 한 번 저장했으면 그 파일에 자동으로 덮어써요 (크롬 · 엣지 · 웨일). 사파리 등은 ①만 되니 ⌘/Ctrl+S로 내려받아 두세요.</p>'+
       '<div class="btns">'+(AS.softRec?'<button type="button" class="btn" data-act="recov">임시저장본 복구</button>':'')+'<button type="button" class="btn" data-act="autoclr">임시저장본 비우기</button></div>'+
@@ -4362,7 +4364,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-pet,#wsm-pet-css,.pet,.pet-toast,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -4585,7 +4587,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
   function buildDocbar(){
     docbar=document.createElement('div'); docbar.className='docbar'; docbar.setAttribute('data-gen','');
-    docbar.innerHTML='<span class="db-brand" aria-label="Webby"><svg class="db-bic" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wb-bg" x1="32" y1="9" x2="32" y2="55" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFA000"/><stop offset="50%" stop-color="#F58220"/><stop offset="100%" stop-color="#FF5500"/></linearGradient></defs><path d="M12.5 18 Q24 31 32 53 Q40 31 51.5 18" fill="none" stroke="url(#wb-bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 18 C18.5 25.5 28.5 25 32 14 C35.5 25 45.5 25.5 51.5 18" fill="none" stroke="url(#wb-bg)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 31.8 C25.2 35.4 29.8 34.8 32 29.5 C34.2 34.8 38.8 35.4 42.2 31.8" fill="none" stroke="url(#wb-bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="11" x2="32" y2="53" stroke="url(#wb-bg)" stroke-width="3.8" stroke-linecap="round"/></svg><span class="db-bname">Webby</span></span>'+
+    docbar.innerHTML='<span class="db-brand" aria-label="Webby"><span class="db-bic" aria-hidden="true"></span><span class="db-bname">Webby</span></span>'+
       '<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><button type="button" class="db-st" aria-live="polite"></button>'+
       '<button type="button" data-d="start" title="시작 창 열기 (덱 만들기 · 클라우드 · OT 덱 · 빈 덱)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 7.25 8 2.5l5.75 4.75M3.75 6.5v6.25a1 1 0 0 0 1 1h6.5a1 1 0 0 0 1-1V6.5M6.5 13.75v-3.5h3v3.5"/></svg><span>시작</span></button>'+
       '<button type="button" data-d="open" aria-haspopup="menu" aria-expanded="false" title="열기 (내 컴퓨터 · 클라우드)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button>';
@@ -10477,7 +10479,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 .pw-ix{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:rgba(255,255,255,.75);cursor:pointer}
 .pw-ix:hover,.pw-ix:focus-visible{color:#fff;background:rgba(255,255,255,.1)}
 .pw-ix svg{width:18px;height:18px}
-.pw-iw{margin:0 0 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.65)}
+.pw-iw{margin:0 0 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:8px}
+.pw-iapp{width:28px;height:28px;flex:none;border-radius:22%;background:#F26522}
 .pw-pop h3.pw-it{margin:0;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.02em;word-break:keep-all;text-align:left;color:#fff}
 .pw-it span{color:var(--orange,#F58220)}
 .pw-is{margin:10px 0 0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.82);word-break:keep-all}
@@ -10504,7 +10507,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v88', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v89', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -12199,7 +12202,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     popWant('install',function(){
       var pf=platform(), skip=function(){ lsSet(INSTP_KEY,String(Date.now())); };
       var top='<div class="pw-ih"><button type="button" class="pw-ix" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button>'+
-        '<p class="pw-iw">Webby</p><h3 id="pwPopT" class="pw-it">브라우저 없이,<br><span>발표 전용 앱</span>으로</h3>'+
+        '<p class="pw-iw"><span class="pw-iapp" aria-hidden="true"></span>Webby</p><h3 id="pwPopT" class="pw-it">브라우저 없이,<br><span>발표 전용 앱</span>으로</h3>'+
         '<p class="pw-is">주소창이 사라지고 홈 화면에서 바로 열립니다.</p></div>';
       var bot, o={kind:'install', onX:skip};
       if(PW.bip){ bot='<button type="button" class="pw-ibtn or" data-pp="f0" data-focus>앱 설치</button><button type="button" class="pw-ilink" data-pp="f1">오늘은 브라우저로 보기</button>';
@@ -12418,6 +12421,250 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       showBar('지난번 클라우드 덱 「'+r.data.title+'」 · '+when(r.data.updated_at)+' 저장본','이어서 열기',function(){ C.list=[r.data]; openDeck(r.data.id,true); });
     });
   }).catch(function(){});
+})();
+</script>
+<style id="wsm-pet-css">
+/* 미니 펫 (알). 발표·인쇄·완성본에는 나오지 않음 */
+.pet{position:fixed;left:16px;bottom:16px;z-index:81;width:72px;height:78px;font-family:var(--ui-font);-webkit-user-select:none;user-select:none}
+.pet[hidden]{display:none}
+html.is-mob.edit .pet{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body:has(.pw-inst) .pet{bottom:56px}
+html.pm .pet,html.pm .pet-toast{display:none!important}
+@media print{.pet,.pet-toast{display:none!important}}
+.pet-art{display:block;width:72px;height:78px;padding:0;margin:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pet.pet-lift .pet-art{cursor:grabbing}
+.pet-art:focus-visible{outline:2px solid var(--orange,#F58220);outline-offset:3px;border-radius:14px}
+.pet-sway{display:block;width:72px;height:78px;transform-origin:50% 94%}
+.pet-art svg{display:block;width:72px;height:78px;overflow:visible;transform-origin:50% 94%;animation:pet-br 3.8s ease-in-out infinite}
+.pet[data-st=crack] .pet-art svg{animation-duration:3s}
+.pet[data-st=ready] .pet-art svg{animation-duration:2.3s}
+@keyframes pet-br{0%,100%{transform:scale(1,1)}50%{transform:scale(1.014,1.03)}}
+.pet-glow{animation:pet-glow 2.4s ease-in-out infinite}
+@keyframes pet-glow{0%,100%{opacity:.55}50%{opacity:1}}
+.pet-sway.tilt-a{animation:pet-ta .95s ease-in-out}
+.pet-sway.tilt-b{animation:pet-tb .95s ease-in-out}
+@keyframes pet-ta{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}65%{transform:rotate(2deg)}}
+@keyframes pet-tb{0%,100%{transform:rotate(0)}30%{transform:rotate(5deg)}65%{transform:rotate(-2deg)}}
+.pet-sway.soft{animation:pet-soft .55s ease-in-out infinite alternate}
+@keyframes pet-soft{from{transform:rotate(-3.5deg) translateY(0)}to{transform:rotate(3.5deg) translateY(-2px)}}
+.pet-sway.wig{animation:pet-wig .2s ease-in-out infinite alternate;transform:scale(1.06)}
+@keyframes pet-wig{from{transform:scale(1.06) rotate(-9deg)}to{transform:scale(1.06) rotate(9deg)}}
+.pet-sway.land{animation:pet-land .6s cubic-bezier(.2,.9,.3,1)}
+@keyframes pet-land{0%{transform:translateY(-8px) scale(1.04,.98)}30%{transform:translateY(0) scale(1.1,.86)}55%{transform:translateY(-6px) scale(.96,1.06)}78%{transform:translateY(0) scale(1.04,.95)}100%{transform:none}}
+.pet.pet-pop .pet-sway{animation:pet-pop .7s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pet-pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.pet .fc{display:none}
+.pet[data-face=idle] .f-idle,.pet[data-face=blink] .f-blink,.pet[data-face=smile] .f-smile,.pet[data-face=oh] .f-oh{display:inline}
+.pet-ch{fill:#F6A9A0;opacity:.72;transition:opacity .25s,fill .25s}
+.pet.pet-on .pet-ch,.pet[data-face=smile] .pet-ch{fill:#F28B97;opacity:1}
+.pet-x{position:absolute;top:-6px;right:-8px;width:22px;height:22px;padding:0;border:1px solid #D9DEE5;border-radius:50%;background:#fff;color:#5B6675;cursor:pointer;opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center}
+.pet-x svg{width:10px;height:10px}
+.pet:hover .pet-x,.pet-x:focus-visible{opacity:1}
+.pet.pet-lift .pet-x{opacity:0}
+@media (hover:none){.pet-x{opacity:1}}
+.pet-bub{position:absolute;left:2px;bottom:calc(100% + 10px);white-space:nowrap;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:7px 11px;font-size:12.5px;line-height:1.4;color:#1F2A37;box-shadow:0 4px 14px rgba(14,42,71,.10);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none;word-break:keep-all}
+.pet-bub::after{content:"";position:absolute;left:22px;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1px solid #D9DEE5;border-bottom:1px solid #D9DEE5;transform:rotate(45deg)}
+.pet-bub.on{opacity:1;transform:none}
+.pet.pet-r .pet-bub{left:auto;right:2px}
+.pet.pet-r .pet-bub::after{left:auto;right:22px}
+.pet.pet-b .pet-bub{bottom:auto;top:calc(100% + 10px)}
+.pet.pet-b .pet-bub::after{bottom:auto;top:-6px;transform:rotate(225deg)}
+.pet.pet-lift .pet-bub{opacity:0}
+.pet-hs{position:absolute;left:0;top:0;width:72px;height:0;pointer-events:none}
+.pet-h{position:absolute;top:-2px;width:15px;height:13px;opacity:0;animation:pet-hr 1.3s ease-out forwards}
+.pet-h svg{display:block;width:100%;height:100%}
+@keyframes pet-hr{0%{opacity:0;transform:translateY(4px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-36px) scale(1.05)}}
+.pet-toast{position:fixed;left:50%;bottom:24px;z-index:9000;transform:translate(-50%,8px);background:#1F2A37;color:#fff;font-family:var(--ui-font);font-size:13px;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.pet-toast.on{opacity:1;transform:translate(-50%,0)}
+.sp .pet-dev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.pet-art svg,.pet-glow,.pet-sway{animation:none!important}.pet-h{animation-duration:.01s}}
+</style>
+<script id="wsm-pet">
+/* 미니 펫: 알 0~29, 금 간 알 30~59, 60부터 부화 준비(부화는 다음 단계). 출석 +10(하루 한 번), 편집 +5(1분에 한 번, 하루 15까지).
+   알은 끌어서 옮길 수 있고(자리는 wsm-pet-pos에 저장), 커서로 쓰다듬으면 웃어요. */
+(function(){
+  if(!document.getElementById('deck')||!document.getElementById('sp')) return;
+  var root=document.documentElement, KEY='wsm-pet', POS='wsm-pet-pos', T1=30, T2=60, DAY=10, EDIT=5, CAP=15, GAP=60000, W=72, H=78, M=4;
+  var BETA=/\/beta\//.test(location.pathname)||/[?&]petdev\b/.test(location.search);
+  var calm=false; try{ calm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  function blank(){ return {v:1,stage:'egg',xp:0,log:{day:'',editXp:0,lastEditAt:0},pet:{species:null,trait:null,gender:null,name:''},items:{owned:[],worn:{}},hidden:false}; }
+  function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.v===1&&typeof o.xp==='number'){ o.log=o.log||{day:'',editXp:0,lastEditAt:0}; return o; } }catch(_){ } return blank(); }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(_){ } }
+  function stageOf(x){ return x>=T2?'ready':x>=T1?'crack':'egg'; }
+  var S=load(); S.stage=stageOf(S.xp);
+  var INK='#7A5C43', EYE='#3B2A1E';
+  function svg(st){
+    var g='', n=Math.random().toString(36).slice(2,6);
+    if(st!=='egg'){
+      var o=st==='ready'?1:.75;
+      g='<defs><radialGradient id="petG'+n+'" cx="50%" cy="46%" r="50%"><stop offset="0" stop-color="#FFE7A3" stop-opacity="'+o+'"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></radialGradient></defs>'+
+        '<ellipse class="pet-glow" cx="36" cy="42" rx="'+(st==='ready'?40:34)+'" ry="'+(st==='ready'?42:36)+'" fill="url(#petG'+n+')"/>';
+    }
+    var egg='<ellipse cx="36" cy="75.5" rx="20" ry="2.6" fill="#1F2A37" opacity=".08"/>'+
+      '<path d="M36 7C19 7 6 26 6 45c0 16 12 28.5 30 28.5S66 61 66 45C66 26 53 7 36 7Z" fill="#FFF4DF" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'+
+      '<ellipse cx="21" cy="24" rx="3.6" ry="6.8" fill="#fff" opacity=".8" transform="rotate(28 21 24)"/>'+
+      '<circle cx="47" cy="19" r="1.9" fill="#F1D7AE"/><circle cx="53" cy="31" r="1.4" fill="#F1D7AE"/><circle cx="14" cy="60" r="1.6" fill="#F1D7AE"/>';
+    var face='<ellipse class="pet-ch" cx="18.5" cy="55.5" rx="4.6" ry="3"/><ellipse class="pet-ch" cx="53.5" cy="55.5" rx="4.6" ry="3"/>'+
+      '<g class="fc f-idle"><circle cx="26" cy="48" r="2.6" fill="'+EYE+'"/><circle cx="46" cy="48" r="2.6" fill="'+EYE+'"/>'+
+        '<path d="M32.4 54q1.8 2.4 3.6 0q1.8 2.4 3.6 0" fill="none" stroke="'+EYE+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>'+
+      '<g class="fc f-blink"><path d="M23.2 48.6h5.6M43.2 48.6h5.6" stroke="'+EYE+'" stroke-width="2.2" stroke-linecap="round"/>'+
+        '<path d="M32.4 54q1.8 2.4 3.6 0q1.8 2.4 3.6 0" fill="none" stroke="'+EYE+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>'+
+      '<g class="fc f-smile"><path d="M22.8 50.2q3.2-5.2 6.4 0M42.8 50.2q3.2-5.2 6.4 0" fill="none" stroke="'+EYE+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<path d="M31.4 53.6q4.6 5.2 9.2 0Z" fill="#F28B82" stroke="'+EYE+'" stroke-width="1.5" stroke-linejoin="round"/></g>'+
+      '<g class="fc f-oh"><circle cx="26" cy="47.5" r="3.7" fill="'+EYE+'"/><circle cx="46" cy="47.5" r="3.7" fill="'+EYE+'"/>'+
+        '<circle cx="27.1" cy="46.2" r="1.2" fill="#fff"/><circle cx="47.1" cy="46.2" r="1.2" fill="#fff"/>'+
+        '<ellipse cx="36" cy="55" rx="2.2" ry="2.8" fill="#7A3B3B"/></g>';
+    var crack='';
+    if(st!=='egg'){
+      var d=st==='ready'?'M9.5 31l6 5 5-6.5 6 7.5 5-7 6 7 5-6.5 6 6.5 5-6 6 5 4-3':'M11 33l6.5 4.5 5.5-6 6.5 6.5 5.5-6 6.5 6 5.5-6 6.5 5.5 5-4';
+      crack='<path d="'+d+'" fill="none" stroke="#FFD36B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" class="pet-glow"/>'+
+        '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+      if(st==='ready') crack+='<path d="M26 22l-2-6M36 19v-7M46 22l2-6" stroke="#FFC94A" stroke-width="2.2" stroke-linecap="round" class="pet-glow"/>';
+    }
+    return '<svg viewBox="0 0 72 78" aria-hidden="true">'+g+egg+crack+face+'</svg>';
+  }
+  var el=document.createElement('div'); el.className='pet'; el.setAttribute('data-gen',''); el.setAttribute('data-face','idle');
+  el.innerHTML='<div class="pet-bub" role="status" aria-live="polite"></div><div class="pet-hs"></div>'+
+    '<button type="button" class="pet-art" aria-label="알 상태 보기"><span class="pet-sway"></span></button>'+
+    '<button type="button" class="pet-x" aria-label="알 숨기기" title="숨기기"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>';
+  document.body.appendChild(el);
+  var bub=el.querySelector('.pet-bub'), art=el.querySelector('.pet-art'), sway=el.querySelector('.pet-sway'), hs=el.querySelector('.pet-hs'), bt=0, shown='';
+  /* 자리 */
+  function topMin(){ var t=document.querySelector('.topbar'), r=t&&t.getBoundingClientRect(); return (r&&r.height&&r.bottom>0)?Math.round(r.bottom)+M:M; }
+  function clampPos(x,y){ return {x:Math.max(M,Math.min(innerWidth-W-M,x)),y:Math.max(topMin(),Math.min(innerHeight-H-M,y))}; }
+  function putAt(x,y){ var c=clampPos(x,y); el.style.left=c.x+'px'; el.style.top=c.y+'px'; el.style.bottom='auto'; el.style.right='auto'; side(c); return c; }
+  function side(c){ el.classList.toggle('pet-r',c.x>innerWidth/2); el.classList.toggle('pet-b',c.y<64); }
+  function homePos(){ el.style.left=''; el.style.top=''; el.style.bottom=''; el.style.right=''; side({x:16,y:innerHeight-H-16}); }
+  function loadPos(){ try{ var p=JSON.parse(localStorage.getItem(POS)); if(p&&typeof p.x==='number'&&typeof p.y==='number'){ putAt(p.x,p.y); return true; } }catch(_){ } return false; }
+  var placed=loadPos(); if(!placed) homePos();
+  window.addEventListener('resize',function(){ if(!el.style.top) { side({x:16,y:innerHeight-H-16}); return; } var r=el.getBoundingClientRect(); putAt(r.left,r.top); });
+  /* 그림 · 표정 */
+  var st={drag:false,pet:false,smile:false,blink:false};
+  function face(){ return st.drag?'oh':(st.pet||st.smile)?'smile':st.blink?'blink':'idle'; }
+  function paintFace(){ el.setAttribute('data-face',face()); el.classList.toggle('pet-on',st.pet); }
+  function paint(){
+    if(shown!==S.stage){ sway.innerHTML=svg(S.stage); shown=S.stage; }
+    el.setAttribute('data-st',S.stage); el.hidden=!!S.hidden; paintFace();
+    var cb=document.querySelector('#sp input[data-pet]'); if(cb) cb.checked=!S.hidden;
+    var xs=document.querySelector('#sp [data-petxp]'); if(xs) xs.textContent=S.xp;
+  }
+  function say(t,ms){ if(S.hidden||st.drag) return; bub.textContent=t; bub.classList.add('on'); clearTimeout(bt); bt=setTimeout(function(){ bub.classList.remove('on'); },ms||2000); }
+  function gain(n,why){
+    var b=S.stage; S.xp+=n; S.stage=stageOf(S.xp); save(); paint();
+    if(S.stage!==b){
+      say(S.stage==='crack'?'곧 깨어날 것 같아요…!':'알이 깨어나려고 해요',3000);
+      el.classList.remove('pet-pop'); void el.offsetWidth; el.classList.add('pet-pop'); setTimeout(function(){ el.classList.remove('pet-pop'); },800);
+    } else if(why) say(why+' +'+n);
+  }
+  function newDay(){ var t=today(); if(S.log.day===t) return false; S.log.day=t; S.log.editXp=0; S.log.lastEditAt=0; return true; }
+  function toast(t){
+    var x=document.createElement('div'); x.className='pet-toast'; x.setAttribute('data-gen',''); x.textContent=t; document.body.appendChild(x);
+    requestAnimationFrame(function(){ x.classList.add('on'); });
+    setTimeout(function(){ x.classList.remove('on'); setTimeout(function(){ x.remove(); },300); },2600);
+  }
+  /* 대기 모션: 눈 깜빡임 3~5초, 방긋 12~15초, 까딱 4~6초 */
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function busy(){ return S.hidden||st.drag||st.pet||document.hidden; }
+  function loopBlink(){ setTimeout(function(){ if(!busy()&&!st.smile){ st.blink=true; paintFace(); setTimeout(function(){ st.blink=false; paintFace(); },150); } loopBlink(); },rnd(3000,5000)); }
+  function loopSmile(){ setTimeout(function(){ if(!busy()){ st.smile=true; paintFace(); setTimeout(function(){ st.smile=false; paintFace(); },1500); } loopSmile(); },rnd(12000,15000)); }
+  function loopTilt(){ setTimeout(function(){ if(!busy()&&!calm&&!sway.className.replace('pet-sway','').trim()){ var c=Math.random()<.5?'tilt-a':'tilt-b'; sway.classList.add(c); setTimeout(function(){ sway.classList.remove(c); },1000); } loopTilt(); },rnd(4000,6000)); }
+  loopBlink(); loopSmile(); loopTilt();
+  /* 끌어서 옮기기 */
+  var drag=null, dragged=false;
+  ['mousedown','touchstart','pointerdown'].forEach(function(t){ el.addEventListener(t,function(e){ e.stopPropagation(); }); });
+  function swayClass(c){ sway.className='pet-sway'+(c?' '+c:''); }
+  art.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    var r=el.getBoundingClientRect();
+    drag={id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,on:false};
+    try{ art.setPointerCapture(e.pointerId); }catch(_){ }
+  });
+  art.addEventListener('pointermove',function(e){
+    if(drag&&e.pointerId===drag.id){
+      if(!drag.on){
+        if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5) return;
+        drag.on=true; st.drag=true; stopPet(true); el.classList.add('pet-lift'); bub.classList.remove('on'); swayClass('wig'); paintFace();
+      }
+      putAt(e.clientX-drag.ox,e.clientY-drag.oy); e.preventDefault(); return;
+    }
+    if(e.buttons===0&&e.pointerType!=='touch') stroke(e);
+  });
+  function endDrag(e){
+    if(!drag||(e&&e.pointerId!==drag.id)) return;
+    var was=drag.on; drag=null;
+    try{ art.releasePointerCapture(e.pointerId); }catch(_){ }
+    if(!was) return;
+    dragged=true; setTimeout(function(){ dragged=false; },60);
+    st.drag=false; el.classList.remove('pet-lift');
+    var r=el.getBoundingClientRect(), c=putAt(r.left,r.top);
+    try{ localStorage.setItem(POS,JSON.stringify({x:Math.round(c.x),y:Math.round(c.y)})); }catch(_){ }
+    swayClass('land'); setTimeout(function(){ if(sway.classList.contains('land')) swayClass(''); },650);
+    paintFace();
+  }
+  art.addEventListener('pointerup',endDrag); art.addEventListener('pointercancel',endDrag);
+  art.addEventListener('click',function(){
+    if(dragged) return;
+    var t=S.stage==='egg'?'알을 품는 중이에요':S.stage==='crack'?'곧 깨어날 것 같아요…!':'깨어날 준비가 됐어요';
+    t+=' · '+Math.min(S.xp,T2)+'/'+T2;
+    if(S.log.day===today()&&S.log.editXp>=CAP) t+=' · 오늘 편집 경험치는 다 모았어요';
+    say(t,2600);
+  });
+  /* 쓰다듬기: 버튼을 누르지 않고 알 위를 위아래(또는 좌우)로 문지르면 */
+  var pts=[], petT=0, heartAt=0;
+  var HEART='<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13C3 9.2 1 6.6 1 4.2 1 2.2 2.6 1 4.4 1 5.9 1 7.2 1.8 8 3.1 8.8 1.8 10.1 1 11.6 1 13.4 1 15 2.2 15 4.2 15 6.6 13 9.2 8 13Z" fill="#F58FA3" stroke="#E5708A" stroke-width="1" stroke-linejoin="round"/></svg>';
+  function hearts(){
+    var k=1+(Math.random()<.4?1:0);
+    for(var i=0;i<k;i++){
+      if(hs.children.length>=6) break;
+      var h=document.createElement('span'); h.className='pet-h'; h.style.left=Math.round(rnd(16,48))+'px'; h.innerHTML=HEART; hs.appendChild(h);
+      (function(x){ setTimeout(function(){ x.remove(); },1400); })(h);
+    }
+  }
+  function startPet(){ if(st.pet) return; st.pet=true; swayClass('soft'); paintFace(); hearts(); heartAt=performance.now(); }
+  function stopPet(now){ clearTimeout(petT); if(!st.pet) return; st.pet=false; if(sway.classList.contains('soft')) swayClass(''); pts=[]; paintFace(); }
+  function stroke(e){
+    var now=performance.now();
+    pts.push({t:now,x:e.clientX,y:e.clientY}); while(pts.length&&now-pts[0].t>700) pts.shift();
+    if(st.pet){ clearTimeout(petT); petT=setTimeout(stopPet,800); if(now-heartAt>380){ heartAt=now; hearts(); } return; }
+    if(pts.length<4) return;
+    var ax=0,ay=0,dist=0,i,dx,dy;
+    for(i=1;i<pts.length;i++){ dx=pts[i].x-pts[i-1].x; dy=pts[i].y-pts[i-1].y; ax+=Math.abs(dx); ay+=Math.abs(dy); dist+=Math.hypot(dx,dy); }
+    var vert=ay>=ax, last=0, changes=0;
+    for(i=1;i<pts.length;i++){ var d=vert?pts[i].y-pts[i-1].y:pts[i].x-pts[i-1].x; if(Math.abs(d)<2) continue; var s=d>0?1:-1; if(last&&s!==last) changes++; last=s; }
+    if(changes>=2||(changes>=1&&dist>=45)){ startPet(); clearTimeout(petT); petT=setTimeout(stopPet,800); }
+  }
+  art.addEventListener('pointerleave',function(){ if(st.pet){ clearTimeout(petT); petT=setTimeout(stopPet,800); } pts=[]; });
+  el.querySelector('.pet-x').addEventListener('click',function(){ setHidden(true); toast('설정에서 언제든 다시 켤 수 있어요'); });
+  function setHidden(h){ S.hidden=!!h; save(); bub.classList.remove('on'); paint(); }
+  /* 편집 경험치: 편집 중 슬라이드 글을 고칠 때 */
+  document.addEventListener('input',function(e){
+    if(!root.classList.contains('edit')) return;
+    var t=e.target; if(!t||!t.closest||!t.closest('#deck')) return;
+    var fresh=newDay(); if(fresh){ gain(DAY,'오늘 출석'); return; }
+    var now=Date.now(); if(S.log.editXp>=CAP||now-(S.log.lastEditAt||0)<GAP) return;
+    S.log.editXp+=EDIT; S.log.lastEditAt=now; gain(EDIT,'편집');
+  },true);
+  /* 설정 패널 */
+  document.addEventListener('change',function(e){ var t=e.target; if(t&&t.hasAttribute&&t.hasAttribute('data-pet')) setHidden(!t.checked); },true);
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('[data-petx]'); if(!b) return;
+    var k=b.getAttribute('data-petx');
+    if(k==='add') gain(10,'시험');
+    else if(k==='reset'){ S=blank(); S.log.day=today(); save(); shown=''; paint(); say('처음 알로 돌아갔어요'); }
+    else if(k==='home'){ try{ localStorage.removeItem(POS); }catch(_){ } homePos(); say('제자리로 돌아왔어요'); }
+  });
+  window.WSM_PET={
+    panel:function(){
+      return '<h4>미니 펫</h4><label class="chk"><input type="checkbox" data-pet'+(S.hidden?'':' checked')+'> 알 보이기</label>'+
+        '<p class="note">알을 끌어서 원하는 곳에 둘 수 있고, 커서로 살살 문지르면 좋아해요. 출석하면 하루 한 번 +10, 편집하면 +5(하루 15까지) 경험치가 쌓여요. 발표·인쇄·완성본에는 나오지 않아요.</p>'+
+        (BETA?'<div class="pet-dev"><span class="note">베타 시험 · 경험치 <b data-petxp>'+S.xp+'</b></span><button type="button" class="btn" data-petx="add">+10 경험치</button><button type="button" class="btn" data-petx="reset">처음부터</button><button type="button" class="btn" data-petx="home">제자리로</button></div>':'');
+    },
+    state:function(){ return JSON.parse(JSON.stringify(S)); },
+    face:function(){ return face(); }
+  };
+  paint();
+  if(newDay()){ save(); setTimeout(function(){ gain(DAY,'오늘 출석'); },1500); }
 })();
 </script>
 </body>
