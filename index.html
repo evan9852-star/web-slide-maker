@@ -10895,7 +10895,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v94', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v95', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -13018,6 +13018,18 @@ html.pm .pet-strike{display:none!important}
 .ps-btn:disabled{background:#F2F4F7;border-color:#E4E7EC;color:#98A2B3;cursor:default}
 .ps-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#667085}
 @media (prefers-reduced-motion:reduce){.pet-art svg,.pet-glow,.pet-sway,.pet-prop,.pet-z i,.pet-dust{animation:none!important}.pet-h{animation-duration:.01s}.pet-z i{opacity:1}}
+
+/* v95 회원 순위 */
+.rk-row{padding-left:6px;padding-right:6px}
+.rk-row .rk-n{flex:none;width:28px;font-size:15px;font-weight:800;color:#475467;text-align:center;font-variant-numeric:tabular-nums}
+.rk-row:nth-child(-n+3) .rk-n{color:#C2410C}
+.rk-row.me{background:#EAF1FA}
+.rk-row.me .ps-nm{color:#0E2A47}
+.rk-row .ps-nm em{font-style:normal;font-size:11.5px;font-weight:800;color:#0E2A47;border:1px solid #0E2A47;border-radius:4px;padding:0 4px;margin-left:4px}
+.rk-xp{min-width:72px;font-weight:700;color:#0E2A47}
+.rk-gap{text-align:center;color:#98A2B3;font-size:12px;padding:4px 0}
+.ps-empty{padding:20px 0;font-size:13.5px;color:#475467;line-height:1.6}
+.ps-empty .ps-btn{margin-left:6px}
 </style>
 <script id="wsm-pet">
 /* 미니 펫 v91
@@ -13644,6 +13656,35 @@ html.pm .pet-strike{display:none!important}
   function quitDuo(){ var id=duo.id; if(!id) return; var n=NET(); if(n&&n.send) n.send('pet_duo_end',{id:id}); endDuo(id); }
   /* ── 상점 ── */
   var shop=null, tab='items', shopPos=null;
+  /* v95: 회원 리더보드 (서버 rpc leaderboard_top · 누적 경험치) */
+  var RK={rows:null, at:0, busy:false, err:'', off:false};
+  var STG_NM={egg:'알',crack:'금 간 알',ready:'깨어날 준비'};
+  function rankLoad(force){
+    var n=NET(), u=n&&n.user?n.user():'';
+    if(!u||!n.rpc){ RK.err='login'; paintShop(); return; }
+    if(RK.busy||(!force&&RK.rows&&Date.now()-RK.at<60000)) return;
+    RK.busy=true; RK.err='';
+    if(uid&&dirty&&!rpcOff){ try{ push(); }catch(_){ } }
+    n.rpc('leaderboard_top',{p_limit:50}).then(function(d){
+      RK.busy=false; RK.at=Date.now(); RK.rows=Array.isArray(d)?d:[]; paintShop();
+    },function(e){ RK.busy=false; RK.err=missing(e)?'missing':'fail'; RK.off=missing(e); paintShop(); });
+  }
+  function rankHTML(){
+    if(RK.err==='login') return '<p class="ps-empty">로그인하면 회원 순위를 볼 수 있어요.</p>';
+    if(RK.err==='missing') return '<p class="ps-empty">순위 서버를 준비하고 있어요.</p>';
+    if(RK.err==='fail') return '<p class="ps-empty">순위를 불러오지 못했어요. <button type="button" class="ps-btn" data-ps-rk>다시 불러오기</button></p>';
+    if(!RK.rows) return '<p class="ps-empty">순위를 불러오는 중이에요…</p>';
+    if(!RK.rows.length) return '<p class="ps-empty">아직 순위에 오른 회원이 없어요.</p>';
+    var top=[], me=null;
+    RK.rows.forEach(function(r){ if(r.in_top===false) me=r; else top.push(r); });
+    var row=function(r){
+      var nm=String(r.name||'회원'), x=Math.max(0,+r.xp||0);
+      return '<div class="ps-row rk-row'+(r.is_me?' me':'')+'"><span class="rk-n">'+(+r.rank||'-')+'</span>'+
+        '<span class="ps-nm">'+esc(nm)+(r.is_me?' <em>나</em>':'')+'<small>'+(STG_NM[r.stage]||'알')+'</small></span>'+
+        '<span class="ps-pr rk-xp">'+x.toLocaleString('ko-KR')+' XP</span></div>';
+    };
+    return top.map(row).join('')+(me?'<div class="rk-gap" aria-hidden="true">· · ·</div>'+row(me):'');
+  }
   var COIN='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#F5C542" stroke="#B8861B" stroke-width="1.4"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#B8861B" stroke-width="1.2" opacity=".7"/></svg>';
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function miniEgg(w){ return '<span class="ps-pv pet-mini">'+svg('egg',w)+'</span>'; }
@@ -13670,7 +13711,7 @@ html.pm .pet-strike{display:none!important}
           (own?'<button type="button" class="ps-btn" data-ps-wear="'+it.id+'" aria-pressed="'+on+'">'+(on?'벗기':'쓰기')+'</button>'
               :'<button type="button" class="ps-btn buy" data-ps-buy="'+it.id+'"'+(S.coins<it.p?' disabled title="코인이 '+(it.p-S.coins)+' 모자라요"':'')+'>사기</button>')+'</div>';
       });
-    } else {
+    } else if(tab==='motions'){
       MOTIONS.forEach(function(m){
         var own=m.p===0||S.motions.owned.indexOf(m.id)>=0, fe=S.motions.featured===m.id;
         list+='<div class="ps-row">'+motionPv(m.id)+'<span class="ps-nm">'+m.nm+'<small>'+(m.p?'상점 모션':'기본 모션')+'</small></span>'+
@@ -13682,13 +13723,13 @@ html.pm .pet-strike{display:none!important}
     return '<div class="ps-hd"><h3 id="psT">알 상점</h3><button type="button" class="ps-x" data-ps-x aria-label="닫기">'+X_SVG+'</button></div>'+
       '<div class="ps-coin">'+COIN+'<b data-ps-coins>'+S.coins+'</b><span>코인</span></div>'+
       '<div class="ps-today" aria-label="오늘 모은 코인">'+rows+'</div>'+
-      '<div class="ps-tabs" role="tablist"><button type="button" role="tab" data-ps-tab="items" aria-selected="'+(tab==='items')+'">소품</button><button type="button" role="tab" data-ps-tab="motions" aria-selected="'+(tab==='motions')+'">합동 모션</button></div>'+
-      '<div class="ps-list">'+list+'</div>'+
-      (tab==='items'?'':'<p class="ps-note">내 알을 동료 알 가까이 살살 놓으면 둘이 6초 동안 함께 움직여요. 둘 중 한 명만 가지고 있어도 되고, 대표 모션이 있으면 그걸 먼저 해요.</p>');
+      '<div class="ps-tabs" role="tablist"><button type="button" role="tab" data-ps-tab="items" aria-selected="'+(tab==='items')+'">소품</button><button type="button" role="tab" data-ps-tab="motions" aria-selected="'+(tab==='motions')+'">합동 모션</button><button type="button" role="tab" data-ps-tab="rank" aria-selected="'+(tab==='rank')+'">회원 순위</button></div>'+
+      '<div class="ps-list">'+(tab==='rank'?rankHTML():list)+'</div>'+
+      (tab==='rank'?'<p class="ps-note">출석·편집으로 쌓은 누적 경험치 순위예요. 1분마다 새로 불러와요.</p>':tab==='items'?'':'<p class="ps-note">내 알을 동료 알 가까이 살살 놓으면 둘이 6초 동안 함께 움직여요. 둘 중 한 명만 가지고 있어도 되고, 대표 모션이 있으면 그걸 먼저 해요.</p>');
   }
   function paintShop(){
     if(!shop) return;
-    var box=shop.querySelector('.pet-shop'), y=box.scrollTop, f=document.activeElement, fk=f&&f.getAttribute&&(['data-ps-wear','data-ps-buy','data-ps-fe','data-ps-mbuy','data-ps-tab'].filter(function(a){ return f.hasAttribute(a); }).map(function(a){ return '['+a+'="'+f.getAttribute(a)+'"]'; })[0]);
+    var box=shop.querySelector('.pet-shop'), y=box.scrollTop, f=document.activeElement, fk=f&&f.getAttribute&&(['data-ps-wear','data-ps-buy','data-ps-fe','data-ps-mbuy','data-ps-tab','data-ps-rk'].filter(function(a){ return f.hasAttribute(a); }).map(function(a){ return '['+a+'="'+f.getAttribute(a)+'"]'; })[0]);
     box.innerHTML=shopHTML(); box.scrollTop=y;
     if(fk){ var n=box.querySelector(fk); if(n) n.focus(); }
   }
@@ -13696,7 +13737,7 @@ html.pm .pet-strike{display:none!important}
     if(shop) return;
     shop=document.createElement('div'); shop.className='pet-shop-back'; shop.setAttribute('data-gen','');
     shop.innerHTML='<div class="pet-shop" role="dialog" aria-modal="true" aria-labelledby="psT"></div>';
-    document.body.appendChild(shop); paintShop(); placeShop();
+    document.body.appendChild(shop); paintShop(); placeShop(); if(tab==='rank') rankLoad();
     /* 머리 부분(제목 줄)을 잡고 끌면 창이 움직임 */
     shop.addEventListener('pointerdown',function(e){
       var h=e.target.closest&&e.target.closest('.ps-hd'); if(!h||e.target.closest('button')||(e.pointerType==='mouse'&&e.button!==0)) return;
@@ -13712,7 +13753,8 @@ html.pm .pet-strike{display:none!important}
       var b=e.target.closest&&e.target.closest('button'); if(!b) return;
       var v;
       if(b.hasAttribute('data-ps-x')) return closeShop();
-      if((v=b.getAttribute('data-ps-tab'))){ tab=v; paintShop(); return; }
+      if((v=b.getAttribute('data-ps-tab'))){ tab=v; paintShop(); if(v==='rank') rankLoad(); return; }
+      if(b.hasAttribute('data-ps-rk')){ rankLoad(true); return; }
       if((v=b.getAttribute('data-ps-buy'))){ var it=itemOf(v); if(!it||S.coins<it.p||S.items.owned.indexOf(v)>=0) return; S.coins-=it.p; S.items.owned.push(v); S.items.worn[it.slot]=v; save(); paint(); paintShop(); say(it.nm+' 샀어요'); return; }
       if((v=b.getAttribute('data-ps-wear'))){ var w=itemOf(v); if(!w) return; if(S.items.worn[w.slot]===v) delete S.items.worn[w.slot]; else S.items.worn[w.slot]=v; save(); paint(); paintShop(); return; }
       if((v=b.getAttribute('data-ps-mbuy'))){ var m=motionOf(v); if(!m||!m.p||S.coins<m.p||S.motions.owned.indexOf(v)>=0) return; S.coins-=m.p; S.motions.owned.push(v); save(); paint(); paintShop(); return; }
@@ -13739,7 +13781,7 @@ html.pm .pet-strike{display:none!important}
   document.addEventListener('click',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('[data-petx],[data-petshop]'); if(!b) return;
     var k=b.getAttribute('data-petx');
-    if(b.hasAttribute('data-petshop')) openShop();
+    if(b.hasAttribute('data-petshop')){ if(b.getAttribute('data-petshop')==='rank'){ tab='rank'; openShop(); rankLoad(); } else openShop(); }
     else if(k==='add') gain(10,'시험');
     else if(k==='coin'){ S.coins+=50; save(); paint(); paintShop(); }
     else if(k==='reset'){ S=blank(); S.log.day=today(); save(); shown=''; paint(); say('처음 알로 돌아갔어요'); }
@@ -13779,7 +13821,7 @@ html.pm .pet-strike{display:none!important}
     panel:function(){
       return '<h4>미니 펫</h4><label class="chk"><input type="checkbox" data-pet'+(S.hidden?'':' checked')+'> 알 보이기</label>'+
         '<p class="note">알을 끌어서 원하는 곳에 둘 수 있고, 커서로 살살 문지르면 좋아해요. 알을 두 번 누르면 상점이 열려요(코인 <b data-petcoin>'+S.coins+'</b>). 팀 덱에서는 동료 알도 보이고, 동료 알 가까이 살살 놓으면 함께 움직이고 쎄게 던지면 볼링처럼 쓰러뜨려요. 오른쪽 클릭하면 숨겨요. 발표·인쇄·완성본에는 나오지 않아요.</p>'+
-        '<div class="pet-dev"><button type="button" class="btn" data-petshop>상점 열기</button>'+
+        '<div class="pet-dev"><button type="button" class="btn" data-petshop>상점 열기</button><button type="button" class="btn" data-petshop="rank">회원 순위</button>'+
         (BETA?'<span class="note">베타 시험 · 경험치 <b data-petxp>'+S.xp+'</b></span><button type="button" class="btn" data-petx="add">+10 경험치</button><button type="button" class="btn" data-petx="coin">+50 코인</button><button type="button" class="btn" data-petx="reset">처음부터</button><button type="button" class="btn" data-petx="home">제자리로</button>':'')+'</div>';
     },
     state:function(){ return JSON.parse(JSON.stringify(S)); },
