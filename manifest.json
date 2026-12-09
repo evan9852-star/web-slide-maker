@@ -1,9 +1,9 @@
 {
   "name": "Webby",
   "short_name": "Webby",
-  "id": "/web-slide-maker/",
-  "start_url": "/web-slide-maker/",
-  "scope": "/web-slide-maker/",
+  "id": "/webby/",
+  "start_url": "/webby/",
+  "scope": "/webby/",
   "display": "standalone",
   "theme_color": "#0E2A47",
   "background_color": "#FFFFFF",

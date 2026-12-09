@@ -10504,8 +10504,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v86', DEBOUNCE=1800, BIG=2*1024*1024;
-  var RESET_REDIRECT='https://evan9852-star.github.io/web-slide-maker/';
+  var VERSION='v88', DEBOUNCE=1800, BIG=2*1024*1024;
+  var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
   function hasKeyIn(st){ try{ for(var i=0;i<st.length;i++){ if(/^sb-.*-auth-token$/.test(st.key(i)||'')) return true; } }catch(_){} return false; }
@@ -12037,7 +12037,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var INST_KEY='wsm-install-x', INSTP_KEY='wsm-install-pop-x', VER_KEY='wsm-app-ver', NDAY_KEY='wsm-notice-day', NSES_KEY='wsm-notice-x', MSEEN_KEY='wsm-maint-seen', MDIRTY_KEY='wsm-maint-dirty';
   var MODALS='.cm-back,.ime-back,.wc-back,.pw-back';
   function standalone(){ try{ return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true; }catch(_){ return false; } }
-  function onSite(){ return location.protocol==='https:'&&/\/web-slide-maker\//.test(location.pathname); }
+  function onSite(){ return location.protocol==='https:'&&/\/(webby|web-slide-maker)\//.test(location.pathname); }
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
   function lsSet(k,v){ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){} }
   function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(_){ return null; } }
