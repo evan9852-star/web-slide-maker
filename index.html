@@ -4364,7 +4364,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-pet,#wsm-pet-css,.pet,.pet-toast,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-inst,#wsm-inst-css,.ip-back,#wsm-pet,#wsm-pet-css,.pet,.pet-toast,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -10500,6 +10500,106 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 .pw-isteps svg{width:16px;height:16px;vertical-align:-3px;stroke-width:1.5}
 .pw-inote{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--navy,#0A3A78);word-break:keep-all}
 </style>
+<style id="wsm-inst-css">
+/* ?install=1 전용 설치 화면 (완성본·인쇄에는 들어가지 않음) */
+.ip-back{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:24px 0;background:#F6F7F9;overflow-y:auto;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;color:#1F2A37;-webkit-text-size-adjust:100%}
+html.ip-on,html.ip-on body{overflow:hidden!important}
+.ip-card{width:min(440px,92vw);margin:auto;background:#fff;border:1px solid #E5E9F0;border-radius:16px;padding:32px 28px 26px;box-shadow:0 12px 32px rgba(14,42,71,.08)}
+.ip-head{display:flex;align-items:center;gap:16px;margin:0 0 24px}
+.ip-app{width:72px;height:72px;flex:none;border-radius:16px;background:#F26522}
+.ip-name{margin:0;font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:var(--navy,#0E2A47)}
+.ip-sub{margin:4px 0 0;font-size:14px;line-height:1.5;color:#5B6675;word-break:keep-all}
+.ip-msg{margin:0 0 16px;font-size:15px;line-height:1.6;color:#1F2A37;word-break:keep-all}
+.ip-msg b{font-weight:700}
+.ip-pri{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:0;border-radius:10px;background:#F26522;color:#fff;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ip-pri:focus-visible,.ip-sec:focus-visible,.ip-link:focus-visible{outline:2px solid #0E2A47;outline-offset:2px}
+.ip-sec{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-top:10px;border:1px solid #D9DEE5;border-radius:10px;background:#fff;color:#0E2A47;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.ip-link{display:block;margin:14px auto 0;min-height:36px;padding:0 10px;border:0;background:none;font:inherit;font-size:14px;color:#64748B;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ip-steps{list-style:none;margin:0 0 6px;padding:6px 16px;background:#F7F9FC;border:1px solid #E2E8F0;border-radius:10px}
+.ip-steps li{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:15px;line-height:1.5;color:#0E2A47;word-break:keep-all}
+.ip-steps li+li{border-top:1px solid #E7ECF2}
+.ip-n{flex:none;width:18px;font-weight:800;color:#0E2A47}
+.ip-ic{flex:none;width:22px;height:22px;fill:none;stroke:#0E2A47;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ip-note{margin:12px 0 0;font-size:13px;line-height:1.55;color:#64748B;word-break:keep-all}
+.ip-copied{margin:8px 0 0;min-height:20px;font-size:13px;color:#0E7A4B;text-align:center}
+@media print{.ip-back{display:none!important}}
+</style>
+<script id="wsm-inst">
+/* Webby 설치 링크: https://evan9852-star.github.io/webby/?install=1
+   카톡 등 인앱 브라우저는 외부 브라우저로 넘기고, 기기·브라우저마다 할 일 하나만 크게 보여 줌 */
+(function(){
+  var URL_I='https://evan9852-star.github.io/webby/?install=1';
+  var q=location.search||'';
+  if(!/[?&]install=1(&|$)/.test(q)) return;
+  function standalone(){ try{ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(_){ return false; } }
+  function dropParam(){ try{ var u=new URL(location.href); u.searchParams.delete('install'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); }catch(_){} }
+  if(standalone()){ dropParam(); return; }
+  window.__WSM_INSTALL_PAGE=true;
+  var ua=navigator.userAgent||'', bip=null, done=false;
+  var isAnd=/Android/i.test(ua);
+  var isIOS=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var isKakao=/KAKAOTALK/i.test(ua);
+  var isInApp=isKakao||/NAVER\(inapp|NAVER|Instagram|FBAN|FBAV|FB_IAB|\bLine\//.test(ua);
+  var isSamsung=/SamsungBrowser/i.test(ua);
+  var isMacSafari=!isIOS&&/Macintosh/.test(ua)&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua);
+  var isChromium=/Chrome\/|Chromium|Edg\//.test(ua)&&!/OPR\//.test(ua)&&!isSamsung;
+  var INTENT='intent://evan9852-star.github.io/webby/?install=1#Intent;scheme=https;package=com.android.chrome;end';
+  var KAKAO_EXT='kakaotalk://web/openExternal?url='+encodeURIComponent(URL_I);
+  /* 카카오톡: 누르지 않아도 바로 외부 브라우저로 (한 세션에 한 번) */
+  if(isKakao){ var k=''; try{ k=sessionStorage.getItem('wsm-kakao-ext')||''; sessionStorage.setItem('wsm-kakao-ext','1'); }catch(_){}
+    if(!k){ try{ location.href=KAKAO_EXT; }catch(_){} } }
+  function svg(p){ return '<svg class="ip-ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'; }
+  var IC_SHARE=svg('<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>');
+  var IC_ADD=svg('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/>');
+  var IC_TOGGLE=svg('<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>');
+  var back=document.createElement('div'); back.className='ip-back'; back.setAttribute('data-gen',''); back.setAttribute('role','dialog'); back.setAttribute('aria-modal','true'); back.setAttribute('aria-labelledby','ipName');
+  function head(){ return '<div class="ip-head"><span class="ip-app" aria-hidden="true"></span><div><h1 class="ip-name" id="ipName">Webby</h1><p class="ip-sub">상담 · 보장분석 슬라이드 전용 앱</p></div></div>'; }
+  var WEB='<button type="button" class="ip-sec" data-ip="web">웹에서 바로 열기</button>';
+  var COPY='<button type="button" class="ip-sec" data-ip="copy">설치 주소 복사</button><p class="ip-copied" aria-live="polite"></p>';
+  function body(){
+    if(done) return '<p class="ip-msg"><b>설치됐습니다.</b> 홈 화면이나 바탕화면에서 Webby를 열어 주세요.</p>'+WEB;
+    if(isInApp){
+      var who=isKakao?'카카오톡':'이 앱';
+      if(isAnd) return '<p class="ip-msg">'+who+' 안에서는 앱을 설치할 수 없어요. 크롬으로 열어서 설치해 주세요.</p>'+
+        '<a class="ip-pri" href="'+INTENT+'">크롬으로 열어 설치하기</a>'+(isKakao?'<a class="ip-sec" href="'+KAKAO_EXT+'">다른 브라우저로 열기</a>':'')+COPY;
+      return '<p class="ip-msg">'+who+' 안에서는 앱을 설치할 수 없어요. '+(isKakao?'자동으로 Safari가 열리지 않으면 ':'')+'오른쪽 아래 <b>공유</b> 또는 <b>⋮</b> → <b>Safari로 열기</b>를 눌러 주세요.</p>'+
+        (isKakao?'<a class="ip-pri" href="'+KAKAO_EXT+'">Safari로 열기</a>':'')+COPY;
+    }
+    if(bip) return '<button type="button" class="ip-pri" data-ip="install">Webby 앱 설치하기</button>'+
+      '<button type="button" class="ip-link" data-ip="web">설치 없이 웹에서 보기</button>';
+    if(isIOS) return '<ol class="ip-steps">'+
+        '<li><span class="ip-n">1</span>'+IC_SHARE+'<span>위나 아래의 <b>공유</b> 버튼을 누르세요</span></li>'+
+        '<li><span class="ip-n">2</span>'+IC_ADD+'<span><b>홈 화면에 추가</b>를 고르세요</span></li>'+
+        '<li><span class="ip-n">3</span>'+IC_TOGGLE+'<span><b>웹 앱으로 열기</b>를 켠 채로 추가하세요</span></li></ol>'+
+      '<button type="button" class="ip-link" data-ip="web">설치 없이 웹에서 보기</button>';
+    if(isSamsung) return '<p class="ip-msg">주소창 오른쪽 <b>↓</b> 아이콘이나 아래 메뉴 <b>≡</b> → <b>현재 페이지 추가 → 홈 화면</b>을 누르면 앱으로 설치됩니다.</p>'+WEB;
+    if(isMacSafari) return '<p class="ip-msg">Safari 메뉴의 <b>파일 → Dock에 추가</b>를 누르면 앱으로 설치됩니다.</p>'+WEB;
+    if(isChromium&&isAnd) return '<p class="ip-msg">크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르면 설치됩니다. 이미 설치했다면 홈 화면에서 Webby를 열어 주세요.</p>'+WEB;
+    if(isChromium) return '<p class="ip-msg">브라우저 주소창 오른쪽 <b>설치 아이콘</b>을 누르면 바로 설치됩니다. 이미 설치했다면 바탕화면이나 앱 목록에서 Webby를 열어 주세요.</p>'+WEB;
+    return '<p class="ip-msg">이 브라우저에서는 앱을 설치할 수 없어요. 크롬, 엣지, Safari에서 이 주소를 열어 주세요.</p>'+COPY+WEB;
+  }
+  function paint(){ back.innerHTML='<div class="ip-card">'+head()+body()+'</div>'; }
+  function close(){ dropParam(); window.__WSM_INSTALL_PAGE=false; back.remove(); document.documentElement.classList.remove('ip-on'); }
+  function copy(){
+    var ok=function(){ var m=back.querySelector('.ip-copied'); if(m) m.textContent='설치 주소를 복사했어요'; };
+    try{ if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(URL_I).then(ok,fallback); return; } }catch(_){}
+    fallback();
+    function fallback(){ var t=document.createElement('textarea'); t.value=URL_I; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); ok(); }catch(_){} t.remove(); }
+  }
+  back.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-ip]'); if(!b) return;
+    var a=b.getAttribute('data-ip');
+    if(a==='web') return close();
+    if(a==='copy') return copy();
+    if(a==='install'&&bip){ var ev=bip; bip=null; try{ ev.prompt(); }catch(_){}
+      (ev.userChoice||Promise.resolve({})).then(function(c){ if(c&&c.outcome==='accepted'){ done=true; } paint(); },function(){ paint(); }); }
+  });
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); bip=e; if(back.isConnected&&!done) paint(); });
+  window.addEventListener('appinstalled',function(){ done=true; bip=null; if(back.isConnected) paint(); });
+  window.WSM_INSTALL={url:URL_I};
+  paint(); document.documentElement.classList.add('ip-on'); document.body.appendChild(back);
+})();
+</script>
 <script id="wsm-cloud">
 /* ══ 클라우드 동기화 (Supabase) · 맥북 · 아이패드 · 휴대폰에서 같은 덱 이어서 편집
    완성본 내보내기에는 이 스크립트와 스타일이 들어가지 않음. 미로그인 · 오프라인이면 아무것도 하지 않음 ══ */
@@ -10507,7 +10607,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v89', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v90', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -11028,6 +11128,10 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       '<section class="wc-sec"><h4>사용 현황</h4>'+
         (stats?'<dl class="wc-stats"><div><dt>전체 덱</dt><dd>'+stats.decks+'</dd></div><div><dt>최근 7일 수정</dt><dd>'+stats.decks_7d+'</dd></div><div><dt>공용 템플릿</dt><dd>'+stats.templates+'</dd></div></dl>':'<p class="wc-load">불러오는 중…</p>')+
         '<p class="wc-note">숫자만 보여요. 동료의 덱 내용은 관리자도 볼 수 없어요.</p>'+
+      '</section>'+
+      '<section class="wc-sec"><h4>앱 설치 링크</h4>'+
+        '<p class="wc-note">이 링크를 카톡 등으로 보내면 받은 사람의 기기에 맞는 설치 화면이 열려요. 카카오톡에서 누르면 크롬이나 Safari로 넘어가요.</p>'+
+        '<div class="wc-row"><button type="button" data-wc="adm-instlink">앱 설치 링크 복사</button></div>'+
       '</section>'+
       '<section class="wc-sec"><h4>베타 서버</h4>'+
         '<p class="wc-note">출시 전 새 기능을 먼저 시험해 보는 관리자 전용 환경이에요. 운영 데이터와 분리된 별도 서버로 연결되며, 이 관리자 탭에서만 들어갈 수 있어요.</p>'+
@@ -11992,6 +12096,13 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(a==='adm-bump') return admBump();
     if(a==='adm-maint') return admMaint();
     if(a==='adm-revoke') return admRevoke();
+    if(a==='adm-instlink'){
+      var IL='https://evan9852-star.github.io/webby/?install=1';
+      var okc=function(){ toast('앱 설치 링크를 복사했어요',2400); };
+      var fb=function(){ var t=document.createElement('textarea'); t.value=IL; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); okc(); }catch(_){ toast(IL,5000); } t.remove(); };
+      try{ if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(IL).then(okc,fb); return; } }catch(_){}
+      fb(); return;
+    }
     if(a==='adm-beta'){
       if(!C.admin||!C.trusted) return;
       try{ window.localStorage.setItem('wsm-beta-gate',String(Date.now())); }catch(_){}
@@ -12178,8 +12289,9 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     if(/Chrome\/|Chromium|Edg\//.test(ua)&&!/OPR\/|SamsungBrowser/.test(ua)) return 'chromium';
     return 'other';
   }
-  function canInstallHint(){ var pf=platform(); return !!PW.bip||pf==='ios'||pf==='macsafari'||pf==='chromium'; }
+  function canInstallHint(){ if(window.__WSM_INSTALL_PAGE) return false; var pf=platform(); return !!PW.bip||pf==='ios'||pf==='macsafari'||pf==='chromium'; }
   function showInstall(){
+    if(window.__WSM_INSTALL_PAGE) return hideInstall();
     if(standalone()||instHidden()||!onSite()||PW.upd||!canInstallHint()) return hideInstall();
     var pf=platform(), msg='', bt='';
     if(PW.bip){ msg='Webby를 앱으로 설치하면 주소창 없이 더 넓게 쓸 수 있어요'; bt='<button type="button" class="pw-go" data-pw="install">앱 설치</button>'; }
