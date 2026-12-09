@@ -480,6 +480,31 @@ html.sp-open .gal-pop{left:calc(50% - var(--spw,400px) / 2)}
 .gal button:hover{border-color:var(--orange);color:var(--navy);background:#fff}
 .gal button i{width:10px;height:10px;border-radius:3px;background:#fff;border:1px solid var(--n300);flex:none}
 .gal button i.dk{background:var(--navy);border-color:var(--navy)}
+/* v92 도움말: 미니펫 말풍선 + 4개 탭 */
+.hp2{background:#fff;border-radius:12px;width:min(560px,92vw);max-height:90vh;overflow:auto;padding:20px 22px 18px;color:var(--n700);font-size:14px;line-height:1.6;word-break:keep-all;box-shadow:0 18px 48px rgba(14,42,71,.22)}
+.hp2-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hp2-pet{flex:none;width:56px;height:61px;display:block}
+.hp2-pet svg{display:block;width:56px;height:61px;overflow:visible;transform-origin:50% 94%}
+.hp2-pet.hop svg{animation:hp2-hop .45s cubic-bezier(.3,.8,.4,1.3)}
+@keyframes hp2-hop{0%{transform:none}40%{transform:translateY(-6px) scale(.97,1.04)}70%{transform:scale(1.04,.95)}100%{transform:none}}
+.hp2-say{position:relative;flex:1;min-width:0;margin:0;background:#F6F7F9;border:1px solid #E4E7EC;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;color:var(--n900)}
+.hp2-say::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:#F6F7F9;border-left:1px solid #E4E7EC;border-bottom:1px solid #E4E7EC;transform:rotate(45deg)}
+.hp2-x{flex:none;align-self:flex-start;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:var(--n500);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hp2-x:hover{background:#F1F3F6}
+.hp2-x svg{width:14px;height:14px}
+.hp2-tabs{display:flex;gap:18px;border-bottom:1px solid #E4E7EC;overflow-x:auto}
+.hp2-tabs button{flex:none;padding:9px 0;margin:0 0 -1px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:14px;font-weight:600;color:#667085;cursor:pointer;white-space:nowrap}
+.hp2-tabs button[aria-selected=true]{color:var(--n900);border-bottom-color:#F26522}
+.hp2-tabs button:focus-visible{outline:2px solid var(--orange,#F58220);outline-offset:2px}
+.hp2-body ul{list-style:none;margin:0;padding:0}
+.hp2-body li{padding:12px 0;border-bottom:1px solid #F0F2F5}
+.hp2-body li:last-child{border-bottom:0}
+.hp2-body strong{display:block;font-size:14.5px;font-weight:700;color:var(--n900);margin-bottom:2px}
+.hp2-body span{display:block;color:#475467}
+.hp2 kbd{font:inherit;font-size:12px;font-weight:700;background:#F2F4F7;border:1px solid #E4E7EC;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--n900)}
+html.pm .hp2-back{display:none!important}
+@media print{.hp2-back{display:none!important}}
+@media (prefers-reduced-motion:reduce){.hp2-pet.hop svg{animation:none}}
 .hp{background:#fff;border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:26px 28px 22px;font-size:14.5px;line-height:1.65;color:var(--n700)}
 .hp header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .hp h3{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
@@ -4364,7 +4389,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-inst,#wsm-inst-css,.ip-back,#wsm-pet,#wsm-pet-css,.pet,.pet-toast,.pet-shop-back,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-inst,#wsm-inst-css,.ip-back,#wsm-pet,#wsm-pet-css,.pet,.pet-toast,.pet-shop-back,.pet-strike,.hp2-back,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -5048,122 +5073,59 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
   var helpEl=null;
   function openHelp(){
     if(helpEl){ closeHelp(); return; }
-    helpEl=document.createElement('div'); helpEl.className='cm-back'; helpEl.setAttribute('data-gen','');
-    helpEl.innerHTML='<div class="hp" role="dialog" aria-label="도움말"><header><h3>도움말</h3><button type="button" class="x" data-x>닫기 (Esc)</button></header>'+
-      '<p class="intro">상담과 발표에 바로 쓰는 단일 HTML 슬라이드 도구입니다. 내장 폰트 덕분에 어느 PC·태블릿에서나 같은 모양으로 열리고, 발표·배포·PDF로 모두 활용합니다.</p>'+
-      '<input class="hs" type="search" placeholder="찾을 기능 입력  예: AI 프롬프트, 점검, 계산기, PDF" aria-label="도움말 검색">'+
-      '<p class="hs-none" hidden>일치하는 항목이 없습니다. 다른 단어로 검색하십시오.</p>'+
-      '<div class="steps"><div><b>1</b><strong>자료로 덱 만들기</strong>표준 AI 프롬프트를 복사하거나 PDF·엑셀을 끌어넣어 초안을 만듭니다.</div>'+
-      '<div><b>2</b><strong>편집 · 검산 · 점검</strong>글자·표·차트를 수정하고 [계산기]와 [점검]으로 숫자와 디자인을 확인합니다.</div>'+
-      '<div><b>3</b><strong>발표 · 내보내기</strong>[발표 시작]으로 진행하거나 [내보내기 ▾ → 완성본 파일]·PDF로 전달합니다.</div></div>'+
-      '<details open><summary>자료로 덱 만들기 · 계산기 · 품질 점검</summary><ul>'+
-      '<li><b>표준 AI 프롬프트 복사</b>: [자료로 덱 만들기] 상단에서 회차(선택)와 [상담 방향 먼저 검토 후 슬라이드 생성] 여부를 고르고 복사합니다. ChatGPT·Claude·Gemini에 자료와 함께 붙여넣은 뒤 결과 코드블록을 [AI 결과 붙여넣기]에 넣습니다.</li>'+
-      '<li><b>파일 직접 끌어넣기</b>: PDF(표·일반 리포트)·엑셀(행·열 체크박스·자동 차트)·CSV·워드·PPT·이미지를 브라우저 안에서 바로 읽으며, AI 전달 시 개인정보 자동 마스킹을 지원합니다.</li>'+
-      '<li><b>스마트 붙여넣기</b>: AI 결과·엑셀 표·카톡 시황·메모 전체를 한 칸에 붙여넣으면 형식을 자동 판별해 분할·시각화하고, 생성 전 장별 카드에서 선택·제목 수정 후 반영합니다.</li>'+
-      '<li><b>상담 즉석 검산기 ([계산기])</b>: 적립 복리(세전·세후), 연금저축·IRP 세액공제, 세제적격·비적격 구조 비교, 보험료 차액을 즉시 검산해 표나 요약 블록으로 삽입합니다.</li>'+
-      '<li><b>덱 품질 점검 ([점검])</b>: 디자인 가이드와 금융 실무 기준(넘침, 1장 1블록, 표·목록 한도, 유의사항 선고지, 출처 누락)을 자동 점검하고 바로 수정합니다.</li>'+
-      '<li><b>발표용 / 배포용 내보내기</b>: 오른쪽 위 [내보내기 ▾]에서 발표용(큰 글자)과 배포용(상세 메모)을 골라 HTML이나 PDF로 저장합니다.</li></ul></details>'+
-      '<details open><summary>작업 화면 구성</summary><ul><li>열면 바로 <b>편집 화면</b>이에요. 왼쪽 = <b>슬라이드 목록</b>(눌러서 이동 · 끌어서 순서 · 복제 · 숨기기), 가운데 = 슬라이드, 오른쪽 = <b>선택한 것의 편집 도구</b>.</li>'+
-      '<li>오른쪽 도구는 선택에 따라 바뀌어요: 아무것도 안 고르면 <b>이 장</b>(레이아웃 바꾸기 · 배경 · 진행 단계 · 발표자 노트 · 보관함), 글자를 드래그하면 <b>글자</b>, 블록을 누르면 <b>표 · 차트 · 사진</b> 도구.</li>'+
-      '<li>왼쪽 위: 자료 제목 · <b>저장 상태</b>(✓ 저장됨 / ● 저장하지 않은 변경) · 열기 · 저장. 오른쪽 위 <b>▶ 발표 시작</b>.</li>'+
-      '<li><b>내 보관함</b>: 잘 만든 장을 [이 장 → 보관함에 담기]로 저장해 두면 [+ 장 추가] 맨 위에서 복사본으로 꺼내 써요. 이 브라우저에 보관돼요.</li>'+
-      '<li><b>레이아웃 바꾸기</b>: 이 장의 글은 그대로 두고 목록 ↔ 칸 ↔ 비교 ↔ 큰 숫자 ↔ 단계로 바꿔요. 마우스를 올리면 미리보기.</li>'+
-      '<li><b>넘침 정리</b>: 내용이 장을 넘치면 오른쪽에 경고와 함께 [간격 맞춤] [슬라이드 분할]가 떠요.</li></ul></details>'+
-      '<details><summary>글자 고치기</summary><ul><li>[편집]을 켜고 글자를 누르면 바로 고칠 수 있어요.</li>'+
-      '<li><b>글자를 드래그해 선택하면 서식 막대</b>가 바로 위에 떠요. 글꼴(견본을 보고 고름) · 크기(pt, − 숫자 +) · 굵게 · 색 · 서식 지우기.</li>'+
-      '<li>글자 크기는 <b>pt(포인트)</b>예요. 슬라이드가 PPT와 같은 크기라 PPT에서 쓰던 숫자 그대로 쓰면 돼요 (예: 제목 40pt, 본문 15pt).</li>'+
-      '<li>굵게: 글자를 선택하고 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>B</kbd></li>'+
-      '<li>전체 선택 <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>A</kbd>: 누른 칸 안의 글자만 → 한 번 더 누르면 그 블록 → 한 번 더 누르면 그 장 전체. 아무 칸도 안 눌렀으면 지금 보고 있는 장만 선택돼요.</li>'+
-      '<li>주황 음영이 있는 이름·소속·연락처·날짜는 편집 화면에서 바로 고치면 모든 장에 같이 바뀌어요. 각주 유의 문구는 [설정]에서 바꿉니다.</li>'+
-      '<li>실수했다면 <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Z</kbd>로 되돌리고, <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>(또는 <kbd>Ctrl</kbd> + <kbd>Y</kbd>)로 다시 실행해요. 위쪽 바의 되돌리기 · 다시 실행 버튼도 같아요.</li>'+
-      '<li>다른 곳에서 복사한 글은 서식 없이 글자만 들어가요.</li></ul></details>'+
-      '<details><summary>장 추가 · 블록 넣기</summary><ul><li>[편집]을 켜면 위쪽 바 가운데에 [+ 장 추가]와 [+ 블록]이 생겨요.</li>'+
-      '<li>장 추가: 21가지 레이아웃. 마우스를 올리면 미리보기가 떠요. 지금 보고 있는 장 다음에 들어가요.</li>'+
-      '<li>블록 삽입: 글, 표, 차트, 이미지, 숫자, 비교 등. 선택한 블록 아래(없으면 장 맨 아래)에 들어가요.</li>'+
-      '<li>내용이 넘치면 빨간 테두리가 떠요. 블록을 줄이거나 다른 장으로 나누세요.</li></ul></details>'+
-      '<details><summary>이동 · 크기 조절</summary><ul><li>블록을 누르면 선택돼요. 위에 작은 도구 막대(위로 · 아래로 · 복제 · 삭제)가 뜨고, 나머지 서식은 오른쪽 편집 도구에 있어요.</li>'+
-      '<li><b>왼쪽 위 손잡이</b> 잡고 끌기 = 이동 · <b>오른쪽 손잡이</b> = 폭 · <b>오른쪽 아래 모서리</b> = 크기</li>'+
-      '<li>차트와 사진은 몸통을 끌어도 옮겨져요.</li>'+
-      '<li><b>회전</b>: 위쪽 가운데 <b>회전 손잡이</b>를 끌면 돌아가요(15°씩, <kbd>Alt</kbd> = 자유롭게). 사진은 오른쪽 편집 도구의 [90° 회전]으로 사진 자체를 돌릴 수 있고, [회전 초기화]로 원래대로.</li>'+
-      '<li>다른 블록이나 여백 · 정중앙 선에 가까워지면 자동으로 붙고 오렌지 기준선이 보여요. <kbd>Alt</kbd>를 누르고 끌면 자석이 꺼져요.</li>'+
-      '<li>한 번 옮긴 장은 자유 배치가 돼요. [정렬 초기화]로 원래 배치로 돌아갑니다.</li></ul></details>'+
-      '<details><summary>설정 창 크기 · 글자</summary><ul><li>설정 창 <b>왼쪽 가장자리를 끌면</b> 창이 넓어지고 글자도 함께 커져요. 가장자리를 두 번 누르면 원래 크기.</li>'+
-      '<li>여기서 크기를 고를 수도 있어요.</li></ul>'+
-      '<div class="hz"><button type="button" data-hz="-">작게</button><button type="button" data-hz="0">기본</button><button type="button" data-hz="+">크게</button><span class="hzv"></span></div></details>'+
-      '<details><summary>장 배경색</summary><ul><li>[편집] → 위쪽 바의 <b>[배경]</b>: 지금 보고 있는 장의 배경색을 골라요. 견본 · [직접] · [기본으로].</li>'+
-      '<li>[모든 장에 적용]에 체크하면 모든 장이 한꺼번에 바뀌어요. 어두운 색을 고르면 글자가 자동으로 흰색이 돼요.</li></ul></details>'+
-      '<details><summary>사진 넣기</summary><ul><li>사진 파일을 슬라이드 위로 <b>끌어다 놓으면</b> 바로 들어가요. 편집이 꺼져 있으면 자동으로 켜져요.</li>'+
-      '<li>복사한 사진·스크린샷은 편집 중에 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd>만 누르면 지금 보고 있는 장에 들어가요. 사진을 골라 둔 상태면 그 사진이 바뀌어요.</li>'+
-      '<li>위쪽 [사진] 버튼으로 파일을 골라요. 여러 장을 고르면 순서대로 들어가요.</li>'+
-      '<li>빈 사진 자리는 <b>한 번</b> 눌러서, 넣은 사진은 <b>더블클릭</b>해서 바꿔요. 사진 위에 파일을 놓아도 바뀌어요.</li>'+
-      '<li>크기: 모서리 손잡이는 비율 그대로(Shift: 자유롭게), 변 손잡이는 잘라서 틀을 조절해요. 오른쪽 편집 도구에서 크기(%) · 전체 보기/프레임 채우기 · 가로 정렬을 바꿔요.</li>'+
-      '<li>[+ 장 추가 > 사진]에 사진 + 글, 큰 사진, 사진 2장 비교 레이아웃이 있어요.</li>'+
-      '<li>큰 사진은 자동으로 줄여서 넣어요(긴 변 1600px). 투명 배경 PNG(로고 · 도표)는 투명한 그대로 넣어요. 그래도 많이 넣으면 파일이 커져요.</li></ul></details>'+
-      '<details><summary>글꼴</summary><ul><li>[설정 > 표시]에서 제목 글꼴과 본문 글꼴을 따로 골라요.</li>'+
-      '<li>글꼴은 이름 대신 <b>견본 글자</b>를 보고 골라요. 흐리게 보이는 글꼴은 이 PC에 없는 글꼴이에요.</li>'+
-      '<li>블록 하나만 바꾸려면 블록을 누르고 도구 막대의 [글꼴: 기본]을, 글자 몇 개만 바꾸려면 드래그해서 서식 막대의 글꼴을 쓰세요.</li>'+
-      '<li>* 표시 글꼴은 그 PC에 설치돼 있어야 보여요. 어디서나 같게 보이려면 [글꼴 파일 불러오기]로 .woff2 · .ttf · .otf 파일을 넣으세요. 파일 안에 함께 저장돼요.</li></ul></details>'+
-      '<details><summary>표 · 차트</summary><ul><li>표: 칸을 눌러 바로 고쳐요. 도구 막대에서 + 행, + 열, − 행, − 열, 행 강조.</li>'+
-      '<li><b>칸 범위 선택</b>: 표 칸에서 다른 칸으로 <b>드래그</b>하면(또는 <kbd>Shift</kbd>+클릭) 엑셀처럼 칸들이 선택되고 <b>표 서식 창</b>이 떠요. 글꼴 · 크기(pt) · 굵게 · 글자색 · 칸 색 · 정렬 · + / − 행 · + / − 열 · 행 강조 · 내용 지우기 · 서식 지우기. <kbd>Esc</kbd>로 선택 해제, <kbd>Delete</kbd>로 내용 지우기.</li>'+
-      '<li><b>칸 크기</b>: 칸의 오른쪽 경계선을 끌면 열 너비, 아래쪽 경계선을 끌면 행 높이가 바뀌어요. 칸을 <b>우클릭</b>하면 표 서식 창 맨 아래에서 열 너비 · 행 높이를 <b>cm</b>로 적을 수 있어요.</li>'+
-      '<li>칸의 글자 크기를 바꿔도 칸 크기는 그대로예요. <b>표 잠금</b>을 누르면 칸 크기와 행 · 열 추가 · 삭제가 막혀요(글자는 고칠 수 있어요).</li>'+
-      '<li>엑셀에서 여러 칸을 복사해 표의 칸에 붙여넣으면 그 칸부터 채워지고 모자란 행 · 열은 자동으로 늘어나요. 표 밖에서 붙여넣으면 새 표가 생겨요.</li>'+
-      '<li><b>표 밀도</b>: 5열 이상이거나 6행 이상이면 자동으로 <b>조밀</b>, 7열 이상이거나 9행 이상이면 <b>초조밀</b>로 글자 · 여백이 줄어요. 오른쪽 편집 도구의 [기본 / 조밀 / 초조밀]로 직접 바꿀 수 있어요.</li>'+
-      '<li>장이 넘치면 [간격 맞춤]을 한 번 누르세요. 간격 → 글자 → 표 밀도 순서로 줄여 한 장에 맞춰요. 그래도 넘치면 [슬라이드 분할]이 강조돼요(긴 표 하나는 행을 반씩 나눠요).</li>'+
-      '<li>실무 자료 한 장 한도: 표는 5열 × 7행까지(권장 4열 × 5행), 한 장에 표 하나, 병합 칸은 구분 열로 풀어서 넣으세요.</li>'+
-      '<li><b>차트 데이터</b>: 차트를 <b>더블클릭</b>(또는 도구 막대 [데이터 편집])하면 엑셀 같은 표가 떠요. 칸에 바로 입력하면 오른쪽에 바로 그려져요.</li>'+
-      '<li>표 아래 [+ 항목] [+ 계열]로 늘리고 × 로 지워요. <kbd>Enter</kbd> = 아래 칸(마지막이면 새 줄). 엑셀 표를 복사해 아무 칸에 붙여넣으면 한 번에 채워져요.</li>'+
-      '<li>왼쪽 <b>강조(별표) 버튼</b>을 누르면 그 항목이 강조 색으로 표시되며, [강조 항목 외 회색 처리]를 켜면 강조 항목만 색이 남습니다. 계열 이름 옆 <b>색 점</b>으로 계열 색을 바꾸고, <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd>로 적용합니다.</li>'+
-      '<li>강조 항목 번호를 적으면 그 막대(조각)만 강조 색으로 칠해져요.</li>'+
-      '<li><b>퍼센트</b>: 데이터에 45%처럼 적으면 적은 그대로 표시돼요. 최대값을 100으로 두면 막대 길이가 퍼센트와 딱 맞아요. [진행 막대 (%)]는 처음부터 100 기준이에요.</li>'+
-      '<li>차트 종류: 막대, 가로 막대, 누적 막대, 진행 막대(%), 꺾은선, 영역, 도넛, 원형.</li>'+
-      '<li><b>색</b>: 차트는 [데이터 편집]에서 기본 색 · 강조 색 · 계열 색을, 표는 도구 막대의 [색]에서 머리줄 · 강조 행 · % 막대 색을 골라요.</li>'+
-      '<li>표 모양: 도구 막대 [표 모양]을 누를 때마다 기본 → 줄무늬 → 격자 → 머리줄 강조로 바뀌어요. [% 막대]를 켜면 45%처럼 적은 칸이 그만큼 채워져요.</li></ul></details>'+
-      '<details><summary>장 순서 · 진행 단계 · 노트</summary><ul><li>[설정 > 슬라이드]에서 ⋮⋮를 잡고 끌어 순서를 바꿔요. 체크를 풀면 숨겨져요.</li>'+
-      '<li>진행 단계: 장마다 이름을 적으면 위쪽 트랙에 표시돼요. 같은 이름 = 같은 단계, 비우면 트랙 없음.</li>'+
-      '<li>발표자 노트: 발표자 모드에서 내 화면에만 보여요.</li>'+
-      '<li>오른쪽 진행 바: 마우스를 올리면 미리보기, 누르면 그 장으로 이동.</li></ul></details>'+
-      '<details><summary>발표자 모드 · 단축키</summary><div class="kt">'+
-      '<span><kbd>→</kbd> <kbd>Space</kbd></span><span>다음 장</span><span><kbd>←</kbd></span><span>이전 장</span>'+
-      '<span><kbd>3</kbd> <kbd>Enter</kbd></span><span>3번 장으로 이동 (번호 + Enter)</span>'+
-      '<span><kbd>B</kbd> / <kbd>W</kbd></span><span>청중 화면을 검정 / 흰색으로 가리기 (한 번 더 누르면 해제)</span>'+
-      '<span><kbd>F</kbd></span><span>청중 창에서 전체화면</span><span><kbd>Esc</kbd></span><span>발표 종료</span></div>'+
-      '<ul><li>청중 창이 따로 뜨면 프로젝터(TV)로 옮기고 클릭하세요. 내 화면에는 타이머, 다음 장, 노트가 보여요.</li>'+
-      '<li>팝업이 막혀 있으면 한 화면 전체화면 발표로 시작해요. 태블릿은 좌우로 밀거나 화면을 탭해서 넘겨요.</li></ul></details>'+
-      '<details><summary>저장 · 내보내기 · PDF</summary><ul><li><b>저장(왼쪽 위)</b> = 계속 고칠 작업 파일, <b>내보내기(오른쪽 위)</b> = 보여주기용 파일 · PDF.</li><li><b>내보내기 → 완성본 파일</b>: 설정 · 편집 도구가 빠지고 [발표자 모드] [PDF / 인쇄]만 남은 파일. 꺼둔 장은 빠져요.</li>'+
-      '<li><b>작업본 저장 = <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd></b>: PPT처럼 같은 파일에 덮어써요. 처음 한 번만 위치를 물어보고, [작업본 불러오기]로 연 파일은 그 파일에 바로 저장돼요. 다른 이름으로는 <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>. (크롬 · 엣지. 사파리는 새 파일로 내려받아요)</li>'+
-      '<li>이 도구는 외부 서버로 데이터를 전송하지 않습니다. 링크(GitHub Pages)로 열어도 편집 내용은 내 브라우저에만 있고, 저장하면 내 컴퓨터로만 내려받아져요.</li>'+
-      '<li>자동저장이 켜져 있으면 이 브라우저(IndexedDB)에 임시저장되며, [저장]으로 연결한 파일에는 변경 사항이 자동으로 덮어써집니다(크롬·엣지·웨일).</li>'+
-      '<li><b>작업본 불러오기</b> ([설정] 안): 예전에 저장한 작업본을 최신 도구에서 이어서 편집할 수 있어요. 파일은 이 브라우저 안에서만 읽어요.</li>'+
-      '<li>PDF: [PDF / 인쇄] → 대상 \'PDF로 저장\'. 화면 비율에 맞는 용지로 자동 설정돼요.</li>'+
-      '<li>사진은 파일 안에 들어가요. 많이 넣으면 파일이 커져요.</li></ul></details>'+
-      '</div>';
+    var K=function(t){ return '<kbd>'+t+'</kbd>'; };
+    var TABS=[
+      {id:'make',nm:'만들기',face:'smile',say:'자료 올리면 슬라이드 초안을 바로 만들어 드려요.',items:[
+        ['자료로 덱 만들기','보장분석 · 설계서 PDF나 엑셀을 넣으면 장을 나눠 초안을 자동으로 구성해요.'],
+        ['+ 장 추가 · + 블록 · 사진 · 배경','편집 화면 위쪽 바에서 바로 넣어요. 글자는 눌러서 그 자리에서 고쳐요.'],
+        ['단축키',K('⌘Z')+' / '+K('Ctrl+Z')+' 되돌리기 · '+K('←')+' '+K('→')+' 장 이동 · '+K('?')+' 도움말']]},
+      {id:'save',nm:'저장 · 협업',face:'idle',say:'내 덱은 혼자만 보고, 팀 자료는 다 같이 동시에 고쳐요.',items:[
+        ['내 덱','로그인하면 고치는 대로 클라우드에 저장되는 나만의 보관함이에요.'],
+        ['팀 자료','초대 코드로 합류하고, 최대 6명이 동시에 편집해요. 서로의 커서와 알이 보여요.'],
+        ['이 기기 임시 저장','인터넷이 끊기거나 점검 중이면 이 기기에 먼저 저장했다가 이어서 올려요.']]},
+      {id:'show',nm:'발표 · 전달',face:'oh',say:'발표하거나 고객에게 보낼 땐 저랑 편집 버튼은 싹 숨어요.',items:[
+        ['발표 시작','전체 화면으로 깔끔하게 상담해요. '+K('→')+' '+K('Space')+'로 넘기고 '+K('Esc')+'로 끝내요.'],
+        ['내보내기 → 완성본 파일(.html)','편집 도구 · 팀 · 알이 모두 빠진 고객 전달용 파일이에요.'],
+        ['인쇄 / PDF 저장','대상을 PDF로 저장으로 고르면 화면 비율에 맞는 용지로 저장돼요.']]},
+      {id:'app',nm:'앱 · 미니펫',face:'smile',say:'저를 더블클릭하면 상점이 열려요. 쎄게 던지면 쿠당탕 굴러가요!',items:[
+        ['앱 설치','주소 뒤에 ?install=1 을 붙인 링크로 PC · 태블릿 · 휴대폰에 앱처럼 설치해요.'],
+        ['미니펫 조작','<b>문지르기</b> 쓰다듬기 · <b>살살 놓기</b> 합동 모션 · <b>쎄게 던지기</b> 알 볼링 · <b>더블클릭</b> 코인 상점'],
+        ['집중 모드','알을 오른쪽 클릭하면 숨어요. 설정의 미니펫에서 다시 켜요.']]}
+    ];
+    var P=window.WSM_PET, art=P&&P.art?P.art():'';
+    helpEl=document.createElement('div'); helpEl.className='cm-back hp2-back'; helpEl.setAttribute('data-gen','');
+    helpEl.innerHTML='<div class="hp2" role="dialog" aria-modal="true" aria-label="도움말">'+
+      '<div class="hp2-top">'+(art?'<span class="hp2-pet pet-face" data-face="smile" aria-hidden="true">'+art+'</span>':'')+
+        '<p class="hp2-say" aria-live="polite"></p><button type="button" class="hp2-x" data-x aria-label="닫기 (Esc)"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>'+
+      '<div class="hp2-tabs" role="tablist">'+TABS.map(function(t,i){ return '<button type="button" role="tab" id="hp2t-'+t.id+'" data-ht="'+i+'" aria-selected="false" tabindex="-1">'+t.nm+'</button>'; }).join('')+'</div>'+
+      '<div class="hp2-body" role="tabpanel"></div></div>';
     body.appendChild(helpEl);
-    helpEl.addEventListener('click',function(e){ if(e.target===helpEl||e.target.hasAttribute('data-x')) closeHelp(); });
-    helpEl.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.key==='Escape') closeHelp(); });
-    /* 설정 창 크기 (도움말 안에서) */
-    function paintHz(){ var w=parseInt(getComputedStyle(root).getPropertyValue('--spw'))||400; helpEl.querySelector('.hzv').textContent='지금 '+Math.round(w/4)+'% 크기'; }
-    helpEl.querySelector('.hz').addEventListener('click',function(e){ var b=e.target.closest('[data-hz]'); if(!b) return; var k=b.getAttribute('data-hz'), w=parseInt(getComputedStyle(root).getPropertyValue('--spw'))||400;
-      setSpw(k==='0'?400:w+(k==='+'?40:-40)); saveSpw(); fitDoc(); paintHz(); });
-    paintHz();
-    /* 도움말 검색: 낱말이 들어 있는 줄만 남기고 그 메뉴를 펼침 */
-    var hs=helpEl.querySelector('.hs'), none=helpEl.querySelector('.hs-none'), secs=[].slice.call(helpEl.querySelectorAll('details')), steps=helpEl.querySelector('.steps');
-    secs.forEach(function(d){ d.__open=d.open; [].forEach.call(d.querySelectorAll('li,.kt>span'),function(li){ li.__h=li.innerHTML; }); });
-    function mark(html,q){ return html.replace(/(<[^>]+>)|([^<]+)/g,function(m,tag,txt){ if(tag) return tag;
-      return txt.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),function(x){ return '<mark>'+x+'</mark>'; }); }); }
-    hs.addEventListener('input',function(){
-      var q=hs.value.trim(), any=false; steps.hidden=!!q;
-      secs.forEach(function(d){
-        var items=[].slice.call(d.querySelectorAll('li,.kt>span')), head=d.querySelector('summary').textContent, hitHead=q&&head.toLowerCase().indexOf(q.toLowerCase())>-1, hit=false;
-        items.forEach(function(li){ li.innerHTML=li.__h; var ok=!q||hitHead||li.textContent.toLowerCase().indexOf(q.toLowerCase())>-1;
-          li.hidden=!ok; if(q&&ok){ hit=true; li.innerHTML=mark(li.__h,q); } });
-        /* 단축키 표는 짝(키+설명)을 함께 보이기 */
-        var kt=d.querySelector('.kt'); if(kt){ var sp=[].slice.call(kt.children); for(var i=0;i<sp.length;i+=2){ var on=!sp[i].hidden||!(sp[i+1]&&sp[i+1].hidden); sp[i].hidden=!on; if(sp[i+1]) sp[i+1].hidden=!on; } }
-        d.hidden=!!q&&!hit&&!hitHead; d.open=q?(hit||hitHead):d.__open; if(!d.hidden&&q) any=true;
-      });
-      none.hidden=!q||any;
+    var say=helpEl.querySelector('.hp2-say'), pv=helpEl.querySelector('.hp2-pet'), bd=helpEl.querySelector('.hp2-body'), tabs=[].slice.call(helpEl.querySelectorAll('[data-ht]')), cur=-1;
+    function show(i,focus){
+      i=(i+TABS.length)%TABS.length; if(i===cur) return; cur=i; var t=TABS[i];
+      tabs.forEach(function(b,j){ b.setAttribute('aria-selected',j===i?'true':'false'); b.tabIndex=j===i?0:-1; });
+      if(focus) tabs[i].focus();
+      say.textContent=t.say;
+      bd.setAttribute('aria-labelledby','hp2t-'+t.id);
+      bd.innerHTML='<ul>'+t.items.map(function(it){ return '<li><strong>'+it[0]+'</strong><span>'+it[1]+'</span></li>'; }).join('')+'</ul>';
+      if(pv){ pv.setAttribute('data-face',t.face); pv.classList.remove('hop'); void pv.offsetWidth; pv.classList.add('hop'); }
+      try{ localStorage.setItem('wsm-help-tab',String(i)); }catch(_){}
+    }
+    var start=0; try{ start=+localStorage.getItem('wsm-help-tab')||0; }catch(_){}
+    show(start);
+    helpEl.addEventListener('click',function(e){
+      if(e.target===helpEl||(e.target.closest&&e.target.closest('[data-x]'))) return closeHelp();
+      var b=e.target.closest&&e.target.closest('[data-ht]'); if(b) show(+b.getAttribute('data-ht'));
     });
-    hs.focus();
+    helpEl.addEventListener('keydown',function(e){
+      e.stopPropagation();
+      if(e.key==='Escape') return closeHelp();
+      if(e.target.hasAttribute&&e.target.hasAttribute('data-ht')){
+        if(e.key==='ArrowRight'){ e.preventDefault(); show(cur+1,true); }
+        else if(e.key==='ArrowLeft'){ e.preventDefault(); show(cur-1,true); }
+      }
+    });
+    tabs[cur].focus();
     var b=document.getElementById('bHelp'); if(b) b.setAttribute('aria-pressed','true');
   }
   function closeHelp(){ if(helpEl&&helpEl.parentNode) helpEl.parentNode.removeChild(helpEl); helpEl=null; var b=document.getElementById('bHelp'); if(b) b.setAttribute('aria-pressed','false'); }
@@ -10608,7 +10570,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v91', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v92', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -11714,7 +11676,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
       ch.on('broadcast',{event:'cur'},function(m){ var p=m.payload||{}; if(!p.uid||p.uid===C.user.id) return; var q=RT.peers[p.uid]||(RT.peers[p.uid]={uid:p.uid,name:p.name}); q.cx=p.x; q.cy=p.y; q.cs=p.s; q.ct=Date.now(); });
       ch.on('broadcast',{event:'edit'},function(m){ rtRecv(m.payload||{}); });
       ch.on('broadcast',{event:'saved'},function(m){ var p=m.payload||{}; if(C.cur&&C.cur.team&&C.cur.id===id&&p.v>C.cur.version){ C.cur.version=p.v; } if(RT.stale) rtReload(); });
-      ['pet_rub','pet_duo','pet_duo_end'].forEach(function(ev){ ch.on('broadcast',{event:ev},function(m){ petCall('rtRecv',ev,m.payload||{}); }); });
+      ['pet_rub','pet_duo','pet_duo_end','pet_throw','pet_knock'].forEach(function(ev){ ch.on('broadcast',{event:ev},function(m){ petCall('rtRecv',ev,m.payload||{}); }); });
       ch.subscribe(function(s){ if(s==='SUBSCRIBED'){ RT.trackKey=''; rtTrack(); } });
       if(!RT.raf) RT.raf=requestAnimationFrame(rtLoop);
     };
@@ -12578,8 +12540,8 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
 @keyframes pet-land{0%{transform:translateY(-8px) scale(1.04,.98)}30%{transform:translateY(0) scale(1.1,.86)}55%{transform:translateY(-6px) scale(.96,1.06)}78%{transform:translateY(0) scale(1.04,.95)}100%{transform:none}}
 .pet.pet-pop .pet-sway{animation:pet-pop .7s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes pet-pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-.pet .fc,.pet-mini .fc{display:none}
-.pet[data-face=idle] .f-idle,.pet[data-face=blink] .f-blink,.pet[data-face=smile] .f-smile,.pet[data-face=oh] .f-oh,.pet[data-face=sleep] .f-sleep,.pet-mini .f-idle{display:inline}
+.pet .fc,.pet-mini .fc,.pet-face .fc{display:none}
+.pet[data-face=idle] .f-idle,.pet[data-face=blink] .f-blink,.pet[data-face=smile] .f-smile,.pet[data-face=oh] .f-oh,.pet[data-face=sleep] .f-sleep,.pet[data-face=dizzy] .f-dizzy,.pet-mini .f-idle,.pet-face[data-face=idle] .f-idle,.pet-face[data-face=smile] .f-smile,.pet-face[data-face=oh] .f-oh,.pet-face[data-face=blink] .f-blink{display:inline}
 .pet-ch{fill:#F6A9A0;opacity:.72;transition:opacity .25s,fill .25s}
 .pet.pet-on .pet-ch,.pet[data-face=smile] .pet-ch{fill:#F28B97;opacity:1}
 .pet-x{position:absolute;top:-6px;right:-8px;width:22px;height:22px;padding:0;border:1px solid #D9DEE5;border-radius:50%;background:#fff;color:#5B6675;cursor:pointer;opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center}
@@ -12642,10 +12604,26 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
 .pet.duo-bung .pet-prop{width:26px;height:17px;bottom:14px}
 .pd-steam{animation:pd-steam 1.8s ease-in-out infinite}
 @keyframes pd-steam{0%,100%{opacity:.2;transform:translateY(1px)}50%{opacity:.9;transform:translateY(-1px)}}
+/* 던지기 · 알 볼링 */
+.pet.pet-fly{transition:none!important}
+.pet.pet-fly .pet-art svg{animation:none}
+.pet.pet-fly .pet-bub,.pet.pet-fly .pet-x,.pet.pet-fly .pet-tag{opacity:0}
+.pet.pet-boing .pet-art svg{animation:pet-boing .26s ease-out}
+@keyframes pet-boing{0%{transform:scale(.84,1.12)}55%{transform:scale(1.08,.94)}100%{transform:none}}
+.pet-dust{position:absolute;left:-12px;bottom:-6px;width:96px;height:40px;pointer-events:none;animation:pet-dust .4s ease-out forwards}
+.pet-dust svg{display:block;width:100%;height:100%}
+@keyframes pet-dust{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.pet-strike{position:fixed;z-index:82;transform:translate(-50%,-100%);background:#F26522;box-shadow:0 4px 12px rgba(14,42,71,.18);color:#fff;font-family:var(--ui-font);font-size:13px;font-weight:800;padding:5px 10px;border-radius:6px;pointer-events:none;white-space:nowrap;animation:pet-strike 1.2s ease-out forwards}
+@keyframes pet-strike{0%{opacity:0;transform:translate(-50%,-80%) scale(.7)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.08)}25%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%)}}
+html.pm .pet-strike{display:none!important}
+@media print{.pet-strike{display:none!important}}
 /* 상점 */
 .pet-shop-back{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.38);display:flex;align-items:center;justify-content:center;font-family:var(--ui-font)}
 .pet-shop{width:min(460px,92vw);max-height:86vh;overflow:auto;background:#fff;border-radius:12px;padding:20px 20px 16px;color:#1F2A37;box-shadow:0 18px 48px rgba(14,42,71,.22);word-break:keep-all}
-.ps-hd{display:flex;align-items:center;gap:8px}
+.ps-hd{display:flex;align-items:center;gap:8px;cursor:move;touch-action:none;-webkit-user-select:none;user-select:none;margin:-8px -8px 0;padding:8px;border-radius:8px}
+.ps-hd:hover{background:#F7F8FA}
+.pet-shop.ps-drag{box-shadow:0 24px 60px rgba(14,42,71,.30)}
+.pet-shop.ps-drag .ps-hd{cursor:grabbing}
 .ps-hd h3{margin:0;font-size:17px;font-weight:700;flex:1}
 .ps-x{width:32px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:#5B6675;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .ps-x:hover{background:#F1F3F6}
@@ -12675,7 +12653,7 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
 .ps-btn[aria-pressed=true]{background:#FFF1E8;border-color:#F26522;color:#B9470F}
 .ps-btn:disabled{background:#F2F4F7;border-color:#E4E7EC;color:#98A2B3;cursor:default}
 .ps-note{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#667085}
-@media (prefers-reduced-motion:reduce){.pet-art svg,.pet-glow,.pet-sway,.pet-prop,.pet-z i{animation:none!important}.pet-h{animation-duration:.01s}.pet-z i{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pet-art svg,.pet-glow,.pet-sway,.pet-prop,.pet-z i,.pet-dust{animation:none!important}.pet-h{animation-duration:.01s}.pet-z i{opacity:1}}
 </style>
 <script id="wsm-pet">
 /* 미니 펫 v91
@@ -12683,11 +12661,12 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
    - 끌어서 옮기기(wsm-pet-pos), 커서로 쓰다듬기, 60초 입력이 없으면 잠듦, 오른쪽 클릭이나 ×로 숨기기.
    - 팀 덱 실시간: 동료 알(최대 6), 이름표, 다른 장이면 반투명, 쓰다듬기·콕 찌르기(pet_rub), 합동 모션(pet_duo / pet_duo_end).
    - 코인(한국 시간 자정 초기화)과 상점(알 더블클릭): 소품 6종, 합동 모션 3종.
-   - 저장: 로그인하면 rpc my_pet_get / my_pet_save(1초 모아서), 아니면 이 기기 localStorage. */
+   - 저장: 로그인하면 rpc my_pet_get / my_pet_save(1초 모아서), 아니면 이 기기 localStorage.
+   v92: 빠르게 놓으면(12px/프레임 이상) 던지기 — 관성·구르기·벽 반사·먼지·일어나기, 동료 알과 부딪히면 볼링(pet_throw / pet_knock), 2개 이상이면 스트라이크. */
 (function(){
   if(!document.getElementById('deck')||!document.getElementById('sp')) return;
   var root=document.documentElement, GUEST='wsm-pet', POS='wsm-pet-pos', T1=30, T2=60, DAY=10, EDIT=5, CAP=15, GAP=60000, W=72, H=78, M=4;
-  var SLEEP=window.__WSM_PET_SLEEP||60000, DUO=6000, NEAR=64, MAXP=6;
+  var SLEEP=window.__WSM_PET_SLEEP||60000, DUO=6000, NEAR=64, MAXP=6, THROW=12, FRIC=.92, HIT=56;
   var BETA=/\/beta\//.test(location.pathname)||/[?&]petdev\b/.test(location.search);
   var calm=false; try{ calm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
   function NET(){ return (window.WSM&&window.WSM.petNet)||null; }
@@ -12775,6 +12754,8 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
       '<g class="fc f-oh"><circle cx="26" cy="47.5" r="3.7" fill="'+EYE+'"/><circle cx="46" cy="47.5" r="3.7" fill="'+EYE+'"/>'+
         '<circle cx="27.1" cy="46.2" r="1.2" fill="#fff"/><circle cx="47.1" cy="46.2" r="1.2" fill="#fff"/>'+
         '<ellipse cx="36" cy="55" rx="2.2" ry="2.8" fill="#7A3B3B"/></g>'+
+      '<g class="fc f-dizzy"><path d="M26 48m-3.2 0a3.2 3.2 0 1 0 3.2-3.2a2.2 2.2 0 1 0 2.2 2.2a1.1 1.1 0 1 0-1.1 1.1M46 48m-3.2 0a3.2 3.2 0 1 0 3.2-3.2a2.2 2.2 0 1 0 2.2 2.2a1.1 1.1 0 1 0-1.1 1.1" fill="none" stroke="'+EYE+'" stroke-width="1.6" stroke-linecap="round"/>'+
+        '<path d="M31 55.5q1.25-2 2.5 0t2.5 0t2.5 0t2.5 0" fill="none" stroke="'+EYE+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>'+
       '<g class="fc f-sleep"><path d="M22.6 47.6q3.4 3.2 6.8 0M42.6 47.6q3.4 3.2 6.8 0" fill="none" stroke="'+EYE+'" stroke-width="2.2" stroke-linecap="round"/>'+
         '<ellipse cx="36" cy="55.4" rx="1.9" ry="1.4" fill="#7A3B3B"/></g>';
     var crack='';
@@ -12805,10 +12786,11 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   if(!loadPos()) homePos();
   window.addEventListener('resize',function(){ if(el.style.top){ var r=el.getBoundingClientRect(); putAt(r.left,r.top); } else side(el,{x:16,y:innerHeight-H-16}); layout(); });
   /* 그림 · 표정 */
-  var st={drag:false,pet:false,smile:false,blink:false,sleep:false,poke:false,rubbed:0};
+  var st={drag:false,pet:false,smile:false,blink:false,sleep:false,poke:false,rubbed:0,fly:false};
   var duo={id:'',a:'',b:'',motion:'',me:false,t:0,hi:0};
   function face(){
     if(st.drag) return 'oh';
+    if(st.fly) return 'dizzy';
     if(duo.me) return duo.motion==='nap'?'sleep':'smile';
     if(st.poke) return 'oh';
     if(st.pet||st.rubbed>Date.now()||st.smile) return 'smile';
@@ -12862,7 +12844,7 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   }
   /* 대기 모션: 눈 깜빡임 3~5초, 방긋 12~15초, 까딱 4~6초 */
   function rnd(a,b){ return a+Math.random()*(b-a); }
-  function busy(){ return S.hidden||st.drag||st.pet||st.sleep||duo.me||document.hidden; }
+  function busy(){ return S.hidden||st.drag||st.pet||st.sleep||st.fly||duo.me||document.hidden; }
   function loopBlink(){ setTimeout(function(){ if(!busy()&&!st.smile){ st.blink=true; paintFace(); setTimeout(function(){ st.blink=false; paintFace(); },150); } blinkPeer(); loopBlink(); },rnd(3000,5000)); }
   function loopSmile(){ setTimeout(function(){ if(!busy()){ st.smile=true; paintFace(); setTimeout(function(){ st.smile=false; paintFace(); },1500); } loopSmile(); },rnd(12000,15000)); }
   function loopTilt(){ setTimeout(function(){ if(!busy()&&!calm&&!sway.className.replace('pet-sway','').trim()){ var c=Math.random()<.5?'tilt-a':'tilt-b'; sway.classList.add(c); setTimeout(function(){ sway.classList.remove(c); },1000); } loopTilt(); },rnd(4000,6000)); }
@@ -12872,7 +12854,7 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   function wake(){ lastAct=Date.now(); if(!st.sleep) return; st.sleep=false; paintFace(); }
   function act(){ lastAct=Date.now(); if(st.sleep) wake(); }
   ['pointermove','pointerdown','keydown','wheel','touchstart','input'].forEach(function(t){ document.addEventListener(t,act,{passive:true,capture:true}); });
-  setInterval(function(){ if(!st.sleep&&!S.hidden&&!st.drag&&!duo.me&&Date.now()-lastAct>=SLEEP){ st.sleep=true; stopPet(); paintFace(); } },1000);
+  setInterval(function(){ if(!st.sleep&&!S.hidden&&!st.drag&&!st.fly&&!duo.me&&Date.now()-lastAct>=SLEEP){ st.sleep=true; stopPet(); paintFace(); } },1000);
   /* 하트 */
   var HEART='<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13C3 9.2 1 6.6 1 4.2 1 2.2 2.6 1 4.4 1 5.9 1 7.2 1.8 8 3.1 8.8 1.8 10.1 1 11.6 1 13.4 1 15 2.2 15 4.2 15 6.6 13 9.2 8 13Z" fill="#F58FA3" stroke="#E5708A" stroke-width="1" stroke-linejoin="round"/></svg>';
   function hearts(box){
@@ -12915,7 +12897,8 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   art.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse'&&e.button!==0) return;
     var r=el.getBoundingClientRect();
-    drag={id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,on:false};
+    if(st.fly) flyStop(el);
+    drag={id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,on:false,s:[]};
     try{ art.setPointerCapture(e.pointerId); }catch(_){ }
   });
   art.addEventListener('pointermove',function(e){
@@ -12925,21 +12908,28 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
         drag.on=true; st.drag=true; stopPet(); wake(); if(duo.me) quitDuo();
         el.classList.add('pet-lift'); bub.classList.remove('on'); swayClass('wig'); paintFace();
       }
-      putAt(e.clientX-drag.ox,e.clientY-drag.oy); e.preventDefault(); return;
+      putAt(e.clientX-drag.ox,e.clientY-drag.oy); var tn=performance.now(); drag.s.push({t:tn,x:e.clientX,y:e.clientY}); while(drag.s.length>2&&tn-drag.s[0].t>90) drag.s.shift(); e.preventDefault(); return;
     }
     if(e.buttons===0&&e.pointerType!=='touch') myRub.move(e);
   });
   function endDrag(e){
     if(!drag||(e&&e.pointerId!==drag.id)) return;
-    var was=drag.on; drag=null;
+    var was=drag.on, smp=drag.s; drag=null;
     try{ art.releasePointerCapture(e.pointerId); }catch(_){ }
     if(!was) return;
     dragged=true; setTimeout(function(){ dragged=false; },60);
     st.drag=false; el.classList.remove('pet-lift');
     var r=el.getBoundingClientRect(), c=putAt(r.left,r.top); savePos(c);
+    var vv=releaseV(smp,e);
+    if(Math.hypot(vv.x,vv.y)>=THROW){ throwMe(vv.x,vv.y); return; }
     swayClass('land'); setTimeout(function(){ if(sway.classList.contains('land')) swayClass(''); },650);
     paintFace();
     tryDuo();
+  }
+  function releaseV(smp,e){
+    var now=performance.now(), a=smp&&smp[0]; if(!a) return {x:0,y:0};
+    var dt=now-a.t; if(dt<8||dt>160) return {x:0,y:0};
+    var k=16.67/dt; return {x:(e.clientX-a.x)*k,y:(e.clientY-a.y)*k};
   }
   art.addEventListener('pointerup',endDrag); art.addEventListener('pointercancel',endDrag);
   art.addEventListener('click',function(){
@@ -12988,9 +12978,11 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   }
   function peerFace(q){
     var p=q.pet||{};
+    if(q.fly) return 'dizzy';
     if(duo.id&&(q.uid===duo.a||q.uid===duo.b)) return duo.motion==='nap'?'sleep':'smile';
     if(q.rubUntil>Date.now()||q.rub.on()||p.mood==='happy') return 'smile';
     if(p.mood==='oh') return 'oh';
+    if(p.mood==='dizzy') return 'dizzy';
     if(p.sleeping) return 'sleep';
     return q.blink?'blink':'idle';
   }
@@ -13007,13 +12999,13 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   function blinkPeer(){
     var ks=Object.keys(PE); if(!ks.length) return;
     var q=PE[ks[Math.floor(Math.random()*ks.length)]]; if(!q||(q.pet&&q.pet.sleeping)) return;
-    q.blink=true; paintPeer(q); setTimeout(function(){ q.blink=false; paintPeer(q); },150);
+    if(q.fly) return; q.blink=true; paintPeer(q); setTimeout(function(){ q.blink=false; paintPeer(q); },150);
   }
   function layout(){
     var ks=Object.keys(PE).sort(), di=0, per=Math.max(1,Math.floor((innerWidth-16)/80));
     ks.forEach(function(k){
       var q=PE[k], p=q.pet||{}, e=q.el, c;
-      if(q.dpos){ c=q.dpos; e.style.left=c.x+'px'; e.style.top=c.y+'px'; e.style.bottom='auto'; e.style.marginBottom=''; }
+      if(q.fpos||q.dpos){ c=q.fpos||q.dpos; e.style.left=c.x+'px'; e.style.top=c.y+'px'; e.style.bottom='auto'; e.style.marginBottom=''; }
       else if(p.d||typeof p.x!=='number'){
         var s=++di, row=Math.floor(s/per), col=s%per;
         e.style.left=(16+col*80)+'px'; e.style.top=''; e.style.bottom=''; e.style.marginBottom=row?(row*86)+'px':'';
@@ -13045,7 +13037,7 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   function rtState(){
     if(S.hidden) return null;
     var w=S.items.worn, p={x:0,y:0,d:1,st:S.stage,hat:w.head||'',eye:w.face||'',neck:w.neck||'',
-      mood:st.drag?'oh':(st.pet||st.rubbed>Date.now())?'happy':'idle',sleeping:!!st.sleep,mo:S.motions.owned.slice(),fe:S.motions.featured||''};
+      mood:st.fly?'dizzy':st.drag?'oh':(st.pet||st.rubbed>Date.now())?'happy':'idle',sleeping:!!st.sleep,mo:S.motions.owned.slice(),fe:S.motions.featured||''};
     if(el.style.top){ var r=el.getBoundingClientRect(); p.d=0; p.x=+(r.left/Math.max(1,innerWidth-W)).toFixed(3); p.y=+(r.top/Math.max(1,innerHeight-H)).toFixed(3); }
     return p;
   }
@@ -13071,6 +13063,137 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
       else if(PE[p.to]){ var q=PE[p.to]; q.rubUntil=Date.now()+1600; hearts(q.hs); paintPeer(q); }
     } else if(ev==='pet_duo') startDuo(p,false);
     else if(ev==='pet_duo_end') endDuo(p.id);
+    else if(ev==='pet_throw') gotThrow(p);
+    else if(ev==='pet_knock') gotKnock(p);
+  }
+  /* ── 던지기 · 알 볼링 ── */
+  var FL=[], flyRaf=0, flyLast=0, lastT=null, knockedBy='';
+  var DUST='<svg viewBox="0 0 96 40" aria-hidden="true"><g fill="none" stroke="#8A97A8" stroke-width="1.5" stroke-linecap="round"><path d="M18 30l-12-4M20 22l-10-10M30 16l-4-12M66 16l4-12M76 22l10-10M78 30l12-4"/><circle cx="12" cy="34" r="3"/><circle cx="84" cy="34" r="3.4"/><circle cx="24" cy="37" r="2"/><circle cx="73" cy="37" r="2.2"/></g></svg>';
+  function eggE(u){ if(u===uid||u===null) return {el:el,sway:sway,hs:hs,me:true}; var q=PE[u]; return q?{el:q.el,sway:q.sway,hs:q.hs,q:q}:null; }
+  function bounds(){ return {x0:M,x1:innerWidth-W-M,y0:topMin(),y1:innerHeight-H-M}; }
+  function flyStart(E,vx,vy,o){
+    if(!E) return null; o=o||{};
+    var cap=60, sp=Math.hypot(vx,vy); if(sp>cap){ vx*=cap/sp; vy*=cap/sp; }
+    var r=E.el.getBoundingClientRect(), f=E.el.__f;
+    if(!f||FL.indexOf(f)<0){ f={E:E,rot:0}; E.el.__f=f; FL.push(f); }
+    clearTimeout(f.upT); clearTimeout(f.upT2);
+    f.x=typeof o.x==='number'?o.x:r.left; f.y=typeof o.y==='number'?o.y:r.top; f.vx=vx; f.vy=vy; f.T=o.T||null; f.hit=!!o.T; f.by=o.by||'';
+    E.el.classList.add('pet-fly'); E.el.classList.remove('pet-up');
+    E.sway.className='pet-sway'; E.sway.style.transition='none';
+    if(E.me){ st.fly=true; st.pet=false; wake(); bub.classList.remove('on'); paintFace(); }
+    else { E.q.fly=true; E.q.rub.stop(); paintPeer(E.q); }
+    if(!flyRaf){ flyLast=performance.now(); flyRaf=requestAnimationFrame(flyStep); }
+    return f;
+  }
+  function flyPlace(f){
+    var e=f.E.el; e.style.left=f.x+'px'; e.style.top=f.y+'px'; e.style.bottom='auto'; e.style.right='auto'; e.style.marginBottom='';
+    if(f.E.q) f.E.q.fpos={x:f.x,y:f.y};
+    f.E.sway.style.transform='rotate('+f.rot.toFixed(1)+'deg)';
+  }
+  function boing(f){ var e=f.E.el; e.classList.remove('pet-boing'); void e.offsetWidth; e.classList.add('pet-boing'); setTimeout(function(){ e.classList.remove('pet-boing'); },260); }
+  function flyStep(t){
+    var k=Math.min(3,(t-flyLast)/16.67); flyLast=t;
+    var B=bounds();
+    FL.slice().forEach(function(f){
+      f.x+=f.vx*k; f.y+=f.vy*k;
+      var bump=false;
+      if(f.x<B.x0){ f.x=B.x0; f.vx=Math.abs(f.vx)*.72; bump=true; }
+      if(f.x>B.x1){ f.x=B.x1; f.vx=-Math.abs(f.vx)*.72; bump=true; }
+      if(f.y<B.y0){ f.y=B.y0; f.vy=Math.abs(f.vy)*.72; bump=true; }
+      if(f.y>B.y1){ f.y=B.y1; f.vy=-Math.abs(f.vy)*.72; bump=true; }
+      if(bump) boing(f);
+      var fr=Math.pow(FRIC,k); f.vx*=fr; f.vy*=fr;
+      f.rot+=(Math.abs(f.vx)>Math.abs(f.vy)?f.vx:f.vy*(f.vx<0?-1:1))*2.4*k;
+      flyPlace(f);
+      if(f.hit) collide(f);
+      if(Math.hypot(f.vx,f.vy)<.55) settle(f);
+    });
+    flyRaf=FL.length?requestAnimationFrame(flyStep):0;
+  }
+  function centerOf(e){ var r=e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
+  function collide(f){
+    var T=f.T, a={x:f.x+W/2,y:f.y+H/2};
+    Object.keys(PE).forEach(function(k){
+      var q=PE[k]; if(T.knocked[k]||q.el===f.E.el) return;
+      var b=centerOf(q.el), dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
+      if(d>=HIT) return;
+      if(d<1){ dx=f.vx||1; dy=f.vy; d=Math.hypot(dx,dy); }
+      var nx=dx/d, ny=dy/d, along=f.vx*nx+f.vy*ny, sp=Math.max(7,along*1.1);
+      var kvx=nx*sp+f.vx*.2, kvy=ny*sp+f.vy*.2;
+      f.vx=f.vx*.5-nx*Math.max(0,along)*.25; f.vy=f.vy*.5-ny*Math.max(0,along)*.25;
+      T.knocked[k]=1; T.n++;
+      flyStart(eggE(k),kvx,kvy,{T:T});
+      var strike=false, sx=(a.x+b.x)/2, sy=(a.y+b.y)/2-30;
+      if(T.n>=2&&!T.strike){ T.strike=true; strike=true; strikeAt(sx,sy); }
+      var n=NET(); if(n&&n.send) n.send('pet_knock',{id:T.id,to:k,vx:+(kvx/innerWidth).toFixed(5),vy:+(kvy/innerHeight).toFixed(5),strike:strike,sx:+(sx/innerWidth).toFixed(4),sy:+(sy/innerHeight).toFixed(4)});
+    });
+  }
+  function strikeAt(x,y){
+    var b=document.createElement('div'); b.className='pet-strike'; b.setAttribute('data-gen',''); b.textContent='스트라이크!';
+    b.style.left=Math.round(Math.max(40,Math.min(innerWidth-40,x)))+'px'; b.style.top=Math.round(Math.max(60,y))+'px';
+    document.body.appendChild(b); setTimeout(function(){ b.remove(); },1200);
+  }
+  function settle(f){
+    var i=FL.indexOf(f); if(i>=0) FL.splice(i,1);
+    var E=f.E, e=E.el;
+    var d=document.createElement('div'); d.className='pet-dust'; d.innerHTML=DUST; e.appendChild(d); setTimeout(function(){ d.remove(); },420);
+    if(E.me){ var c=putAt(f.x,f.y); savePos(c); }
+    f.upT=setTimeout(function(){
+      var r=((f.rot%360)+540)%360-180; f.rot=0;
+      E.sway.style.transition='none'; E.sway.style.transform='rotate('+r.toFixed(1)+'deg)'; void E.sway.offsetWidth;
+      E.sway.style.transition='transform .45s cubic-bezier(.3,1.4,.5,1)'; E.sway.style.transform='rotate(0deg)';
+      e.classList.add('pet-up');
+      f.upT2=setTimeout(function(){
+        E.sway.style.transition=''; E.sway.style.transform=''; e.classList.remove('pet-fly','pet-up');
+        if(E.me){
+          st.fly=false; paintFace(); swayClass('land'); setTimeout(function(){ if(sway.classList.contains('land')) swayClass(''); },650);
+          if(f.by) say(f.by+'님 알에 맞아 쿠당탕',1800);
+          homeIfOnSlide();
+        } else {
+          E.q.fly=false; paintPeer(E.q);
+          setTimeout(function(){ if(!E.q.fly){ E.q.fpos=null; layout(); } },900);
+        }
+      },470);
+    },800);
+  }
+  function flyStop(e){ var f=e.__f, i=f?FL.indexOf(f):-1; if(i>=0) FL.splice(i,1); if(f){ clearTimeout(f.upT); clearTimeout(f.upT2); }
+    sway.style.transition=''; sway.style.transform=''; el.classList.remove('pet-fly','pet-up'); st.fly=false; paintFace(); }
+  /* 멈춘 알이 슬라이드 가운데에 걸쳐 있으면 2초 뒤 아래 여백으로 데굴 */
+  var homeT=0;
+  function onSlide(){
+    var c=centerOf(el), ss=document.querySelectorAll('#deck > section');
+    for(var i=0;i<ss.length;i++){ var r=ss[i].getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||!r.width) continue;
+      var mx=r.width*.12, my=r.height*.12; if(c.x>r.left+mx&&c.x<r.right-mx&&c.y>r.top+my&&c.y<r.bottom-my) return true; }
+    return false;
+  }
+  function homeIfOnSlide(){
+    clearTimeout(homeT);
+    homeT=setTimeout(function(){
+      if(st.drag||st.fly||S.hidden||!onSlide()) return;
+      var r=el.getBoundingClientRect(), ty=innerHeight-H-16;
+      el.classList.add('pet-roll'); el.style.transition='top .9s cubic-bezier(.3,.8,.4,1)';
+      putAt(r.left,ty); sway.style.transition='transform .9s cubic-bezier(.3,.8,.4,1)'; sway.style.transform='rotate(360deg)';
+      setTimeout(function(){ el.style.transition=''; sway.style.transition='none'; sway.style.transform=''; void sway.offsetWidth; sway.style.transition=''; el.classList.remove('pet-roll'); var rr=el.getBoundingClientRect(); savePos({x:rr.left,y:rr.top}); },950);
+    },2000);
+  }
+  function throwMe(vx,vy){
+    if(duo.me) quitDuo();
+    var T={id:(uid||'g').slice(0,6)+Date.now().toString(36),knocked:{},n:0,strike:false}; lastT=T;
+    var r=el.getBoundingClientRect(), n=NET();
+    if(n&&n.send) n.send('pet_throw',{id:T.id,x:+(r.left/Math.max(1,innerWidth-W)).toFixed(4),y:+(r.top/Math.max(1,innerHeight-H)).toFixed(4),vx:+(vx/innerWidth).toFixed(5),vy:+(vy/innerHeight).toFixed(5)});
+    flyStart({el:el,sway:sway,hs:hs,me:true},vx,vy,{T:T});
+  }
+  function gotThrow(p){
+    var q=PE[p.uid]; if(!q||typeof p.vx!=='number') return;
+    var x=typeof p.x==='number'?p.x*(innerWidth-W):undefined, y=typeof p.y==='number'?p.y*(innerHeight-H):undefined;
+    flyStart(eggE(p.uid),p.vx*innerWidth,p.vy*innerHeight,{x:x,y:y});
+  }
+  function gotKnock(p){
+    if(typeof p.vx!=='number') return;
+    var nm=String(p.name||'동료').replace(/\(관리자\)$/,'');
+    if(p.to===uid){ if(S.hidden) return; knockedBy=nm; flyStart({el:el,sway:sway,hs:hs,me:true},p.vx*innerWidth,p.vy*innerHeight,{by:nm}); }
+    else if(PE[p.to]) flyStart(eggE(p.to),p.vx*innerWidth,p.vy*innerHeight,{});
+    if(p.strike&&typeof p.sx==='number') strikeAt(p.sx*innerWidth,p.sy*innerHeight);
   }
   /* ── 합동 모션 ── */
   var PROP={
@@ -13140,7 +13263,7 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   }
   function quitDuo(){ var id=duo.id; if(!id) return; var n=NET(); if(n&&n.send) n.send('pet_duo_end',{id:id}); endDuo(id); }
   /* ── 상점 ── */
-  var shop=null, tab='items';
+  var shop=null, tab='items', shopPos=null;
   var COIN='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#F5C542" stroke="#B8861B" stroke-width="1.4"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#B8861B" stroke-width="1.2" opacity=".7"/></svg>';
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function miniEgg(w){ return '<span class="ps-pv pet-mini">'+svg('egg',w)+'</span>'; }
@@ -13178,10 +13301,10 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
     }
     return '<div class="ps-hd"><h3 id="psT">알 상점</h3><button type="button" class="ps-x" data-ps-x aria-label="닫기">'+X_SVG+'</button></div>'+
       '<div class="ps-coin">'+COIN+'<b data-ps-coins>'+S.coins+'</b><span>코인</span></div>'+
-      '<div class="ps-today" aria-label="오늘 모은 코인"><p class="ps-cap">오늘 모은 코인 · 한국 시간 자정에 다시 채워져요</p>'+rows+'</div>'+
+      '<div class="ps-today" aria-label="오늘 모은 코인">'+rows+'</div>'+
       '<div class="ps-tabs" role="tablist"><button type="button" role="tab" data-ps-tab="items" aria-selected="'+(tab==='items')+'">소품</button><button type="button" role="tab" data-ps-tab="motions" aria-selected="'+(tab==='motions')+'">합동 모션</button></div>'+
       '<div class="ps-list">'+list+'</div>'+
-      '<p class="ps-note">'+(tab==='items'?'쓴 소품은 팀 덱을 함께 보는 동료 화면에도 보여요. 횟수를 다 채운 뒤에도 기능은 그대로 쓸 수 있고 코인만 더 쌓이지 않아요.':'내 알을 동료 알 가까이 놓으면 둘이 6초 동안 함께 움직여요. 둘 중 한 명만 가지고 있어도 되고, 대표 모션이 있으면 그걸 먼저 해요.')+'</p>';
+      (tab==='items'?'':'<p class="ps-note">내 알을 동료 알 가까이 살살 놓으면 둘이 6초 동안 함께 움직여요. 둘 중 한 명만 가지고 있어도 되고, 대표 모션이 있으면 그걸 먼저 해요.</p>');
   }
   function paintShop(){
     if(!shop) return;
@@ -13193,7 +13316,16 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
     if(shop) return;
     shop=document.createElement('div'); shop.className='pet-shop-back'; shop.setAttribute('data-gen','');
     shop.innerHTML='<div class="pet-shop" role="dialog" aria-modal="true" aria-labelledby="psT"></div>';
-    document.body.appendChild(shop); paintShop();
+    document.body.appendChild(shop); paintShop(); placeShop();
+    /* 머리 부분(제목 줄)을 잡고 끌면 창이 움직임 */
+    shop.addEventListener('pointerdown',function(e){
+      var h=e.target.closest&&e.target.closest('.ps-hd'); if(!h||e.target.closest('button')||(e.pointerType==='mouse'&&e.button!==0)) return;
+      var box=shop.querySelector('.pet-shop'), r=box.getBoundingClientRect(), ox=e.clientX-r.left, oy=e.clientY-r.top;
+      e.preventDefault(); box.classList.add('ps-drag');
+      function mv(ev){ shopPos={x:Math.max(80-r.width,Math.min(innerWidth-80,ev.clientX-ox)),y:Math.max(0,Math.min(innerHeight-56,ev.clientY-oy))}; placeShop(); }
+      function up(){ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); box.classList.remove('ps-drag'); }
+      addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+    });
     var x=shop.querySelector('[data-ps-x]'); if(x) x.focus();
     shop.addEventListener('mousedown',function(e){ if(e.target===shop) closeShop(); });
     shop.addEventListener('click',function(e){
@@ -13206,6 +13338,11 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
       if((v=b.getAttribute('data-ps-mbuy'))){ var m=motionOf(v); if(!m||!m.p||S.coins<m.p||S.motions.owned.indexOf(v)>=0) return; S.coins-=m.p; S.motions.owned.push(v); save(); paint(); paintShop(); return; }
       if((v=b.getAttribute('data-ps-fe'))){ S.motions.featured=S.motions.featured===v?'':v; save(); paintShop(); return; }
     });
+  }
+  function placeShop(){
+    var box=shop&&shop.querySelector('.pet-shop'); if(!box||!shopPos) return;
+    var x=Math.max(80-box.offsetWidth,Math.min(innerWidth-80,shopPos.x)), y=Math.max(0,Math.min(innerHeight-56,shopPos.y));
+    box.style.position='fixed'; box.style.left=x+'px'; box.style.top=y+'px'; box.style.margin='0';
   }
   function closeShop(){ if(!shop) return; shop.remove(); shop=null; try{ art.focus({preventScroll:true}); }catch(_){ } }
   document.addEventListener('keydown',function(e){ if(shop&&e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); closeShop(); } },true);
@@ -13261,7 +13398,7 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
   window.WSM_PET={
     panel:function(){
       return '<h4>미니 펫</h4><label class="chk"><input type="checkbox" data-pet'+(S.hidden?'':' checked')+'> 알 보이기</label>'+
-        '<p class="note">알을 끌어서 원하는 곳에 둘 수 있고, 커서로 살살 문지르면 좋아해요. 알을 두 번 누르면 상점이 열려요(코인 <b data-petcoin>'+S.coins+'</b>). 팀 덱에서는 동료 알도 보이고, 동료 알 가까이 놓으면 함께 움직여요. 발표·인쇄·완성본에는 나오지 않아요.</p>'+
+        '<p class="note">알을 끌어서 원하는 곳에 둘 수 있고, 커서로 살살 문지르면 좋아해요. 알을 두 번 누르면 상점이 열려요(코인 <b data-petcoin>'+S.coins+'</b>). 팀 덱에서는 동료 알도 보이고, 동료 알 가까이 살살 놓으면 함께 움직이고 쎄게 던지면 볼링처럼 쓰러뜨려요. 오른쪽 클릭하면 숨겨요. 발표·인쇄·완성본에는 나오지 않아요.</p>'+
         '<div class="pet-dev"><button type="button" class="btn" data-petshop>상점 열기</button>'+
         (BETA?'<span class="note">베타 시험 · 경험치 <b data-petxp>'+S.xp+'</b></span><button type="button" class="btn" data-petx="add">+10 경험치</button><button type="button" class="btn" data-petx="coin">+50 코인</button><button type="button" class="btn" data-petx="reset">처음부터</button><button type="button" class="btn" data-petx="home">제자리로</button>':'')+'</div>';
     },
@@ -13273,7 +13410,8 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
     rtPeers:rtPeers,
     rtRecv:rtRecv,
     shop:openShop,
-    _dbg:function(){ return {uid:uid,key:key,rpcOff:rpcOff,duo:JSON.parse(JSON.stringify(duo)),peers:Object.keys(PE),sleep:st.sleep}; }
+    art:function(){ return svg(S.stage,S.items.worn); },
+    _dbg:function(){ return {uid:uid,key:key,rpcOff:rpcOff,duo:JSON.parse(JSON.stringify(duo)),peers:Object.keys(PE),sleep:st.sleep,fly:st.fly,flying:FL.length,lastThrow:lastT?{n:lastT.n,strike:lastT.strike,knocked:Object.keys(lastT.knocked)}:null,knockedBy:knockedBy}; }
   };
   paint();
   (function boot(){
