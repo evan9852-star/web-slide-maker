@@ -4468,7 +4468,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
       out.final=true; delete out.mcare;
       out.slides.forEach(function(it){ if(!it.on){ var x=cl.querySelector('#'+it.id); if(x) x.parentNode.removeChild(x); } });
       out.slides=out.slides.filter(function(it){ return it.on; });
-      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-inst,#wsm-inst-css,.ip-back,#wsm-pet,#wsm-pet-css,#wsm-tb94,.pet,.pet-toast,.pet-shop-back,.pet-strike,.hp2-back,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box,.rt-sl'),function(n){ n.parentNode.removeChild(n); });
+      [].forEach.call(cl.querySelectorAll('#bHelp,#bImport,#bCalc,#bAudit,#bSet,#bEdit,#bSave,#bExport,#bCloud,.wc-slot,.wc-notice,#sp,template,#wsm-cloud,#wsm-cloud-css,#wsm-inst,#wsm-inst-css,.ip-back,#wsm-pet,#wsm-pet-css,#wsm-tb94,.pet,.pet-toast,.pet-overtake,.pet-shop-back,.pet-strike,.hp2-back,.wc-tops,.pw-inst,.pw-maint,.pw-back,.pw-beta-gate,.wc-nbtn,link[rel=manifest],link[rel=apple-touch-icon],link[rel=icon],meta[name=theme-color],meta[name=mobile-web-app-capable],meta[name^=apple-mobile-web-app],.rt-lay,.rt-who,.rt-th,.rt-cur,.rt-box,.rt-sl'),function(n){ n.parentNode.removeChild(n); });
       var pmb=cl.querySelector('#bPm'); if(pmb){ pmb.textContent='발표자 모드'; pmb.classList.remove('primary'); }
     }
     cl.querySelector('#cfg').textContent='\n'+JSON.stringify(out,null,2)+'\n';
@@ -10963,7 +10963,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v102', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v103', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -13009,8 +13009,8 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
 .pet[hidden]{display:none}
 html.is-mob.edit .pet{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 body:has(.pw-inst) .pet{bottom:56px}
-html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
-@media print{.pet,.pet-toast,.pet-shop-back{display:none!important}}
+html.pm .pet,html.pm .pet-toast,html.pm .pet-overtake,html.pm .pet-shop-back{display:none!important}
+@media print{.pet,.pet-toast,.pet-overtake,.pet-shop-back{display:none!important}}
 .pet-art{display:block;width:72px;height:78px;padding:0;margin:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .pet.pet-lift .pet-art{cursor:grabbing}
 .pet-art:focus-visible{outline:2px solid var(--orange,#F58220);outline-offset:3px;border-radius:14px}
@@ -13056,6 +13056,28 @@ html.pm .pet,html.pm .pet-toast,html.pm .pet-shop-back{display:none!important}
 @keyframes pet-hr{0%{opacity:0;transform:translateY(4px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-36px) scale(1.05)}}
 .pet-toast{position:fixed;left:50%;bottom:24px;z-index:9000;transform:translate(-50%,8px);background:#1F2A37;color:#fff;font-family:var(--ui-font);font-size:13px;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 .pet-toast.on{opacity:1;transform:translate(-50%,0)}
+/* v103: 접속 시 미니게임 순위 추월 알림 카드 */
+.pet-overtake{position:fixed;left:50%;bottom:24px;z-index:9050;transform:translate(-50%,14px);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);background:#1F2A37;color:#fff;font-family:var(--ui-font);padding:11px 12px 11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 32px rgba(15,23,42,.32);opacity:0;transition:opacity .24s ease,transform .24s cubic-bezier(.2,.9,.3,1)}
+.pet-overtake.on{opacity:1;transform:translate(-50%,0)}
+.pet-overtake .po-av{flex:0 0 auto;width:36px;height:40px;display:flex;align-items:center;justify-content:center}
+.pet-overtake .po-av svg{width:34px;height:38px;display:block}
+.pet-overtake .po-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pet-overtake .po-t{font-size:13.5px;font-weight:700;line-height:1.35;color:#fff;word-break:keep-all}
+.pet-overtake .po-t b{color:#FDBA74}
+.pet-overtake .po-s{font-size:12px;line-height:1.35;color:#CBD5E1;word-break:keep-all}
+.pet-overtake .po-go{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:8px;background:#F58220;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.pet-overtake .po-go:hover{background:#EA6C0A}
+.pet-overtake .po-go:active{transform:scale(.97)}
+.pet-overtake .po-x{flex:0 0 auto;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:transparent;color:#94A3B8;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pet-overtake .po-x:hover{background:rgba(255,255,255,.1);color:#fff}
+@media (max-width:520px){
+  .pet-overtake{bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:9px;padding:10px 10px 10px 11px}
+  .pet-overtake .po-av{width:30px;height:34px}
+  .pet-overtake .po-av svg{width:28px;height:32px}
+  .pet-overtake .po-t{font-size:12.5px}
+  .pet-overtake .po-s{font-size:11px}
+  .pet-overtake .po-go{height:30px;padding:0 10px;font-size:12px}
+}
 .sp .pet-dev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0}
 /* 잠자기: 60초 동안 아무 입력이 없으면 */
 .pet-z{display:none;position:absolute;right:-2px;top:-6px;width:28px;height:30px;pointer-events:none;font-weight:800;color:#55657C;line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff}
@@ -15215,6 +15237,7 @@ html.pm .pet-strike{display:none!important}
     }
     prune(); save(); paint();
     if(score>0&&(RK.cache.total||RK.cache.week)){ if(RK.cache.total) RK.cache.total.at=0; if(RK.cache.week) RK.cache.week.at=0; RK.peekAt=0; setTimeout(function(){ if(uid&&dirty&&!rpcOff){ try{ push(); }catch(_){ } } },300); }
+    if(score>0&&uid){ setTimeout(function(){ rkSnapRefresh(gid); },1600); }
     MG.score=score;
     MG.over={gid:gid,score:score,isBest:isBest,coinGot:coinGot,eggGot:eggGot,eggFull:eggFull,eggCapped:eggCapped};
     mgPaintOverlay();
@@ -15837,7 +15860,10 @@ html.pm .pet-strike{display:none!important}
     if(uid&&dirty&&!rpcOff){ try{ push(); }catch(_){ } }
     var pr=(m==='xp')?n.rpc('leaderboard_top',{p_limit:50}):(m==='week')?n.rpc('leaderboard_week',{p_limit:50}):n.rpc('leaderboard_minigame',{p_game:m,p_limit:50});
     pr.then(function(d){
-      RK.busy=false; RK.cache[m]={rows:Array.isArray(d)?d:[],at:Date.now()}; paintShop();
+      var rows=Array.isArray(d)?d:[];
+      RK.busy=false; RK.cache[m]={rows:rows,at:Date.now()};
+      if(m==='week'||mgDef(m)) rkSnapSave(m,rows);
+      paintShop();
     },function(e){ RK.busy=false; RK.err=missing(e)?'missing':'fail'; paintShop(); });
   }
   /* v101: 주간 순위 — 한국 시간 월요일 0시에 새로 시작, 1~3위 큰 보상, 4·5위 작은 보상 */
@@ -15970,9 +15996,142 @@ html.pm .pet-strike{display:none!important}
     RK.peekAt=Date.now();
     var pr=sm==='week'?n.rpc('leaderboard_week',{p_limit:50}):n.rpc('leaderboard_minigame',{p_game:'total',p_limit:50});
     pr.then(function(d){
-      RK.cache[sm]={rows:Array.isArray(d)?d:[],at:Date.now()};
+      var rows=Array.isArray(d)?d:[];
+      RK.cache[sm]={rows:rows,at:Date.now()};
+      if(sm==='week') rkSnapSave(sm,rows);
       if(shop&&tab==='games'&&!MG.cur) paintShop();
     },function(e){ if(sm==='week'&&missing(e)){ RK.weekOff=true; RK.peekAt=0; rkPeek(); } });
+  }
+  /* ── v103: 접속 시 미니게임 순위 추월 알림 (서버 추가 없이 직전 스냅샷과 비교) ── */
+  var rkWatchedFor='';
+  function rkSnapKey(){ return 'wsm-rk-snap:'+(uid||'guest'); }
+  function rkSnapRead(){ try{ var o=JSON.parse(localStorage.getItem(rkSnapKey())||'{}'); return obj(o)?o:{}; }catch(_){ return {}; } }
+  function rkSnapWrite(map){ try{ localStorage.setItem(rkSnapKey(),JSON.stringify(map)); }catch(_){ } }
+  function rkExtract(rows){
+    var top=[], me=null;
+    (rows||[]).forEach(function(r){ if(r.in_top===false) me=r; else { top.push(r); if(r.is_me) me=r; } });
+    top.sort(function(a,b){ return (+a.rank||999)-(+b.rank||999); });
+    return {top:top,me:me};
+  }
+  function rkSnapCheck(m,rows,detect){
+    var R=rkExtract(rows), me=R.me;
+    if(!me||!(+me.rank>0)) return null;
+    var map=rkSnapRead(), prev=map[m], wk=m==='week'?weekKey():'';
+    if(m==='week'&&prev&&prev.wk!==wk) prev=null;
+    var curRank=+me.rank, curScore=rkScore(m,me);
+    var curAbove=R.top.filter(function(r){ return !r.is_me&&(+r.rank||999)<curRank; });
+    var ev=null;
+    if(detect&&prev&&(+prev.rank>0)&&curRank>+prev.rank){
+      var prevAbove=Array.isArray(prev.above)?prev.above:[];
+      var passed=curAbove.filter(function(r){ return prevAbove.indexOf(String(r.name||''))<0; });
+      var whoRow=passed.length?passed[passed.length-1]:null;
+      if(!whoRow){
+        R.top.forEach(function(r){ if(!r.is_me&&+r.rank===curRank-1) whoRow=r; });
+      }
+      if(!whoRow){
+        R.top.forEach(function(r){ if(!r.is_me&&+r.rank===+prev.rank) whoRow=r; });
+      }
+      if(whoRow){
+        var md=rkModeDef(m), gd=mgDef(m);
+        var whoScore=rkScore(m,whoRow);
+        ev={
+          mode:m,
+          who:String(whoRow.name||'회원'),
+          extra:Math.max(0,passed.length-1),
+          egg:whoRow.egg_kind||'cream',
+          fromRank:+prev.rank,
+          toRank:curRank,
+          gap:Math.max(1,whoScore-curScore+1),
+          unit:gd?gd.unit:md.unit,
+          label:m==='week'?'이번 주 순위':(gd?gd.nm:md.nm),
+          drop:curRank-+prev.rank
+        };
+      }
+    }
+    map[m]={wk:wk,rank:curRank,score:curScore,above:curAbove.map(function(r){ return String(r.name||''); })};
+    rkSnapWrite(map);
+    return ev;
+  }
+  function rkSnapSave(m,rows){ try{ rkSnapCheck(m,rows,false); }catch(_){} }
+  function rkSnapRefresh(gid){
+    var n=NET(), u=n&&n.user?n.user():'';
+    if(!u||!n.rpc) return;
+    var modes=['week']; if(gid&&mgDef(gid)) modes.push(gid);
+    modes.forEach(function(m){
+      var pr=m==='week'?n.rpc('leaderboard_week',{p_limit:50}):n.rpc('leaderboard_minigame',{p_game:m,p_limit:50});
+      pr.then(function(d){
+        var rows=Array.isArray(d)?d:[];
+        RK.cache[m]={rows:rows,at:Date.now()};
+        rkSnapSave(m,rows);
+      },function(){});
+    });
+  }
+  function showOvertake(ev){
+    if(!ev) return;
+    var old=document.querySelector('.pet-overtake'); if(old) old.remove();
+    var kd=eggKind(ev.egg);
+    var whoTxt=esc(ev.who)+'님'+(ev.extra>0?' 외 '+ev.extra+'명':'');
+    var subTxt=esc(ev.label)+' · '+ev.fromRank+'위 → '+ev.toRank+'위 · '+ev.gap.toLocaleString('ko-KR')+ev.unit+' 차이'+(ev.more>0?' · 외 '+ev.more+'건':'');
+    var ctaTxt=ev.mode==='week'?'도전하기':'바로 설욕하기';
+    var box=document.createElement('div');
+    box.className='pet-overtake';
+    box.setAttribute('data-gen','');
+    box.setAttribute('role','status');
+    box.innerHTML=
+      '<span class="po-av pet-mini">'+svg('egg',{},kd.id)+'</span>'+
+      '<div class="po-txt">'+
+        '<div class="po-t"><b>'+whoTxt+'</b>이 내 기록을 이겼어요!</div>'+
+        '<div class="po-s">'+subTxt+'</div>'+
+      '</div>'+
+      '<button type="button" class="po-go">'+ctaTxt+'</button>'+
+      '<button type="button" class="po-x" aria-label="닫기">×</button>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function(){ box.classList.add('on'); });
+    var timer=0;
+    function dismiss(){ clearTimeout(timer); box.classList.remove('on'); setTimeout(function(){ if(box.parentNode) box.remove(); },260); }
+    function arm(){ clearTimeout(timer); timer=setTimeout(dismiss,10000); }
+    arm();
+    box.addEventListener('mouseenter',function(){ clearTimeout(timer); });
+    box.addEventListener('mouseleave',arm);
+    box.querySelector('.po-x').addEventListener('click',dismiss);
+    box.querySelector('.po-go').addEventListener('click',function(){
+      dismiss();
+      tab='games';
+      if(ev.mode!=='week'&&mgDef(ev.mode)){ MG.cur=ev.mode; MG.over=null; }
+      else { MG.cur=''; MG.over=null; }
+      openShop();
+    });
+  }
+  function rkWatch(){
+    var n=NET(), u=n&&n.user?n.user():'';
+    if(!u||!n.rpc||rkWatchedFor===u) return;
+    rkWatchedFor=u;
+    var map=rkSnapRead(), modes=[];
+    if(myWeekTotal()>0||map.week) modes.push('week');
+    MG_LIST.forEach(function(g){ if((S.games[g.id]||0)>0||map[g.id]) modes.push(g.id); });
+    if(!modes.length) return;
+    var jobs=modes.map(function(m){
+      var pr=m==='week'?n.rpc('leaderboard_week',{p_limit:50}):n.rpc('leaderboard_minigame',{p_game:m,p_limit:50});
+      return pr.then(function(d){
+        var rows=Array.isArray(d)?d:[];
+        RK.cache[m]={rows:rows,at:Date.now()};
+        return rkSnapCheck(m,rows,true);
+      },function(){ return null; });
+    });
+    Promise.all(jobs).then(function(res){
+      var hits=res.filter(Boolean);
+      if(!hits.length) return;
+      /* 개별 미니게임 추월을 우선 표시, 같으면 순위 하락폭이 큰 항목 우선 */
+      hits.sort(function(a,b){
+        var ag=a.mode==='week'?1:0, bg=b.mode==='week'?1:0;
+        if(ag!==bg) return ag-bg;
+        return (b.drop||0)-(a.drop||0);
+      });
+      var topHit=hits[0];
+      topHit.more=hits.length-1;
+      showOvertake(topHit);
+      say(topHit.who+'님이 내 기록을 이겼어요!',3500);
+    });
   }
   /* ── v98: 회원 간 알 거래소 (매매·교환 + 실시간 경매) ── */
   var MK={sub:'auction',items:[],busy:false,err:'',demo:false,ch:null,tick:0,form:false,formMode:'auction',loadedAt:0};
@@ -16471,7 +16630,7 @@ html.pm .pet-strike{display:none!important}
     loadedFor=uid;
     if(newDay()){ save(); setTimeout(function(){ gain(DAY,'오늘 출석'); },1500); }
     setTimeout(function(){ earn('login'); },booted?400:3600);
-    if(uid){ setTimeout(mkClaimServer,2500); setTimeout(function(){ rewardClaim(true); },3200); }
+    if(uid){ setTimeout(rkWatch,2200); setTimeout(mkClaimServer,2500); setTimeout(function(){ rewardClaim(true); },3200); }
     booted=true;
   }
   function adopt(o){ S=o; S.stage=stageOf(S.xp); shown=''; if(duo.me&&S.hidden) endDuo(duo.id); paint(); paintShop(); }
@@ -16479,7 +16638,7 @@ html.pm .pet-strike{display:none!important}
     id=id||'';
     if(id===uid&&loadedFor===id) return;
     if(dirty){ clearTimeout(saveT); push(); }
-    uid=id; key=id?GUEST+':'+id:GUEST; rpcOff=false; dirty=false; loadedFor=null;
+    uid=id; key=id?GUEST+':'+id:GUEST; rpcOff=false; dirty=false; loadedFor=null; rkWatchedFor='';
     var local=readLocal(key);
     if(!id){ adopt(local||blank()); ready(); return; }
     if(!local){ var g=readLocal(GUEST); local=g?JSON.parse(JSON.stringify(g)):blank(); local.at=0; }   /* 처음 로그인: 이 기기 알을 이어받되 서버에 있으면 서버가 우선 */
@@ -16516,6 +16675,11 @@ html.pm .pet-strike{display:none!important}
     ranch:function(){ tab='ranch'; openShop(); },
     eggKinds:function(){ return EGGS.map(function(k){ return {id:k.id,nm:k.nm,gr:k.gr,grn:GRADES[k.gr].nm}; }); },
     art:function(){ return svg(S.stage,S.items.worn,mainEgg().k); },
+    _testOvertake:function(o){
+      o=o||{};
+      var ev={mode:o.mode||'stairs',who:o.who||'홍길동',extra:o.extra||0,egg:o.egg||'gold',fromRank:o.fromRank||1,toRank:o.toRank||2,gap:o.gap||12,unit:o.unit||'계단',label:o.label||'무한의 계단',more:o.more||0};
+      showOvertake(ev); say(ev.who+'님이 내 기록을 이겼어요!',3500);
+    },
     _dbg:function(){ return {uid:uid,key:key,rpcOff:rpcOff,duo:JSON.parse(JSON.stringify(duo)),peers:Object.keys(PE),roamers:Object.keys(ROAM),teamRT:isTeamRT(),ranchCount:S.ranch.eggs.length,dex:S.ranch.dex.length+'/'+EGGS.length,sleep:st.sleep,fly:st.fly,flying:FL.length,lastThrow:lastT?{n:lastT.n,strike:lastT.strike,knocked:Object.keys(lastT.knocked)}:null,knockedBy:knockedBy}; }
   };
   paint();
