@@ -6,15 +6,17 @@
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
 <title>Webby Beta</title>
 <meta name="color-scheme" content="only light">
-<link rel="manifest" href="../manifest.json?v=webby1">
+<link rel="manifest" href="../manifest.json?v=2">
 <meta name="theme-color" content="#0E2A47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Webby Beta">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=webby1">
-<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg?v=webby1">
-<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png?v=webby1">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
+<link rel="icon" href="../icons/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png?v=2">
 
 <!-- ============================================================
   ① 설정값: 화면 오른쪽 위 [설정] 버튼으로 바꾸는 게 가장 쉽습니다.
@@ -1156,7 +1158,7 @@ html.tool .topbar>.docbar,html.tool .topbar>.toolbar{position:static!important;t
   height:100%;flex-wrap:nowrap!important;max-width:none!important;flex-shrink:0;z-index:auto}
 html.tool .topbar>.docbar{flex:0 1 auto;min-width:min-content}
 html.tool .topbar>.docbar .db-brand{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:0 10px 0 2px;margin-right:2px;border-right:1px solid var(--n200);color:#0E2A47;font-weight:800;font-size:14.5px;letter-spacing:-.02em;user-select:none;white-space:nowrap}
-html.tool .topbar>.docbar .db-bic{width:19px;height:19px;display:block;flex-shrink:0}
+html.tool .topbar>.docbar .db-bic{width:18px;height:18px;display:block;flex-shrink:0;border-radius:5px!important;background:#F26522}
 html.tool .topbar>.toolbar{margin-left:auto}
 html.tool .topbar>.docbar .db-title{min-width:80px!important;max-width:180px!important;width:13ch;flex:0 1 auto!important;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 html.tool .topbar button{flex-shrink:0;white-space:nowrap}
@@ -1451,7 +1453,7 @@ html.tool .gal-pop.at-th{left:var(--gx)!important;top:var(--gy)!important;bottom
 html.tool.is-mob .topbar{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);gap:4px}
 html.tool.is-mob .topbar>.docbar{padding:0 2px 0 6px;gap:4px}
 html.tool.is-mob .topbar>.docbar .db-brand{gap:4px;padding:0 6px 0 0;margin-right:0;font-size:13px}
-html.tool.is-mob .topbar>.docbar .db-bic{width:17px;height:17px}
+html.tool.is-mob .topbar>.docbar .db-bic{width:16px;height:16px;border-radius:4.5px!important}
 html.tool.is-mob .topbar>.toolbar{padding:0 2px;gap:4px}
 html.tool.is-mob .docbar .db-title,html.tool.is-mob .docbar .db-st:not(.danger),
 html.tool.is-mob #bHelp,html.tool.is-mob #bImport,html.tool.is-mob #bCalc,html.tool.is-mob #bAudit,
@@ -4585,7 +4587,7 @@ html.tool .docbar .mode-pill button[aria-pressed="true"]{background:var(--navy)!
 
   function buildDocbar(){
     docbar=document.createElement('div'); docbar.className='docbar'; docbar.setAttribute('data-gen','');
-    docbar.innerHTML='<span class="db-brand" aria-label="Webby Beta"><svg class="db-bic" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wb-bg" x1="32" y1="9" x2="32" y2="55" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFA000"/><stop offset="50%" stop-color="#F58220"/><stop offset="100%" stop-color="#FF5500"/></linearGradient></defs><path d="M12.5 18 Q24 31 32 53 Q40 31 51.5 18" fill="none" stroke="url(#wb-bg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 18 C18.5 25.5 28.5 25 32 14 C35.5 25 45.5 25.5 51.5 18" fill="none" stroke="url(#wb-bg)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 31.8 C25.2 35.4 29.8 34.8 32 29.5 C34.2 34.8 38.8 35.4 42.2 31.8" fill="none" stroke="url(#wb-bg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="11" x2="32" y2="53" stroke="url(#wb-bg)" stroke-width="3.8" stroke-linecap="round"/></svg><span class="db-bname">Webby</span></span>'+
+    docbar.innerHTML='<span class="db-brand" aria-label="Webby Beta"><span class="db-bic" aria-hidden="true"></span><span class="db-bname">Webby</span></span>'+
       '<input class="db-title" aria-label="자료 제목" title="자료 제목 (저장 파일 이름)"><button type="button" class="db-st" aria-live="polite"></button>'+
       '<button type="button" data-d="start" title="시작 창 열기 (덱 만들기 · 클라우드 · OT 덱 · 빈 덱)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 7.25 8 2.5l5.75 4.75M3.75 6.5v6.25a1 1 0 0 0 1 1h6.5a1 1 0 0 0 1-1V6.5M6.5 13.75v-3.5h3v3.5"/></svg><span>시작</span></button>'+
       '<button type="button" data-d="open" aria-haspopup="menu" aria-expanded="false" title="열기 (내 컴퓨터 · 클라우드)"><svg class="db-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1z"/></svg><span>열기</span></button>';
@@ -10080,7 +10082,7 @@ html.wc-beta.tool .topbar>.wc-slot::before{content:"베타 서버";align-self:ce
 html.wc-beta.tool.is-mob .topbar>.wc-slot::before{content:"베타";margin-right:6px}
 .pw-beta-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#F6F7F9;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif}
 .pw-beta-card{max-width:380px;width:100%;background:#fff;border:1px solid #E5E9F0;border-radius:16px;padding:32px 28px;text-align:center;box-shadow:0 12px 32px rgba(14,42,71,.08)}
-.pw-beta-card svg{width:44px;height:44px;margin:0 auto 14px;display:block}
+.pw-beta-app{width:44px;height:44px;margin:0 auto 14px;display:block;border-radius:22%;background:#F26522}
 .pw-beta-card h2{margin:0 0 8px;font-size:19px;font-weight:800;color:#0E2A47;letter-spacing:-.02em}
 .pw-beta-card p{margin:0 0 22px;font-size:14px;line-height:1.55;color:#5B6675;word-break:keep-all}
 .pw-beta-card a{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;border-radius:10px;background:#0E2A47;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
@@ -10486,7 +10488,8 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
 .pw-ix{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:rgba(255,255,255,.75);cursor:pointer}
 .pw-ix:hover,.pw-ix:focus-visible{color:#fff;background:rgba(255,255,255,.1)}
 .pw-ix svg{width:18px;height:18px}
-.pw-iw{margin:0 0 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.65)}
+.pw-iw{margin:0 0 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:8px}
+.pw-iapp{width:28px;height:28px;flex:none;border-radius:22%;background:#F26522}
 .pw-pop h3.pw-it{margin:0;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.02em;word-break:keep-all;text-align:left;color:#fff}
 .pw-it span{color:var(--orange,#F58220)}
 .pw-is{margin:10px 0 0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.82);word-break:keep-all}
@@ -10521,7 +10524,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
   var localStorage=(function(){ try{ return nsStore(window.localStorage); }catch(_){ return null; } })();
   var sessionStorage=(function(){ try{ return nsStore(window.sessionStorage); }catch(_){ return null; } })();
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v88', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v89', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/'+(BETA?'beta/':'');
   var W=window.WSM; if(!W) return;
   if(BETA) document.documentElement.classList.add('wc-beta');
@@ -10547,7 +10550,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
       gate.setAttribute('role','dialog');
       gate.setAttribute('aria-modal','true');
       gate.setAttribute('aria-label','관리자 전용 베타 서버');
-      gate.innerHTML='<div class="pw-beta-card"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wb-gg" x1="32" y1="9" x2="32" y2="55" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFA000"/><stop offset="50%" stop-color="#F58220"/><stop offset="100%" stop-color="#FF5500"/></linearGradient></defs><path d="M12.5 18 Q24 31 32 53 Q40 31 51.5 18" fill="none" stroke="url(#wb-gg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 18 C18.5 25.5 28.5 25 32 14 C35.5 25 45.5 25.5 51.5 18" fill="none" stroke="url(#wb-gg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.8 31.8 C25.2 35.4 29.8 34.8 32 29.5 C34.2 34.8 38.8 35.4 42.2 31.8" fill="none" stroke="url(#wb-gg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="32" y1="11" x2="32" y2="53" stroke="url(#wb-gg)" stroke-width="3.6" stroke-linecap="round"/></svg><h2>관리자 전용 베타 서버</h2><p>Webby Beta는 운영 앱의 <b>관리자 탭</b> 안에서만 들어갈 수 있어요.</p><a href="../">Webby로 돌아가기</a></div>';
+      gate.innerHTML='<div class="pw-beta-card"><span class="pw-beta-app" aria-hidden="true"></span><h2>관리자 전용 베타 서버</h2><p>Webby Beta는 운영 앱의 <b>관리자 탭</b> 안에서만 들어갈 수 있어요.</p><a href="../">Webby로 돌아가기</a></div>';
       document.body.appendChild(gate);
       document.documentElement.style.overflow='hidden';
       return;
@@ -12239,7 +12242,7 @@ html.pm .pw-inst,html.pm .wc-tops{display:none!important}
     popWant('install',function(){
       var pf=platform(), skip=function(){ lsSet(INSTP_KEY,String(Date.now())); };
       var top='<div class="pw-ih"><button type="button" class="pw-ix" data-pp="x" aria-label="닫기">'+SVG('<path d="M5 5l10 10M15 5 5 15"/>')+'</button>'+
-        '<p class="pw-iw">Webby Beta</p><h3 id="pwPopT" class="pw-it">브라우저 없이,<br><span>발표 전용 앱</span>으로</h3>'+
+        '<p class="pw-iw"><span class="pw-iapp" aria-hidden="true"></span>Webby Beta</p><h3 id="pwPopT" class="pw-it">브라우저 없이,<br><span>발표 전용 앱</span>으로</h3>'+
         '<p class="pw-is">주소창이 사라지고 홈 화면에서 바로 열립니다.</p></div>';
       var bot, o={kind:'install', onX:skip};
       if(PW.bip){ bot='<button type="button" class="pw-ibtn or" data-pp="f0" data-focus>앱 설치</button><button type="button" class="pw-ilink" data-pp="f1">오늘은 브라우저로 보기</button>';
