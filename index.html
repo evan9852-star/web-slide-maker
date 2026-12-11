@@ -11098,7 +11098,7 @@ html.ip-on,html.ip-on body{overflow:hidden!important}
   var SB_URL='https://ubytpgikuotxnjzbnhrx.supabase.co';
   var SB_ANON_KEY='sb_publishable_2GBJp6aYZHNZqzX-_qK1zQ_52Meb_j5';
   var SDK_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-  var VERSION='v109', DEBOUNCE=1800, BIG=2*1024*1024;
+  var VERSION='v110', DEBOUNCE=1800, BIG=2*1024*1024;
   var RESET_REDIRECT='https://evan9852-star.github.io/webby/';
   var W=window.WSM; if(!W) return;
   var configured=!!(SB_URL&&SB_ANON_KEY);
@@ -13582,6 +13582,15 @@ html.pm .pet-strike{display:none!important}
 .rc-stage.th-aurora_hill .rc-fence{display:none}
 .rc-stage.th-aurora_hill .rc-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 25%,#FEF08A 1.4px,transparent 2px),radial-gradient(circle at 52% 18%,#A5F3FC 1.2px,transparent 1.8px),radial-gradient(circle at 80% 28%,#E879F9 1.4px,transparent 2px);pointer-events:none}
 .rc-prop.is-flip svg{transform:scaleX(-1)}
+.rc-ctl{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);z-index:30}
+.rc-egg.ctl-on .rc-ctl{display:block}
+.rc-egg.ctl-on .pet-bub{opacity:0}
+.rc-ctl button{font:inherit;font-size:12px;font-weight:700;height:28px;padding:0 12px;border-radius:8px;border:1px solid #0E2A47;background:#0E2A47;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.rc-ctl button[aria-pressed="true"]{background:#F26522;border-color:#F26522}
+.rc-ctl button:focus-visible{outline:2px solid #F26522;outline-offset:2px}
+.rc-egg.is-hold::after{content:'';position:absolute;pointer-events:none;left:50%;bottom:-5px;width:60%;height:3px;transform:translateX(-50%);border-radius:2px;background:#F26522;opacity:.7}
+.gc-hp{display:flex;align-items:center;gap:6px;justify-content:center;color:#C2410C}
+.gc-hp svg{width:14px;height:13px}
 .rc-prop-acts{display:none;position:absolute;top:-10px;right:-10px;gap:3px;z-index:4}
 .rc-stage.is-deco .rc-prop-acts{display:flex}
 .rc-prop-f,.rc-prop-x{position:static;display:flex;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:#1F2A37;color:#fff;font-size:12px;line-height:1;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
@@ -13885,6 +13894,7 @@ html.pm .pet-strike{display:none!important}
   var BASIC=['cheek','hifive','nap'];
   /* v109: 펫 데이터를 읽을 때(norm) 쓰는 상수는 맨 위에 — 아래에 두면 새로고침 때 gwNorm·hpNorm이 오류를 내 펫 데이터가 초기화됨 */
   var MG_W={blockblast:1,crossy:13,stairs:8};
+  var GACHA_HP_P=0.05;
   var HP_MAX=6, HP_MS=300000, HP_WORK={imp:{n:2,day:3,nm:'자료로 덱 만들기'},exp:{n:1,day:2,nm:'덱 내보내기'}};
   var LIM={login:[15,1,'출석'],import_deck:[10,2,'덱 가져오기'],export_deck:[10,2,'덱 내보내기'],save_deck:[5,2,'덱 저장'],social:[5,2,'동료와 놀기']};
   /* v108: 코인 밸런스 조정 + 전설 알 진주 오팔 리디자인 */
@@ -13992,7 +14002,9 @@ html.pm .pet-strike{display:none!important}
         seenId[id]=1;
         var kd=eggKind(e.k).id;
         var nm=typeof e.n==='string'?e.n.trim().slice(0,12):'';
-        eggs.push({id:id,k:kd,n:nm});
+        var eo={id:id,k:kd,n:nm};
+        if(e.h){ eo.h=1; if(typeof e.hx==='number'&&typeof e.hy==='number'){ eo.hx=Math.max(0,Math.min(1,e.hx)); eo.hy=Math.max(0,Math.min(1,e.hy)); } }
+        eggs.push(eo);
       });
     }
     if(!eggs.length) eggs=[{id:'e0',k:'cream',n:''}];
@@ -14990,7 +15002,26 @@ html.pm .pet-strike{display:none!important}
     var w=stg.clientWidth||860, h=stg.clientHeight||450;
     return {x0:6,x1:Math.max(10,w-EW-6),y0:Math.round(h*.30),y1:Math.max(80,h-EH-8)};
   }
-  function rcBusy(a){ return !!(a.chase||a.eatUntil>Date.now()); }
+  function rcBusy(a){ return !!(a.hold||a.chase||a.eatUntil>Date.now()); }
+  /* v110: 멈춘 알 — 제자리(비율 좌표)를 저장해 다시 열어도 그 자리에 */
+  function rcHoldSave(a){
+    var eg=S.ranch.eggs.filter(function(e){ return e.id===a.id; })[0]; if(!eg) return;
+    var B=rcBounds(), w=Math.max(1,B.x1-B.x0), h=Math.max(1,B.y1-B.y0);
+    if(a.hold){ eg.h=1; eg.hx=a.hx=Math.round((a.x-B.x0)/w*1000)/1000; eg.hy=a.hy=Math.round((a.y-B.y0)/h*1000)/1000; }
+    else { delete eg.h; delete eg.hx; delete eg.hy; }
+    save();
+  }
+  function rcSetHold(a,on){
+    a.hold=!!on; a.walk=false; a.chase=false; a.tr=null; a.sleep=false;
+    if(on) RC.duos.slice().forEach(function(dd){ if(dd.a===a||dd.b===a) rcEndDuo(dd); });
+    else a.wait=Date.now()+rnd(300,900);
+    a.el.classList.toggle('is-hold',a.hold);
+    var b=a.el.querySelector('[data-rc-hold]'); if(b){ b.textContent=a.hold?'움직여':'멈춰'; b.setAttribute('aria-pressed',a.hold?'true':'false'); }
+    rcSay(a,a.hold?'여기 있을게요':'다시 놀러 가요',1400);
+    rcHoldSave(a); rcPaint(a);
+    if(!a.hold&&RC.treats.length){ a.chase=true; rcAssignTreats(); }
+  }
+  function rcCtlHide(except){ RC.eggs.forEach(function(o){ if(o!==except) o.el.classList.remove('ctl-on'); }); }
   function rcFace(a){
     if(a.drag) return 'oh';
     if(a.eatUntil>Date.now()) return 'smile';
@@ -15028,7 +15059,7 @@ html.pm .pet-strike{display:none!important}
   function rcStartDuo(a,b,m){
     if(!a||!b||a===b||a.duo||b.duo||a.drag||b.drag||a.fly||b.fly) return false;
     /* 간식 쫓는 중·먹는 중엔 상호작용 없음, 목장 전체 1쌍만 */
-    if(rcBusy(a)||rcBusy(b)||RC.duos.length>=1) return false;
+    if(a.hold||b.hold||rcBusy(a)||rcBusy(b)||RC.duos.length>=1) return false;
     m=m||pickLocalMotion();
     var leftA=a.x<=b.x, B=rcBounds();
     var midY=Math.max(B.y0,Math.min(B.y1,(a.y+b.y)/2));
@@ -15093,7 +15124,7 @@ html.pm .pet-strike{display:none!important}
     RC.treats.push({el:tEl,x:x,y:y,at:Date.now()});
     /* 가까운 알들이 간식으로 모여듦 */
     RC.eggs.forEach(function(a){
-      if(a.drag||a.fly||a.duo||a.eatUntil>Date.now()) return;
+      if(a.hold||a.drag||a.fly||a.duo||a.eatUntil>Date.now()) return;
       a.sleep=false; a.chase=true;
     });
     rcAssignTreats();
@@ -15122,7 +15153,8 @@ html.pm .pet-strike{display:none!important}
       elp.className='rc-prop'+(pl.f?' is-flip':''); elp.setAttribute('data-pid',pl.id); elp.setAttribute('data-pk',pl.k);
       elp.style.left=(pl.x*100).toFixed(2)+'%'; elp.style.top=(pl.y*100).toFixed(2)+'%';
       elp.style.zIndex=String(Math.round(pl.y*100));
-      elp.style.width=pd.w+'px'; elp.style.height=pd.h+'px';
+      var psc=pd.id==='pond'?2:1.35;
+      elp.style.width=Math.round(pd.w*psc)+'px'; elp.style.height=Math.round(pd.h*psc)+'px';
       elp.innerHTML=pd.svg+'<div class="rc-prop-acts"><button type="button" class="rc-prop-f" data-rc-pflip="'+pl.id+'" aria-label="좌우 반전" title="좌우 반전">⇄</button><button type="button" class="rc-prop-x" data-rc-pdel="'+pl.id+'" aria-label="치우기">×</button></div>';
       stg.appendChild(elp);
       var pdg=null;
@@ -15158,15 +15190,20 @@ html.pm .pet-strike{display:none!important}
     S.ranch.eggs.forEach(function(eg,idx){
       var d=document.createElement('div'); d.className='rc-egg'+(eg.id===S.ranch.main?' rc-main':'')+(eggKind(eg.k).gr==='l'?' is-leg':''); d.setAttribute('data-face','idle');
       d.innerHTML='<div class="pet-bub" role="status"></div><div class="pet-hs"></div>'+Z_HTML+
-        '<button type="button" class="pet-art" aria-label="'+esc(eggTitle(eg))+'"><span class="pet-sway">'+svg(eg.id===S.ranch.main?S.stage:'egg',eg.id===S.ranch.main?S.items.worn:{},eg.k)+'</span></button><div class="pet-tag">'+esc(eggTitle(eg))+'</div>';
+        '<button type="button" class="pet-art" aria-label="'+esc(eggTitle(eg))+'"><span class="pet-sway">'+svg(eg.id===S.ranch.main?S.stage:'egg',eg.id===S.ranch.main?S.items.worn:{},eg.k)+'</span></button><div class="pet-tag">'+esc(eggTitle(eg))+'</div>'+
+        '<div class="rc-ctl"><button type="button" data-rc-hold aria-pressed="'+(eg.h?'true':'false')+'">'+(eg.h?'움직여':'멈춰')+'</button></div>';
       stg.appendChild(d);
       var cols=Math.max(1,Math.min(6,n)), sx=B.x0+((B.x1-B.x0)/(cols+1))*((idx%cols)+1)+rnd(-18,18);
       var sy=rnd(B.y0+6,B.y1-4);
       var a={id:eg.id,el:d,art:d.querySelector('.pet-art'),sway:d.querySelector('.pet-sway'),hs:d.querySelector('.pet-hs'),bub:d.querySelector('.pet-bub'),
         x:Math.max(B.x0,Math.min(B.x1,sx)),y:Math.max(B.y0,Math.min(B.y1,sy)),tx:0,ty:0,wait:Date.now()+rnd(600,3200),
         walk:false,sleep:false,drag:false,fly:false,vx:0,vy:0,rot:0,hitN:0,rubUntil:0,smile:false,blink:false,duo:'',bt:0,dragged:false,chase:false,tr:null,eatUntil:0,cd:Date.now()+rnd(4000,9000)};
+      if(eg.h){ a.hold=true; d.classList.add('is-hold'); if(typeof eg.hx==='number'){ a.hx=eg.hx; a.hy=eg.hy; a.x=B.x0+eg.hx*(B.x1-B.x0); a.y=B.y0+eg.hy*(B.y1-B.y0); } }
       d.style.left=Math.round(a.x)+'px'; d.style.top=Math.round(a.y)+'px';
       d.addEventListener('dragstart',function(e){ e.preventDefault(); });
+      var hb=d.querySelector('[data-rc-hold]');
+      hb.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+      hb.addEventListener('click',function(e){ e.stopPropagation(); rcSetHold(a,!a.hold); d.classList.remove('ctl-on'); });
       a.rub=Rub({
         start:function(){ a.rubUntil=Date.now()+1400; a.sleep=false; a.walk=false; a.sway.className='pet-sway soft'; hearts(a.hs); rcPaint(a); },
         tick:function(){ a.rubUntil=Date.now()+1400; hearts(a.hs); rcPaint(a); },
@@ -15190,6 +15227,7 @@ html.pm .pet-strike{display:none!important}
         }
         a.sway.className='pet-sway land'; setTimeout(function(){ if(a.sway.classList.contains('land')) a.sway.className='pet-sway'; },550);
         rcPaint(a);
+        if(a.hold){ rcHoldSave(a); return; }
         /* 다른 알 근처에 살살 놓으면 바로 합동 모션 */
         var near=null, bd=1e9;
         RC.eggs.forEach(function(o){
@@ -15237,6 +15275,7 @@ html.pm .pet-strike{display:none!important}
       a.art.addEventListener('click',function(e){
         e.stopPropagation();
         if(a.dragged) return;
+        rcCtlHide(a); d.classList.toggle('ctl-on');
         var kd=eggKind(eg.k);
         rcSay(a,kd.lines[Math.floor(Math.random()*kd.lines.length)],1900);
         a.sleep=false; a.smile=true; hearts(a.hs); rcPaint(a);
@@ -15248,6 +15287,7 @@ html.pm .pet-strike{display:none!important}
     stg.addEventListener('click',function(e){
       if(RC.decoMode) return;
       if(e.target.closest&&e.target.closest('.rc-egg,.rc-prop')) return;
+      if(RC.eggs.some(function(o){ return o.el.classList.contains('ctl-on'); })){ rcCtlHide(null); return; }
       var sr=stg.getBoundingClientRect();
       rcCallAll(e.clientX-sr.left,e.clientY-sr.top);
     });
@@ -15289,11 +15329,18 @@ html.pm .pet-strike{display:none!important}
           a.fly=false; a.el.classList.remove('pet-fly'); a.sway.style.transform='';
           var d=document.createElement('div'); d.className='pet-dust'; d.innerHTML=DUST; a.el.appendChild(d); setTimeout(function(){ d.remove(); },420);
           a.wait=tNow+1300; rcPaint(a);
+          if(a.hold) rcHoldSave(a);
         }
         return;
       }
       if(a.drag||a.duo||a.rub.on()) return;
       if(a.eatUntil>tNow) return;
+      if(a.hold){
+        if(a.walk){ a.walk=false; rcPaint(a); }
+        /* 창 크기가 바뀌어도 저장한 비율 자리에 */
+        if(typeof a.hx==='number'){ var hx=B.x0+a.hx*(B.x1-B.x0), hy=B.y0+a.hy*(B.y1-B.y0); if(Math.abs(hx-a.x)>.5||Math.abs(hy-a.y)>.5){ a.x=hx; a.y=hy; a.el.style.left=Math.round(a.x)+'px'; a.el.style.top=Math.round(a.y)+'px'; } }
+        return;
+      }
       if(!a.sleep&&Math.random()<.004){ a.blink=true; rcPaint(a); setTimeout(function(){ a.blink=false; rcPaint(a); },140); }
       if(a.walk){
         var dx=a.tx-a.x, dy=a.ty-a.y, dist=Math.hypot(dx,dy), spd=a.chase?60:32;
@@ -15331,8 +15378,11 @@ html.pm .pet-strike{display:none!important}
         if(dd<RC_SEP){
           if(dd<.01){ ddx=Math.random()-.5; ddy=Math.random()-.5; dd=Math.hypot(ddx,ddy)||1; }
           var push=Math.min(1.2,(RC_SEP-dd)*2.2*dt), ux=ddx/dd, uy=ddy/dd;
-          p.x=Math.max(B.x0,Math.min(B.x1,p.x-ux*push)); p.y=Math.max(B.y0,Math.min(B.y1,p.y-uy*push*.6));
-          q.x=Math.max(B.x0,Math.min(B.x1,q.x+ux*push)); q.y=Math.max(B.y0,Math.min(B.y1,q.y+uy*push*.6));
+          /* v110: 멈춘 알은 밀리지 않고, 상대만 두 배로 비켜 감 */
+          if(p.hold&&q.hold) continue;
+          var pk=p.hold?0:q.hold?2:1, qk=q.hold?0:p.hold?2:1;
+          p.x=Math.max(B.x0,Math.min(B.x1,p.x-ux*push*pk)); p.y=Math.max(B.y0,Math.min(B.y1,p.y-uy*push*.6*pk));
+          q.x=Math.max(B.x0,Math.min(B.x1,q.x+ux*push*qk)); q.y=Math.max(B.y0,Math.min(B.y1,q.y+uy*push*.6*qk));
           p.el.style.left=Math.round(p.x)+'px'; p.el.style.top=Math.round(p.y)+'px';
           q.el.style.left=Math.round(q.x)+'px'; q.el.style.top=Math.round(q.y)+'px';
         }
@@ -15372,8 +15422,11 @@ html.pm .pet-strike{display:none!important}
       var nid='e'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
       S.ranch.eggs.push({id:nid,k:kd.id,n:''});
       if(!isNew) gain(5);
+      var hpGot=0;
+      if(Math.random()<GACHA_HP_P){ var hh=hpSync(); if(hh.n<HP_MAX){ hh.n++; if(hh.n>=HP_MAX) hh.at=Date.now(); hpGot=1; } }
       save(); paint();
-      gachaBusy=false; gachaLast={kd:kd,isNew:isNew,id:nid};
+      gachaBusy=false; gachaLast={kd:kd,isNew:isNew,id:nid,hp:hpGot};
+      if(hpGot) toast('행운! 하트 1개도 함께 나왔어요');
       paintShop();
       var stg2=shop&&shop.querySelector('.gc-stage'); if(stg2) stg2.classList.add('gc-pop');
     },720);
@@ -15426,7 +15479,7 @@ html.pm .pet-strike{display:none!important}
         '<div class="rc-deco-grid">'+grid+'</div>'+
       '</div>';
     }
-    return '<div class="rc-stage'+thCls+(RC.decoMode?' is-deco':'')+'" aria-label="미니 펫 목장"><div class="rc-sky"><span class="rc-cloud" style="left:12%;top:16px;width:54px;height:18px"></span><span class="rc-cloud" style="left:66%;top:22px;width:68px;height:20px"></span></div><div class="rc-fence"></div><div class="rc-hint">'+(RC.decoMode?'꾸미기 중: 소품을 끌어 원하는 위치로 옮기고, ×로 치울 수 있어요':'문지르면 쓰다듬기, 끌어서 놓으면 던지기, 풀밭을 누르면 모여요')+'</div></div>'+
+    return '<div class="rc-stage'+thCls+(RC.decoMode?' is-deco':'')+'" aria-label="미니 펫 목장"><div class="rc-sky"><span class="rc-cloud" style="left:12%;top:16px;width:54px;height:18px"></span><span class="rc-cloud" style="left:66%;top:22px;width:68px;height:20px"></span></div><div class="rc-fence"></div><div class="rc-hint">'+(RC.decoMode?'꾸미기 중: 소품을 끌어 원하는 위치로 옮기고, ×로 치울 수 있어요':'알을 누르면 멈춰·움직여, 문지르면 쓰다듬기, 끌어서 놓으면 던지기, 풀밭을 누르면 모여요')+'</div></div>'+
       '<div class="rc-bar">'+
         '<button type="button" class="ps-btn" data-rc-treat>간식 주기</button>'+
         '<button type="button" class="ps-btn" data-rc-call>불러 모으기</button>'+
@@ -15490,7 +15543,7 @@ html.pm .pet-strike{display:none!important}
     else if(gachaLast){
       var g=gachaLast.kd;
       res='<div class="gc-name">'+gradeBadge(g.gr)+'<b>'+esc(g.nm)+'</b>'+(gachaLast.isNew?'<span class="gc-new">새 알</span>':'<span class="gc-dup">중복 · 경험치 +5</span>')+'</div>'+
-        '<p>'+esc(g.desc)+'. 목장에 추가했어요.</p>';
+        '<p>'+esc(g.desc)+'. 목장에 추가했어요.</p>'+(gachaLast.hp?'<p class="gc-hp">'+HEART+'<b>행운 보너스</b> 하트 1개를 받았어요</p>':'');
     }
     var cnt={c:0,r:0,e:0}; EGGS.forEach(function(k){ cnt[k.gr]++; });
     var got=isAdmin()?EGGS.length:S.ranch.dex.length;
@@ -15502,12 +15555,12 @@ html.pm .pet-strike{display:none!important}
         '<button type="button" class="gc-cta" data-gc-draw'+(dis?' disabled':'')+(full?' title="목장이 가득 찼어요. 보유 알에서 보내기로 자리를 비워 주세요"':'')+'>'+(full?'목장이 가득 찼어요':gachaBusy?'뽑는 중':'1회 뽑기 · '+cost)+'</button>'+
         (gachaLast?'<button type="button" class="ps-btn" data-ps-tab="ranch">목장에서 보기</button>':'')+
       '</div>'+
-      '<p class="gc-sum"><span class="num">1회 '+cost+'</span> · 일반 65% · 레어 27% · 에픽 8% · 도감 <span class="num">'+got+' / '+EGGS.length+'</span></p>'+
+      '<p class="gc-sum"><span class="num">1회 '+cost+'</span> · 일반 65% · 레어 27% · 에픽 8% · 하트 보너스 5% · 도감 <span class="num">'+got+' / '+EGGS.length+'</span></p>'+
       '<details class="gc-rt"><summary>확률표 보기</summary><table class="lb"><thead><tr><th>등급</th><th class="r">확률</th><th class="r">종류</th></tr></thead><tbody>'+
         '<tr><td>'+gradeBadge('c')+'</td><td class="r">65%</td><td class="r">'+cnt.c+'종</td></tr>'+
         '<tr><td>'+gradeBadge('r')+'</td><td class="r">27%</td><td class="r">'+cnt.r+'종</td></tr>'+
         '<tr><td>'+gradeBadge('e')+'</td><td class="r">8%</td><td class="r">'+cnt.e+'종</td></tr>'+
-      '</tbody></table><p class="ps-sub">같은 등급 안에서는 종류마다 확률이 같아요. 중복 알은 목장에 함께 지내고 경험치 5를 더 받아요.</p></details>'+
+      '</tbody></table><p class="ps-sub">같은 등급 안에서는 종류마다 확률이 같아요. 중복 알은 목장에 함께 지내고 경험치 5를 더 받아요. 뽑을 때마다 5% 확률로 미니게임 하트 1개를 함께 받아요(최대 6개).</p></details>'+
     '</div>';
   }
   function dexHTML(){
